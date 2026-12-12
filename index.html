@@ -282,8 +282,8 @@
 
   <script>
     // =========================================================================
-    // PARA AÑADIR UNA PÁGINA NUEVA: copia un bloque { ... } y pon el nombre
-    // exacto del archivo .html en "file".
+    // PARA AÑADIR UNA PÁGINA NUEVA: copia un bloque { ... } y pon la ruta
+    // relativa exacta del archivo .html en "file" (ej. 'fta/mi_modulo.html').
     // =========================================================================
     const PAGES = [
       // --- BLOQUE 1: ÁRBOLES DE FALLOS (FTA) ---
@@ -295,7 +295,7 @@
         title: 'De Esquemas Funcionales a Árboles de Fallos',
         desc: 'Método en 4 pasos para traducir bloques serie/paralelo y SPOF a puertas OR/AND, caso eléctrico con RAT y taller para los 8 esquemas del boletín.',
         meta: 'Puertas OR/AND · SPOF · CS-25.1309',
-        file: 'De_Esquemas_de_Aviónica_a_Árboles_de_Fallos.html'
+        file: 'fta/de_esquemas_a_arboles_de_fallos.html'
       },
       {
         category: 'fta',
@@ -305,40 +305,49 @@
         title: 'Problemas de Árbol de Fallos (Ejemplos de Examen)',
         desc: 'Álgebra booleana, simulador del sistema eléctrico con RAT, arquitecturas ADIRU/FCC/APU y estación interactiva para resolver los 8 esquemas del PDF.',
         meta: 'ADIRU · 4×FCC · APU ECB · Estación PDF',
-        file: 'Problemas_de_Árbol_de_Fallos_(Ejemplos_de_Examen).html'
+        file: 'fta/problemas_arbol_de_fallos_examen.html'
       },
       {
         category: 'fta',
         categoryName: 'Árboles de Fallos (FTA) y Fiabilidad',
-        tag: 'Ejercicio Guiado',
+        tag: 'Visor + Calculadora',
         tagClass: 'tag--fta',
-        title: 'Árbol de Fallos: Computación Fly-By-Wire (FBW)',
-        desc: 'Resolución paso a paso con verificación automática, fórmulas KaTeX y laboratorio de sliders para probar pérdida de respaldo o bus común.',
-        meta: 'FBW · 3 Canales · Lab Logarítmico',
-        file: 'Ejercicio_Interactivo_FTA_FBW_KaTeX_2.html'
-      },
-
-            {
-        category: 'fta',
-        categoryName: 'Árboles de Fallos de Javi',
-        tag: 'Ejercicio Guiado',
-        tagClass: 'tag--fta',
-        title: 'Árbol de Fallos: Computación Fly-By-Wire (FBW)',
-        desc: 'Resolución paso a paso con verificación automática, fórmulas KaTeX y laboratorio de sliders para probar pérdida de respaldo o bus común.',
-        meta: 'FBW · 3 Canales · Lab Logarítmico',
-        file: 'visor_y_calculadora_fta_avi_nica_etsi_us (1).html'
+        title: 'Visor y Calculadora FTA (ETSI Sevilla)',
+        desc: 'Análisis de arquitectura del esquema, cortes mínimos dominantes (MCS), expresión booleana del evento cima y aproximación probabilística (IEC 61025 / NASA).',
+        meta: 'MCS · Álgebra Booleana · Sucesos Raros',
+        file: 'fta/visor_y_calculadora_fta.html'
       },
 
       // --- BLOQUE 2: ARQUITECTURAS FUNCIONALES ---
       {
         category: 'arch',
         categoryName: 'Arquitecturas Funcionales de Aviónica',
-        tag: '7 Casos + FTA',
+        tag: 'Guía Examen',
         tagClass: 'tag--arch',
-        title: 'Ejercicios Resueltos de Diseño de Arquitecturas Aviónicas',
-        desc: 'Los 7 diseños funcionales de examen (Flaps, Tren, Antihielo, Presurización, FMS, Temp. Motor, UAV) con esquemas SVG interactivos + FTA eléctrico.',
-        meta: '7 Bloques · ARINC 429/629 · Autoevaluación',
-        file: 'Ejercicios_Resueltos_de_Diseño_de_Arquitecturas_Aviónicas.html'
+        title: 'Esquema Interactivo FCS / Fly-by-Wire (B777 y Eurofighter)',
+        desc: 'Lámina interactiva de sistemas de control de vuelo Fly-by-Wire, 6 ejes obligatorios de examen, comparativa B777 vs. Eurofighter y ficha del bus ARINC 629.',
+        meta: 'FCS · Fly-by-Wire · B777 · Eurofighter · ARINC 629',
+        file: 'arquitecturas/analisis_esquema_fcs_fbw.html'
+      },
+      {
+        category: 'arch',
+        categoryName: 'Arquitecturas Funcionales de Aviónica',
+        tag: 'Buses de Datos',
+        tagClass: 'tag--arch',
+        title: 'Buses de Datos Avanzados: ARINC 629 y AFDX (ARINC 664)',
+        desc: 'Comparativa entre bus lineal compartido con acopladores (ARINC 629) y conmutación full-duplex determinista (AFDX), LRU, CSMA/CA, BAG, Virtual Links y Manchester II.',
+        meta: 'ARINC 629 · AFDX · ARINC 664 · Virtual Links',
+        file: 'arquitecturas/buses_arinc_629_y_afdx.html'
+      },
+      {
+        category: 'arch',
+        categoryName: 'Arquitecturas Funcionales de Aviónica',
+        tag: 'Simulador Eléctrico',
+        tagClass: 'tag--arch',
+        title: 'Simulador SRG y Bus Aeronáutico 270 VDC',
+        desc: 'Arquitectura eléctrica aeronáutica avanzada con generación por reluctancia conmutada (SRG) y regulación activa de bus de corriente continua a 270 VDC.',
+        meta: 'SRG · Bus 270 VDC · Arquitectura Eléctrica',
+        file: 'arquitecturas/simulador_srg_y_bus_270vdc.html'
       },
 
       // --- BLOQUE 3: RADIONAVEGACIÓN Y ANTENAS ---
@@ -350,7 +359,7 @@
         title: 'Guía y Visualizador del Sistema de Aterrizaje Instrumental (ILS)',
         desc: 'Simulador de agujas cruzadas CDI, modulación 90/150 Hz (DDM), radiobalizas 75 MHz, calculadoras de ángulo de senda y altura de mástil GP.',
         meta: 'LOC VHF · GP UHF · Radiobalizas · Test',
-        file: 'Guía_y_Visualizador_del_Sistema_de_Aterrizaje_Instrumental.html'
+        file: 'radionavegacion/sistema_aterrizaje_instrumental_ils.html'
       },
       {
         category: 'radio',
@@ -360,7 +369,7 @@
         title: 'Comparativa VOR Convencional vs. VOR Doppler (D-VOR)',
         desc: 'Cardioide giratorio a 30 rps frente a corona de 56 antenas conmutadas a 840 Hz, calculadora de radio a ≈ 6,7 m, receptor único y test de examen.',
         meta: 'C-VOR · D-VOR · Espectro · OBS/CDI',
-        file: 'Comparativa_VOR_Convencional_vs._VOR_Doppler.html'
+        file: 'radionavegacion/comparativa_vor_convencional_vs_doppler.html'
       },
       {
         category: 'radio',
@@ -370,7 +379,7 @@
         title: 'Visualizador de Antenas, Teoría de Imágenes y Arrays',
         desc: 'Teoría de imágenes sobre plano conductor (monopolo λ/4), formación del cardioide ADF con desfasador 90° e interferencia en arrays de 2 dipolos λ/2.',
         meta: 'Imágenes σ=∞ · Cardioide ADF · Array λ/2',
-        file: 'Visualizador_Interactivo_de_Antenas,_Teoría_de_Imágenes_y_.html'
+        file: 'radionavegacion/visualizador_antenas_imagenes_y_arrays.html'
       }
     ];
 
