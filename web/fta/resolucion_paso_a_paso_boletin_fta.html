@@ -1,0 +1,2950 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Resolución Paso a Paso: 8 Ejercicios de Árbol de Fallos (PDF) — Aviónica ETSI Sevilla</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✈️</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b1116;
+      --bg-elev: #0f171e;
+      --surface: #121b22;
+      --surface-2: #16222b;
+      --surface-hover: #1a2833;
+      --border: #233340;
+      --border-strong: #354e61;
+      --text: #edf3f7;
+      --text-muted: #93a7b5;
+      --text-dim: #6e8392;
+      --accent: #58c4dc;
+      --accent-soft: rgba(88, 196, 220, 0.14);
+      --amber: #e6b450;
+      --amber-soft: rgba(230, 180, 80, 0.14);
+      --green: #68d391;
+      --green-soft: rgba(104, 211, 145, 0.14);
+      --red: #f56565;
+      --red-soft: rgba(245, 101, 101, 0.14);
+      --purple: #b794f4;
+      --purple-soft: rgba(183, 148, 244, 0.14);
+      --svg-bg: #0a1015;
+      --svg-grid: rgba(88, 196, 220, 0.045);
+      --svg-wire: #4b6578;
+      --svg-node-fill: #15212a;
+      --svg-node-stroke: #3c5669;
+      --font-head: 'Instrument Sans', system-ui, sans-serif;
+      --font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    html[data-theme="light"] {
+      color-scheme: light;
+      --bg: #f4f6f8;
+      --bg-elev: #ffffff;
+      --surface: #ffffff;
+      --surface-2: #f8fafb;
+      --surface-hover: #eef3f7;
+      --border: #d5dfe7;
+      --border-strong: #9fb2c2;
+      --text: #111b24;
+      --text-muted: #4b5e6d;
+      --text-dim: #6c7f8f;
+      --accent: #0b7285;
+      --accent-soft: rgba(11, 114, 133, 0.10);
+      --amber: #b36b00;
+      --amber-soft: rgba(179, 107, 0, 0.10);
+      --green: #19713b;
+      --green-soft: rgba(25, 113, 59, 0.10);
+      --red: #c92a2a;
+      --red-soft: rgba(201, 42, 42, 0.10);
+      --purple: #6741d9;
+      --purple-soft: rgba(103, 65, 217, 0.10);
+      --svg-bg: #f9fbfc;
+      --svg-grid: rgba(11, 114, 133, 0.05);
+      --svg-wire: #8ca0b0;
+      --svg-node-fill: #ffffff;
+      --svg-node-stroke: #6e8596;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-body);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* Top sticky bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: color-mix(in srgb, var(--bg-elev) 92%, transparent);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 0.65rem 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+    }
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 0.35rem 0.7rem;
+      border-radius: 0.45rem;
+      transition: all 140ms ease;
+    }
+    .back-link:hover {
+      color: var(--accent);
+      border-color: var(--accent);
+      text-decoration: none;
+    }
+    .topbar-title {
+      font-family: var(--font-head);
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: var(--text);
+    }
+    .topbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
+    .nav-strip {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 0 1.25rem 0.65rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      overflow-x: auto;
+      scrollbar-width: thin;
+    }
+    .nav-pill {
+      white-space: nowrap;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      padding: 0.35rem 0.72rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 140ms ease;
+    }
+    .nav-pill:hover { color: var(--text); border-color: var(--border-strong); }
+    .nav-pill.is-active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+
+    .btn {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      padding: 0.38rem 0.75rem;
+      border-radius: 0.45rem;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      transition: all 140ms ease;
+    }
+    .btn:hover:not(:disabled) {
+      color: var(--text);
+      border-color: var(--border-strong);
+      background: var(--surface-hover);
+    }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn.is-active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+    .btn--danger.is-active {
+      background: var(--red-soft);
+      color: var(--red);
+      border-color: var(--red);
+    }
+
+    .container {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 4.5rem;
+    }
+
+    .hero {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 1.75rem;
+      margin-bottom: 2rem;
+    }
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      display: block;
+      margin-bottom: 0.5rem;
+    }
+    h1 {
+      font-family: var(--font-head);
+      font-size: clamp(1.65rem, 1.2rem + 1.9vw, 2.55rem);
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin: 0 0 0.75rem;
+    }
+    .hero-desc {
+      color: var(--text-muted);
+      max-width: 82ch;
+      margin: 0;
+      font-size: 0.98rem;
+    }
+
+    /* Section 0: IEC 61025 Guide */
+    .guide-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0.85rem;
+      padding: 1.5rem;
+      margin-bottom: 2.25rem;
+    }
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 0.75rem;
+      margin-bottom: 1.1rem;
+    }
+    .section-head h2 {
+      font-family: var(--font-head);
+      font-size: 1.35rem;
+      margin: 0;
+    }
+    .symbols-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.85rem;
+      margin-bottom: 1.25rem;
+    }
+    .symbol-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.65rem;
+      padding: 0.9rem;
+      display: flex;
+      gap: 0.8rem;
+      align-items: flex-start;
+    }
+    .symbol-box svg { flex-shrink: 0; }
+    .symbol-box h3 {
+      font-family: var(--font-head);
+      font-size: 0.92rem;
+      margin: 0 0 0.25rem;
+    }
+    .symbol-box p {
+      margin: 0;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    .method-steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 0.75rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+    }
+    .method-step {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 0.55rem;
+      padding: 0.75rem 0.9rem;
+    }
+    .method-step-num {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .method-step strong {
+      display: block;
+      font-size: 0.9rem;
+      margin: 0.15rem 0 0.25rem;
+    }
+    .method-step span {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      display: block;
+      line-height: 1.45;
+    }
+
+    /* Exercise Cards */
+    .exercise-section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0.9rem;
+      padding: 1.6rem;
+      margin-bottom: 2.5rem;
+      scroll-margin-top: 6.5rem;
+    }
+    .exercise-header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+    .ex-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-bottom: 0.6rem;
+    }
+    .badge {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      padding: 0.2rem 0.55rem;
+      border-radius: 0.35rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+    .badge--accent { background: var(--accent-soft); color: var(--accent); }
+    .badge--amber { background: var(--amber-soft); color: var(--amber); }
+    .badge--green { background: var(--green-soft); color: var(--green); }
+    .badge--red { background: var(--red-soft); color: var(--red); }
+    .badge--purple { background: var(--purple-soft); color: var(--purple); }
+    .badge--muted { background: var(--surface-2); color: var(--text-muted); border: 1px solid var(--border); }
+
+    .exercise-header h2 {
+      font-family: var(--font-head);
+      font-size: clamp(1.3rem, 1.05rem + 0.9vw, 1.75rem);
+      margin: 0 0 0.5rem;
+      line-height: 1.25;
+    }
+    .exercise-subtitle {
+      margin: 0 0 0.9rem;
+      color: var(--text-muted);
+      font-size: 0.94rem;
+      max-width: 85ch;
+    }
+    .top-event-banner {
+      background: var(--red-soft);
+      border: 1px solid color-mix(in srgb, var(--red) 40%, transparent);
+      border-radius: 0.55rem;
+      padding: 0.7rem 0.95rem;
+      font-size: 0.88rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: baseline;
+    }
+    .top-event-banner strong {
+      font-family: var(--font-mono);
+      color: var(--red);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+    }
+
+    .subblock {
+      margin-bottom: 1.75rem;
+    }
+    .subblock:last-child { margin-bottom: 0; }
+    .subblock-title {
+      font-family: var(--font-head);
+      font-size: 1.08rem;
+      margin: 0 0 0.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .subblock-num {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--accent);
+      margin-right: 0.4rem;
+    }
+
+    /* Correspondence Table */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 0.65rem;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+      text-align: left;
+    }
+    thead th {
+      background: var(--surface-2);
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 0.7rem 0.85rem;
+      border-bottom: 1px solid var(--border);
+    }
+    tbody td {
+      padding: 0.68rem 0.85rem;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: var(--surface-2); }
+    .sys-name {
+      font-weight: 600;
+      color: var(--text);
+      display: block;
+    }
+    .sys-note {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-dim);
+    }
+    .row-excluded {
+      opacity: 0.82;
+      background: color-mix(in srgb, var(--surface-2) 60%, transparent);
+    }
+
+    /* Step-by-step builder */
+    .stepper-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+      margin-bottom: 0.85rem;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.6rem;
+      padding: 0.55rem 0.8rem;
+    }
+    .stepper-dots {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      align-items: center;
+    }
+    .step-dot {
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      padding: 0.25rem 0.6rem;
+      border-radius: 0.38rem;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+    .step-dot.is-active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+    .steps-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+    }
+    .step-card {
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      border-radius: 0.65rem;
+      padding: 0.95rem 1.05rem;
+      cursor: pointer;
+      transition: border-color 140ms ease, background-color 140ms ease;
+    }
+    .step-card:hover { border-color: var(--border-strong); }
+    .step-card.is-active {
+      border-color: var(--accent);
+      background: color-mix(in srgb, var(--accent-soft) 40%, var(--bg-elev));
+    }
+    .step-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.5rem;
+      margin-bottom: 0.35rem;
+    }
+    .step-card-title {
+      font-family: var(--font-head);
+      font-weight: 600;
+      font-size: 0.96rem;
+    }
+    .step-card-tag {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--accent);
+    }
+    .step-card-body {
+      margin: 0;
+      font-size: 0.87rem;
+      color: var(--text-muted);
+    }
+    .step-card-formula {
+      margin-top: 0.55rem;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--text);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.4rem;
+      padding: 0.45rem 0.65rem;
+      overflow-x: auto;
+    }
+
+    /* Interactive SVG Fault Tree */
+    .tree-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-bottom: none;
+      border-radius: 0.65rem 0.65rem 0 0;
+      padding: 0.55rem 0.85rem;
+    }
+    .tree-toolbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .top-status-pill {
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      padding: 0.28rem 0.65rem;
+      border-radius: 999px;
+      border: 1px solid var(--green);
+      background: var(--green-soft);
+      color: var(--green);
+      font-weight: 600;
+    }
+    .top-status-pill.is-faulted {
+      border-color: var(--red);
+      background: var(--red-soft);
+      color: var(--red);
+    }
+
+    .tree-canvas-wrap {
+      background-color: var(--svg-bg);
+      background-image:
+        linear-gradient(to right, var(--svg-grid) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--svg-grid) 1px, transparent 1px);
+      background-size: 24px 24px;
+      border: 1px solid var(--border);
+      border-radius: 0 0 0.65rem 0.65rem;
+      overflow: auto;
+      position: relative;
+      max-height: 740px;
+    }
+    .tree-svg {
+      display: block;
+      margin: 0 auto;
+      user-select: none;
+    }
+    .ft-node { cursor: pointer; }
+    .ft-node:hover .node-shape { stroke: var(--accent); stroke-width: 2.2; }
+    .ft-node.is-selected .node-shape {
+      stroke: var(--accent);
+      stroke-width: 2.6;
+      filter: drop-shadow(0 0 6px color-mix(in srgb, var(--accent) 55%, transparent));
+    }
+    .ft-node.is-highlighted .node-shape {
+      stroke: var(--amber);
+      stroke-width: 2.6;
+      filter: drop-shadow(0 0 6px color-mix(in srgb, var(--amber) 50%, transparent));
+    }
+    .ft-node.is-faulted .node-shape {
+      fill: color-mix(in srgb, var(--red) 22%, var(--svg-node-fill));
+      stroke: var(--red) !important;
+      stroke-width: 2.5;
+    }
+    .ft-wire.is-faulted {
+      stroke: var(--red) !important;
+      stroke-width: 2.6 !important;
+    }
+    .ft-wire.is-highlighted {
+      stroke: var(--amber) !important;
+      stroke-width: 2.2 !important;
+    }
+
+    .node-inspector {
+      margin-top: 0.75rem;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: 0.55rem;
+      padding: 0.85rem 1rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.75rem;
+    }
+    .node-inspector-main { flex: 1 1 460px; }
+    .node-inspector-title {
+      font-family: var(--font-head);
+      font-weight: 600;
+      font-size: 0.96rem;
+      margin: 0 0 0.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem;
+    }
+    .node-inspector-desc {
+      margin: 0;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    /* Summary grid: Boolean + MCS + Exam Key */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 0.9rem;
+    }
+    .summary-box {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 0.65rem;
+      padding: 1rem;
+    }
+    .summary-box h4 {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+      margin: 0 0 0.55rem;
+    }
+    .summary-box pre {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: var(--text);
+    }
+    .summary-box ul {
+      margin: 0;
+      padding-left: 1.15rem;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+    .summary-box li + li { margin-top: 0.35rem; }
+    .exam-callout {
+      background: var(--amber-soft);
+      border: 1px solid color-mix(in srgb, var(--amber) 35%, transparent);
+      border-radius: 0.65rem;
+      padding: 0.95rem 1.05rem;
+      font-size: 0.87rem;
+      margin-top: 0.9rem;
+    }
+    .exam-callout strong {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      color: var(--amber);
+      display: block;
+      margin-bottom: 0.25rem;
+    }
+
+    .hidden { display: none !important; }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding-top: 1.25rem;
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    @media print {
+      .topbar, .tree-toolbar, .stepper-bar { display: none !important; }
+      .exercise-section { break-inside: avoid-page; border-color: #ccc; }
+      .step-card { display: block !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-left">
+        <a class="back-link" href="../../index.html">← Portal Aviónica</a>
+        <span class="topbar-title">Resolución Paso a Paso · Boletín FTA (8 Esquemas)</span>
+      </div>
+      <div class="topbar-controls">
+        <button class="btn" id="btn-view-mode" onclick="toggleViewMode()">Ver los 8 ejercicios</button>
+        <button class="btn" id="btn-theme" onclick="toggleTheme()">Modo Claro</button>
+      </div>
+    </div>
+    <nav class="nav-strip" id="nav-strip" aria-label="Navegación rápida de ejercicios"></nav>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <span class="eyebrow">4º Grado en Ingeniería Aeroespacial · ETSI Sevilla · Departamento de Ingeniería Electrónica</span>
+      <h1>Resolución Paso a Paso: 8 Ejercicios de Árbol de Fallos (FTA)</h1>
+      <p class="hero-desc">
+        Guía completa y auditada de los 8 esquemas de <em>«Ejemplos problemas árbol de fallos.pdf»</em>. Cada ejercicio incluye la tabla de correspondencia exacta entre cada bloque del esquema y su elemento en el árbol, la construcción progresiva paso a paso, el árbol de fallos vectorial IEC 61025 interactivo (con inspector de nodos y simulador de propagación de fallos) y sus ecuaciones booleanas y cortes mínimos.
+      </p>
+    </section>
+
+    <!-- SECCIÓN 0: GUÍA IEC 61025 -->
+    <section class="guide-card" id="sec-guia">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow" style="margin-bottom:0.2rem;">Fundamentos IEC 61025 / CS-25.1309</span>
+          <h2>Cómo se traduce un esquema de aviónica a un Árbol de Fallos</h2>
+        </div>
+        <span class="badge badge--accent">Objetivo típico catastrófico: P &lt; 10⁻⁹ / h vuelo</span>
+      </div>
+
+      <div class="symbols-grid">
+        <div class="symbol-box">
+          <svg width="56" height="46" viewBox="0 0 56 46">
+            <rect x="4" y="6" width="48" height="32" rx="4" fill="var(--svg-node-fill)" stroke="var(--red)" stroke-width="1.8"/>
+            <text x="28" y="25" text-anchor="middle" fill="var(--text)" font-size="9" font-family="JetBrains Mono">TOP / EV</text>
+          </svg>
+          <div>
+            <h3>Evento Cima / Intermedio</h3>
+            <p>Rectángulo que representa un fallo funcional (pérdida de control, bus o canal) generado por la puerta lógica inferior.</p>
+          </div>
+        </div>
+
+        <div class="symbol-box">
+          <svg width="56" height="46" viewBox="0 0 56 46">
+            <circle cx="28" cy="23" r="16" fill="var(--svg-node-fill)" stroke="var(--accent)" stroke-width="1.8"/>
+            <text x="28" y="26" text-anchor="middle" fill="var(--text)" font-size="8.5" font-family="JetBrains Mono">BÁSICO</text>
+          </svg>
+          <div>
+            <h3>Evento Básico (Círculo)</h3>
+            <p>Fallo elemental de un componente físico (sensor, FCC, generador, actuador, válvula, bus). Es la hoja del árbol.</p>
+          </div>
+        </div>
+
+        <div class="symbol-box">
+          <svg width="56" height="46" viewBox="0 0 56 46">
+            <path d="M 14 40 Q 28 30 42 40 L 42 22 Q 42 7 28 5 Q 14 7 14 22 Z" fill="var(--amber-soft)" stroke="var(--amber)" stroke-width="1.8"/>
+            <text x="28" y="25" text-anchor="middle" fill="var(--amber)" font-size="9.5" font-weight="700" font-family="JetBrains Mono">OR</text>
+          </svg>
+          <div>
+            <h3>Puerta OR (Serie funcional)</h3>
+            <p>Basta que falle <strong>1 entrada</strong> para que falle la salida: <code>A + B</code>. Se usa cuando todos los bloques son necesarios.</p>
+          </div>
+        </div>
+
+        <div class="symbol-box">
+          <svg width="56" height="46" viewBox="0 0 56 46">
+            <path d="M 14 40 L 42 40 L 42 21 A 14 16 0 0 0 14 21 Z" fill="var(--green-soft)" stroke="var(--green)" stroke-width="1.8"/>
+            <text x="28" y="28" text-anchor="middle" fill="var(--green)" font-size="9.5" font-weight="700" font-family="JetBrains Mono">AND</text>
+          </svg>
+          <div>
+            <h3>Puerta AND (Paralelo)</h3>
+            <p>Deben fallar <strong>todas las entradas</strong> a la vez: <code>A · B</code>. Modela redundancia activa o reserva (hot/cold standby).</p>
+          </div>
+        </div>
+
+        <div class="symbol-box">
+          <svg width="56" height="46" viewBox="0 0 56 46">
+            <path d="M 14 40 Q 28 32 42 40 L 42 22 Q 42 7 28 5 Q 14 7 14 22 Z" fill="var(--purple-soft)" stroke="var(--purple)" stroke-width="1.8"/>
+            <text x="28" y="25" text-anchor="middle" fill="var(--purple)" font-size="9" font-weight="700" font-family="JetBrains Mono">3/4</text>
+          </svg>
+          <div>
+            <h3>Puerta de Votación (k/n)</h3>
+            <p>Falla la salida si fallan al menos <em>k</em> de <em>n</em> canales. En sistemas cuadruplex FO/FO con votación, fallar 3 de 4 pierde el consenso.</p>
+          </div>
+        </div>
+
+        <div class="symbol-box">
+          <svg width="56" height="46" viewBox="0 0 56 46">
+            <polygon points="28,6 47,40 9,40" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.8"/>
+            <text x="28" y="33" text-anchor="middle" fill="var(--accent)" font-size="10" font-weight="700" font-family="JetBrains Mono">T1</text>
+          </svg>
+          <div>
+            <h3>Transferencia (Triángulo)</h3>
+            <p>Evita duplicar un subárbol que alimenta varias ramas (ej. una barra eléctrica o un bus). Clave para detectar <strong>causas comunes</strong>.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="method-steps">
+        <div class="method-step">
+          <span class="method-step-num">Paso 1</span>
+          <strong>Definir el Evento Cima (TOP)</strong>
+          <span>Identificar qué es exactamente «fallo catastrófico» en ese esquema (pérdida de control de actitud, potencia total o actuación).</span>
+        </div>
+        <div class="method-step">
+          <span class="method-step-num">Paso 2</span>
+          <strong>Detectar bloques en serie (OR / SPF)</strong>
+          <span>Todo elemento sin respaldo cuya caída anula el sistema entra directamente bajo la puerta <code>OR</code> raíz como Punto Único de Fallo (SPF).</span>
+        </div>
+        <div class="method-step">
+          <span class="method-step-num">Paso 3</span>
+          <strong>Agrupar redundancias (AND / k de n)</strong>
+          <span>Los canales paralelos, múltiples actuadores por eje o arquitecturas cuadruplex (<code>3/4</code>) requieren fallos simultáneos.</span>
+        </div>
+        <div class="method-step">
+          <span class="method-step-num">Paso 4</span>
+          <strong>Trazar causas comunes (Transfer Tᵢ)</strong>
+          <span>Seguir cada línea de alimentación y bus para ver si una misma barra o FCC aparece en varias ramas aparentemente independientes.</span>
+        </div>
+        <div class="method-step">
+          <span class="method-step-num">Paso 5</span>
+          <strong>Excluir sistemas no catastróficos</strong>
+          <span>Diferenciar aviónica de misión, pantallas o dirección en tierra (NWS) de los lazos primarios de vuelo que sí provocan catástrofe inmediata.</span>
+        </div>
+      </div>
+    </section>
+
+    <div id="exercises-root"></div>
+
+    <footer>
+      <span>Material resuelto íntegramente sobre los 8 esquemas de <code>material/pdfs/Ejemplos problemas árbol de fallos.pdf</code></span>
+      <span>Aviónica · 4º GIA · ETSI Sevilla</span>
+    </footer>
+  </main>
+
+  <script>
+    // =========================================================================
+    // DATOS COMPLETOS Y AUDITADOS DE LOS 8 EJERCICIOS DEL PDF
+    // =========================================================================
+    const EXERCISES = [
+      // -----------------------------------------------------------------------
+      // EJERCICIO 1 (Página 1)
+      // -----------------------------------------------------------------------
+      {
+        id: 1,
+        pageLabel: "Página 1",
+        archTag: "4 Barras AC · 10 Actuadores",
+        shortTitle: "Ej. 1 · Elevones (4+4) y Timón (2)",
+        title: "Ejercicio 1: Sistema Eléctrico Cuádruple de Elevones (4+4) y Timón (2)",
+        subtitle: "Aeronave de ala delta con 4 generadores independientes (Gen 1–4), 4 barras alternas (AC1–AC4 Busbar) y 10 actuadores electromecánicos/electrohidráulicos distribuidos entre 4 elevones izquierdos (1–4), 2 canales de timón (Rudder) y 4 elevones derechos (5–8).",
+        topEventSummary: "Pérdida catastrófica de control aerodinámico primario: basta perder por completo cualquiera de los tres grupos esenciales (los 4 elevones izquierdos, ambos canales del timón o los 4 elevones derechos).",
+        correspondence: [
+          {
+            system: "Gen 1 + AC1 Busbar",
+            diagramRole: "Alimenta exactamente 2 actuadores: Elevón Izquierdo 1 y Elevón Derecho 7.",
+            treeElement: "Subárbol de Transferencia T1 = OR(Gen 1, AC1 Busbar)",
+            badge: "Transfer T1",
+            badgeClass: "badge--accent",
+            why: "Gen 1 y AC1 están en serie eléctrica: si falla el generador o falla la barra AC1, T1 queda sin tensión. Al alimentar a dos actuadores distintos (1 y 7), se modela como transferencia T1 para reflejar la causa común."
+          },
+          {
+            system: "Gen 2 + AC2 Busbar",
+            diagramRole: "Alimenta 3 actuadores: Elevón Izquierdo 3, canal izquierdo del Rudder y Elevón Derecho 6.",
+            treeElement: "Subárbol de Transferencia T2 = OR(Gen 2, AC2 Busbar)",
+            badge: "Transfer T2",
+            badgeClass: "badge--amber",
+            why: "Barra crítica de causa común porque comparte alimentación entre el elevón 3, el elevón 6 y uno de los dos únicos canales del timón."
+          },
+          {
+            system: "Gen 3 + AC3 Busbar",
+            diagramRole: "Alimenta 3 actuadores: Elevón Izquierdo 4, canal derecho del Rudder y Elevón Derecho 5.",
+            treeElement: "Subárbol de Transferencia T3 = OR(Gen 3, AC3 Busbar)",
+            badge: "Transfer T3",
+            badgeClass: "badge--amber",
+            why: "Junto con T2 forma el par crítico del timón: si caen simultáneamente T2 y T3, el timón pierde ambos canales (corte mínimo de orden 2)."
+          },
+          {
+            system: "Gen 4 + AC4 Busbar",
+            diagramRole: "Alimenta 2 actuadores: Elevón Izquierdo 2 y Elevón Derecho 8.",
+            treeElement: "Subárbol de Transferencia T4 = OR(Gen 4, AC4 Busbar)",
+            badge: "Transfer T4",
+            badgeClass: "badge--accent",
+            why: "Mantiene alimentados los elevones 2 y 8 incluso si fallaran las dos barras centrales (AC2 y AC3), garantizando orden 4 en los elevones."
+          },
+          {
+            system: "Left Elevons (1, 2, 3, 4)",
+            diagramRole: "4 superficies independientes en el semiplano izquierdo cableadas a AC1 (1), AC4 (2), AC2 (3) y AC3 (4).",
+            treeElement: "Puerta AND de 4 ramas: cada Elevón k = OR(Actuador k, T_barra)",
+            badge: "AND (4)",
+            badgeClass: "badge--green",
+            why: "Cada elevón individual falla (OR) si falla su actuador o su barra. Pero como los 4 elevones están en paralelo funcional en el ala izquierda, para perder todo el control de ese semiplano deben fallar los 4 a la vez (AND)."
+          },
+          {
+            system: "Rudder (2 canales: Izq. y Der.)",
+            diagramRole: "Timón de dirección con 2 líneas de actuación alimentadas por AC2 (Izq.) y AC3 (Der.).",
+            treeElement: "Puerta AND de 2 ramas: OR(Act_TI, T2) AND OR(Act_TD, T3)",
+            badge: "AND (2)",
+            badgeClass: "badge--green",
+            why: "Cada canal del timón falla si falla su actuador o su barra (T2 o T3). Como tiene doble actuación, se pierde el timón solo si fallan ambos canales (AND). Es el eslabón más débil del diagrama (redundancia doble frente a cuádruple)."
+          },
+          {
+            system: "Right Elevons (5, 6, 7, 8)",
+            diagramRole: "4 superficies independientes en el semiplano derecho cableadas a AC3 (5), AC2 (6), AC1 (7) y AC4 (8).",
+            treeElement: "Puerta AND de 4 ramas: cada Elevón k = OR(Actuador k, T_barra)",
+            badge: "AND (4)",
+            badgeClass: "badge--green",
+            why: "Simétrico al ala izquierda: los cables vuelven a repartirse entre las 4 barras para que ninguna barra única o par de barras anule un ala completa."
+          },
+          {
+            system: "Evento Cima (TOP)",
+            diagramRole: "Supervivencia del control de cabeceo, alabeo y guiñada.",
+            treeElement: "Puerta OR raíz: Pérdida Left Elevons OR Rudder OR Right Elevons",
+            badge: "OR Raíz",
+            badgeClass: "badge--red",
+            why: "Basta perder por completo un semiplano de elevones (asimetría incontrolable de cabeceo/alabeo) o perder el timón por completo (pérdida de guiñada) para llegar al fallo catastrófico."
+          }
+        ],
+        steps: [
+          {
+            title: "Paso 1 · Definir el Evento Cima (TOP) y los 3 subsistemas críticos",
+            tag: "Puerta OR raíz",
+            text: "La aeronave necesita mantener autoridad aerodinámica en los tres grupos de superficies: elevones izquierdos, timón (rudder) y elevones derechos. Como la pérdida total de cualquiera de estos tres grupos provoca pérdida de control catastrófica, los unimos bajo una puerta OR raíz.",
+            formula: "TOP = Pérdida_Left_Elevons + Pérdida_Rudder + Pérdida_Right_Elevons",
+            highlightIds: ["top", "le_all", "rud_all", "re_all"]
+          },
+          {
+            title: "Paso 2 · Modelar las 4 barras eléctricas como Transferencias T1–T4",
+            tag: "Causa común",
+            text: "Observando el diagrama de arriba hacia abajo, cada rama eléctrica tiene un generador en serie con su busbar: Gen 1 → AC1 (T1), Gen 2 → AC2 (T2), Gen 3 → AC3 (T3) y Gen 4 → AC4 (T4). En cada una, basta que falle el generador O la barra (puerta OR). Como cada barra alimenta varios actuadores, las definimos como triángulos de transferencia T1..T4.",
+            formula: "Ti = Gen_i + ACi_Busbar   (para i = 1, 2, 3, 4)",
+            highlightIds: ["T1", "T2", "T3", "T4", "gen1", "bus1", "gen2", "bus2", "gen3", "bus3", "gen4", "bus4"]
+          },
+          {
+            title: "Paso 3 · Traducir los 4 Elevones Izquierdos siguiendo exactamente cada cable",
+            tag: "AND de 4 canales",
+            text: "Seguimos las flechas desde las barras hasta Left Elevons (1, 2, 3, 4): el cable más izquierdo viene de AC1 → Elevón 1; el segundo viene de AC4 → Elevón 2; el tercero de AC2 → Elevón 3; y el cuarto de AC3 → Elevón 4. Cada elevón falla si falla su actuador O su barra (OR), y perder todo el ala izquierda requiere perder los 4 (AND).",
+            formula: "Left_Elevons = (Act1 + T1) · (Act2 + T4) · (Act3 + T2) · (Act4 + T3)",
+            highlightIds: ["le_all", "le1", "le2", "le3", "le4", "le1_t1", "le2_t4", "le3_t2", "le4_t3"]
+          },
+          {
+            title: "Paso 4 · Traducir el Timón (Rudder) con sus 2 canales centrales",
+            tag: "AND de 2 canales · Cuello de botella",
+            text: "Las dos flechas que bajan hacia Rudder (2) proceden de AC2 Busbar (flecha izquierda) y de AC3 Busbar (flecha derecha). Cada canal falla por su actuador o por su barra (T2 o T3), y al ser dos canales redundantes, el timón se pierde totalmente con una puerta AND de solo 2 entradas.",
+            formula: "Rudder = (Act_TI + T2) · (Act_TD + T3)",
+            highlightIds: ["rud_all", "rud_l", "rud_r", "rud_l_t2", "rud_r_t3"]
+          },
+          {
+            title: "Paso 5 · Completar los 4 Elevones Derechos y comprobar la suma de cables",
+            tag: "AND de 4 canales + Auditoría",
+            text: "En Right Elevons (5, 6, 7, 8), AC3 alimenta al 5, AC2 al 6, AC1 al 7 y AC4 al 8. Comprobación del cableado: AC1 (2 cables: 1,7), AC2 (3 cables: 3, TI, 6), AC3 (3 cables: 4, TD, 5), AC4 (2 cables: 2,8). Total = 10 cables para 10 actuadores. El corte dominante es {T2, T3} (orden 2 en el timón).",
+            formula: "Right_Elevons = (Act5 + T3) · (Act6 + T2) · (Act7 + T4) · (Act8 + T1)",
+            highlightIds: ["re_all", "re5", "re6", "re7", "re8", "re5_t3", "re6_t2", "re7_t1", "re8_t4"]
+          }
+        ],
+        boolEq: "TOP = Left_Elevons + Rudder + Right_Elevons\n\nLeft_Elevons  = (Act1 + T1) · (Act2 + T4) · (Act3 + T2) · (Act4 + T3)\nRudder        = (Act_TI + T2) · (Act_TD + T3)\nRight_Elevons = (Act5 + T3) · (Act6 + T2) · (Act7 + T4) · (Act8 + T1)\n\nTi = Gen_i + ACi_Busbar   (i = 1, 2, 3, 4)",
+        mcsList: [
+          "Orden 2 (Dominantes — Timón): {T2, T3}, {Act_TI, Act_TD}, {Act_TI, T3}, {T2, Act_TD}. Expandiendo T2 y T3: {Gen2, Gen3}, {Gen2, AC3}, {AC2, Gen3}, {AC2, AC3}.",
+          "Orden 4 (Elevones Izquierdos): {Act1/T1, Act2/T4, Act3/T2, Act4/T3} → incluye {T1, T2, T3, T4} (caída de los 4 generadores/barras).",
+          "Orden 4 (Elevones Derechos): {Act5/T3, Act6/T2, Act7/T4, Act8/T1} → también absorbido por {T1, T2, T3, T4}."
+        ],
+        probEq: "P(TOP) ≈ P(Rudder) + P(Left_Elevons) + P(Right_Elevons)\n       ≈ (P_ActTI + P_Gen2 + P_AC2) · (P_ActTD + P_Gen3 + P_AC3)  [≈ 10⁻⁸ si p ~ 10⁻⁴]",
+        examKey: "En el examen suele preguntarse cuál es el punto débil del diseño: aunque los elevones tienen redundancia cuádruple (4 barras distintas en cada ala, orden 4), el Timón solo está conectado a AC2 y AC3 (orden 2), por lo que el par {T2, T3} domina la probabilidad de fallo catastrófico.",
+        tree: {
+          id: "top", type: "event", label: "Fallo Catastrófico\nControl Primario", gate: "OR",
+          reason: "Puerta OR raíz: la pérdida total de los 4 elevones izquierdos, del timón completo o de los 4 elevones derechos hace incontrolable la aeronave.",
+          children: [
+            {
+              id: "le_all", type: "event", label: "Pérdida Total\nLeft Elevons (1–4)", gate: "AND",
+              reason: "Puerta AND: los 4 elevones izquierdos son redundantes entre sí; solo hay pérdida catastrófica si fallan los 4 a la vez.",
+              children: [
+                { id: "le1", type: "event", label: "Elevón 1", gate: "OR", reason: "El elevón 1 falla si falla su actuador O su barra AC1.", children: [
+                  { id: "act1", type: "basic", label: "Actuador 1", reason: "Fallo mecánico/eléctrico propio del actuador 1." },
+                  { id: "le1_t1", type: "transfer", ref: "T1", label: "AC1 (T1)", reason: "Alimentación procedente de Gen 1 / AC1 Busbar." }
+                ]},
+                { id: "le2", type: "event", label: "Elevón 2", gate: "OR", reason: "El elevón 2 recibe potencia de AC4 Busbar.", children: [
+                  { id: "act2", type: "basic", label: "Actuador 2", reason: "Fallo propio del actuador 2." },
+                  { id: "le2_t4", type: "transfer", ref: "T4", label: "AC4 (T4)", reason: "Alimentación procedente de Gen 4 / AC4 Busbar." }
+                ]},
+                { id: "le3", type: "event", label: "Elevón 3", gate: "OR", reason: "El elevón 3 recibe potencia de AC2 Busbar.", children: [
+                  { id: "act3", type: "basic", label: "Actuador 3", reason: "Fallo propio del actuador 3." },
+                  { id: "le3_t2", type: "transfer", ref: "T2", label: "AC2 (T2)", reason: "Alimentación procedente de Gen 2 / AC2 Busbar." }
+                ]},
+                { id: "le4", type: "event", label: "Elevón 4", gate: "OR", reason: "El elevón 4 recibe potencia de AC3 Busbar.", children: [
+                  { id: "act4", type: "basic", label: "Actuador 4", reason: "Fallo propio del actuador 4." },
+                  { id: "le4_t3", type: "transfer", ref: "T3", label: "AC3 (T3)", reason: "Alimentación procedente de Gen 3 / AC3 Busbar." }
+                ]}
+              ]
+            },
+            {
+              id: "rud_all", type: "event", label: "Pérdida Total\nRudder (2 canales)", gate: "AND",
+              reason: "Puerta AND de 2 canales: el timón tiene doble actuador. Si caen ambos canales (por actuadores o por T2 y T3), se pierde totalmente la guiñada.",
+              children: [
+                { id: "rud_l", type: "event", label: "Timón Izq.", gate: "OR", reason: "Canal izquierdo del timón alimentado por AC2 (T2).", children: [
+                  { id: "act_ti", type: "basic", label: "Act. Timón Izq.", reason: "Fallo propio del actuador izquierdo del timón." },
+                  { id: "rud_l_t2", type: "transfer", ref: "T2", label: "AC2 (T2)", reason: "Si falla AC2 (T2), cae también la rama izquierda del timón." }
+                ]},
+                { id: "rud_r", type: "event", label: "Timón Der.", gate: "OR", reason: "Canal derecho del timón alimentado por AC3 (T3).", children: [
+                  { id: "act_td", type: "basic", label: "Act. Timón Der.", reason: "Fallo propio del actuador derecho del timón." },
+                  { id: "rud_r_t3", type: "transfer", ref: "T3", label: "AC3 (T3)", reason: "Si falla AC3 (T3), cae también la rama derecha del timón." }
+                ]}
+              ]
+            },
+            {
+              id: "re_all", type: "event", label: "Pérdida Total\nRight Elevons (5–8)", gate: "AND",
+              reason: "Puerta AND: los 4 elevones derechos están alimentados por las 4 barras distintas (AC3, AC2, AC1, AC4).",
+              children: [
+                { id: "re5", type: "event", label: "Elevón 5", gate: "OR", reason: "Elevón 5 conectado a AC3 Busbar (T3).", children: [
+                  { id: "act5", type: "basic", label: "Actuador 5", reason: "Fallo propio del actuador 5." },
+                  { id: "re5_t3", type: "transfer", ref: "T3", label: "AC3 (T3)", reason: "Alimentación desde Gen 3 / AC3." }
+                ]},
+                { id: "re6", type: "event", label: "Elevón 6", gate: "OR", reason: "Elevón 6 conectado a AC2 Busbar (T2).", children: [
+                  { id: "act6", type: "basic", label: "Actuador 6", reason: "Fallo propio del actuador 6." },
+                  { id: "re6_t2", type: "transfer", ref: "T2", label: "AC2 (T2)", reason: "Alimentación desde Gen 2 / AC2." }
+                ]},
+                { id: "re7", type: "event", label: "Elevón 7", gate: "OR", reason: "Elevón 7 conectado a AC1 Busbar (T1) mediante el cable cruzado desde la barra izquierda.", children: [
+                  { id: "act7", type: "basic", label: "Actuador 7", reason: "Fallo propio del actuador 7." },
+                  { id: "re7_t1", type: "transfer", ref: "T1", label: "AC1 (T1)", reason: "Alimentación procedente de Gen 1 / AC1 Busbar." }
+                ]},
+                { id: "re8", type: "event", label: "Elevón 8", gate: "OR", reason: "Elevón 8 conectado directamente a AC4 Busbar (T4).", children: [
+                  { id: "act8", type: "basic", label: "Actuador 8", reason: "Fallo propio del actuador 8." },
+                  { id: "re8_t4", type: "transfer", ref: "T4", label: "AC4 (T4)", reason: "Alimentación procedente de Gen 4 / AC4 Busbar." }
+                ]}
+              ]
+            }
+          ]
+        },
+        transfers: [
+          { id: "T1", label: "T1: Barra AC1", tree: { id: "T1", type: "event", label: "T1: Pérdida AC1", gate: "OR", reason: "Serie eléctrica Gen 1 → AC1 Busbar.", children: [
+            { id: "gen1", type: "basic", label: "Gen 1", reason: "Fallo del generador AC nº 1." },
+            { id: "bus1", type: "basic", label: "AC1 Busbar", reason: "Fallo o cortocircuito en la barra AC1." }
+          ]}},
+          { id: "T2", label: "T2: Barra AC2", tree: { id: "T2", type: "event", label: "T2: Pérdida AC2", gate: "OR", reason: "Serie eléctrica Gen 2 → AC2 Busbar.", children: [
+            { id: "gen2", type: "basic", label: "Gen 2", reason: "Fallo del generador AC nº 2." },
+            { id: "bus2", type: "basic", label: "AC2 Busbar", reason: "Fallo o cortocircuito en la barra AC2." }
+          ]}},
+          { id: "T3", label: "T3: Barra AC3", tree: { id: "T3", type: "event", label: "T3: Pérdida AC3", gate: "OR", reason: "Serie eléctrica Gen 3 → AC3 Busbar.", children: [
+            { id: "gen3", type: "basic", label: "Gen 3", reason: "Fallo del generador AC nº 3." },
+            { id: "bus3", type: "basic", label: "AC3 Busbar", reason: "Fallo o cortocircuito en la barra AC3." }
+          ]}},
+          { id: "T4", label: "T4: Barra AC4", tree: { id: "T4", type: "event", label: "T4: Pérdida AC4", gate: "OR", reason: "Serie eléctrica Gen 4 → AC4 Busbar.", children: [
+            { id: "gen4", type: "basic", label: "Gen 4", reason: "Fallo del generador AC nº 4." },
+            { id: "bus4", type: "basic", label: "AC4 Busbar", reason: "Fallo o cortocircuito en la barra AC4." }
+          ]}}
+        ]
+      },
+
+      // -----------------------------------------------------------------------
+      // EJERCICIO 2 (Página 2 Superior)
+      // -----------------------------------------------------------------------
+      {
+        id: 2,
+        pageLabel: "Página 2 · Superior",
+        archTag: "Dual Helicóptero · FCC #1 / #2",
+        shortTitle: "Ej. 2 · Control de Vuelo Dual (FCC #1 y #2)",
+        title: "Ejercicio 2: Sistema de Control de Vuelo Dual de Helicóptero (FCC #1 y FCC #2)",
+        subtitle: "Arquitectura de control de vuelo AFCS con dos computadores (Flight-Control Computer #1 y #2), doble fuente de alimentación (Power 1 y Power 2), actuadores en serie (Lane 1 y Lane 2 para ejes P, R, Y, C), actuadores en paralelo divididos (P, R por FCC #1; Y, C por FCC #2) y una unidad hardware de reversión (Parallel Actuator Reversion).",
+        topEventSummary: "Pérdida catastrófica del control de vuelo: caída del mando primario del piloto (Pilots Control Unit), pérdida simultánea de ambas ramas serie (Lane 1 AND Lane 2), o pérdida de la actuación paralela sin capacidad de reversión.",
+        correspondence: [
+          {
+            system: "Pilots Control Unit",
+            diagramRole: "Recibe alimentación dual (power 1 y power 2) y envía las órdenes básicas del piloto hacia los actuadores/lazos.",
+            treeElement: "OR(Fallo mecánico/interno PCU [SPF], AND(T1: Power 1, T2: Power 2))",
+            badge: "SPF + AND",
+            badgeClass: "badge--red",
+            why: "Su alimentación está doblemente respaldada (power 1 AND power 2), pero un fallo mecánico o de captación interno en la propia unidad de mandos es un Punto Único de Fallo (SPF) si no se asume redundancia mecánica interna."
+          },
+          {
+            system: "Power 1 / Power 2",
+            diagramRole: "Power 1 alimenta FCC #1, DSU, Hover Trim y Pilots Control Unit; Power 2 alimenta FCC #2 y Pilots Control Unit.",
+            treeElement: "Transferencias T1 (Power 1) y T2 (Power 2)",
+            badge: "Transfer T1/T2",
+            badgeClass: "badge--accent",
+            why: "Son barras compartidas por varios bloques. Usar T1 y T2 revela que si caen Power 1 y Power 2 a la vez se pierden simultáneamente FCC #1, FCC #2 y la alimentación de Pilots Control Unit."
+          },
+          {
+            system: "Canal 1 (Sensores/Discretas 1 + FCC #1 + Power 1)",
+            diagramRole: "Procesa sensores/discretas superiores, comanda Series Actuator Lane 1 (P,R,Y,C) y Parallel Actuator P, R.",
+            treeElement: "Evento intermedio Canal 1 = OR(T1, Sensores_1, FCC #1)",
+            badge: "OR Serie",
+            badgeClass: "badge--amber",
+            why: "Dentro de la rama superior todo está en serie lógica: si falla la alimentación T1, los sensores de entrada o el propio FCC #1, el Canal 1 deja de producir órdenes válidas."
+          },
+          {
+            system: "Canal 2 (Sensores/Discretas 2 + FCC #2 + Power 2)",
+            diagramRole: "Procesa sensores/discretas inferiores, comanda Series Actuator Lane 2 (P,R,Y,C) y Parallel Actuator Y, C.",
+            treeElement: "Evento intermedio Canal 2 = OR(T2, Sensores_2, FCC #2)",
+            badge: "OR Serie",
+            badgeClass: "badge--amber",
+            why: "Es la rama espejo de Canal 1. Al operar en arquitectura dual, la pérdida de un solo canal deja disponible al otro."
+          },
+          {
+            system: "Series Actuator Lane 1 y Lane 2 (P, R, Y, C)",
+            diagramRole: "Doble cadena de actuadores serie de alta autoridad/estabilización en los 4 ejes (Pitch, Roll, Yaw, Collective).",
+            treeElement: "AND(OR(Canal 1, Act_Serie_1), OR(Canal 2, Act_Serie_2))",
+            badge: "AND (2)",
+            badgeClass: "badge--green",
+            why: "Lane 1 depende de Canal 1 y Lane 2 de Canal 2. Al existir dos cadenas independientes, la pérdida total de la actuación en serie ocurre únicamente cuando fallan ambas cadenas (AND)."
+          },
+          {
+            system: "Parallel Actuator Demand (P,R / Y,C) + Inter-FCC Bus + Parallel Actuator Reversion",
+            diagramRole: "FCC #1 manda ejes P, R y FCC #2 manda ejes Y, C; si cae un FCC, el otro lo respalda cruzando datos por Inter-FCC Data Bus y el bloque Parallel Actuator Reversion.",
+            treeElement: "OR de fallo de ejes P,R o Y,C sin reversión ni actuador paralelo",
+            badge: "Reversión",
+            badgeClass: "badge--purple",
+            why: "Los ejes P,R solo se pierden si falla Canal 1 Y falla el respaldo desde Canal 2 (es decir, falla Canal 2, el Inter-FCC Bus o Parallel Actuator Reversion), o si fallan físicamente los actuadores paralelos."
+          },
+          {
+            system: "Sensor Unit (DSU), Hover Trim Control (military), Aircraft Management & Flight Instruments 1/2",
+            diagramRole: "Bloques auxiliares de trimado militar (DSU/HTC solo en power 1) y gestión/displays (AMU/EFIS 1 y 2).",
+            treeElement: "EXCLUIDOS del fallo catastrófico inmediato",
+            badge: "Excluido",
+            badgeClass: "badge--muted",
+            why: "Tanto la DSU como el Hover Trim Control solo llevan power 1 (no son críticos para la supervivencia básica del vuelo, sino modos de ayuda/estacionario). Los Flight Instruments / Aircraft Management son de indicación/gestión, no cierran el lazo primario de control."
+          }
+        ],
+        steps: [
+          {
+            title: "Paso 1 · Definir el TOP y filtrar los bloques que NO son catastróficos",
+            tag: "Criterio de criticidad",
+            text: "Al mirar el esquema vemos Sensor Unit (DSU) y Hover Trim Control alimentados únicamente por power 1, además de Aircraft Management & Electronic Flight Instruments 1 y 2 en los extremos. Ninguno provoca pérdida catastrófica inmediata de control de vuelo si falla. Por tanto, el Evento Cima (TOP) se produce por: fallo de Pilots Control Unit, pérdida total de la actuación serie (Lane 1 y Lane 2), o pérdida de la actuación paralela sin reversión.",
+            formula: "TOP = Pérdida_Pilots_Control + Pérdida_Total_Serie + Pérdida_Paralela",
+            highlightIds: ["top", "pcu_all", "ser_all", "par_all"]
+          },
+          {
+            title: "Paso 2 · Definir las fuentes compartidas Power 1 (T1) y Power 2 (T2)",
+            tag: "Transferencias T1 y T2",
+            text: "Power 1 alimenta a FCC #1 y a Pilots Control Unit; Power 2 alimenta a FCC #2 y también a Pilots Control Unit. Las representamos como transferencias T1 y T2 para que el árbol refleje exactamente la dependencia cruzada.",
+            formula: "T1 = Power_1   |   T2 = Power_2",
+            highlightIds: ["T1", "T2", "pwr1", "pwr2"]
+          },
+          {
+            title: "Paso 3 · Modelar Pilots Control Unit (respaldo de potencia, pero riesgo mecánico)",
+            tag: "OR + AND interno",
+            text: "El Pilots Control Unit recibe power 1 Y power 2: solo se queda sin corriente si caen ambas (AND(T1, T2)). Sin embargo, un fallo mecánico o interno de la propia unidad de mandos sigue siendo un SPF bajo una puerta OR.",
+            formula: "Pérdida_Pilots_Control = PCU_Mecánico + (T1 · T2)",
+            highlightIds: ["pcu_all", "pcu_mec", "pcu_pwr", "pcu_t1", "pcu_t2"]
+          },
+          {
+            title: "Paso 4 · Construir los Canales 1 y 2 y los Actuadores Serie (Lane 1 AND Lane 2)",
+            tag: "Doble cadena serie",
+            text: "Cada cadena serie falla (OR) si cae su alimentación (T1 o T2), sus entradas (inputs from aircraft sensors and discretas), su computador (FCC #1 o #2) o su actuador serie (Lane 1 o Lane 2). Para perder toda la actuación serie deben fallar ambas cadenas a la vez (AND).",
+            formula: "Serie_Total = (T1 + Sens1 + FCC1 + Act_S1) · (T2 + Sens2 + FCC2 + Act_S2)",
+            highlightIds: ["ser_all", "ser1", "ser2", "s1_t1", "sens1", "fcc1", "acts1", "s2_t2", "sens2", "fcc2", "acts2"]
+          },
+          {
+            title: "Paso 5 · Modelar la Actuación Paralela y la Unidad de Reversión",
+            tag: "Respaldo cruzado",
+            text: "FCC #1 manda directamente los actuadores paralelos P, R y FCC #2 manda los Y, C. Si falla el Canal 1, FCC #2 puede tomar los ejes P, R gracias al Inter-FCC Data Bus y al Parallel Actuator Reversion. Por eso el fallo del mando paralelo P, R exige que falle el Canal 1 Y que falle la cadena de reversión (Canal 2 + Inter-FCC Bus + Reversion). De forma simétrica ocurre para Y, C (o por fallo físico de los actuadores paralelos).",
+            formula: "Paralela = Act_Par + [Ch1 · (Ch2 + InterFCC + Reversion)] + [Ch2 · (Ch1 + InterFCC + Reversion)]",
+            highlightIds: ["par_all", "act_par", "par_pr", "par_yc", "rev_pr", "rev_yc"]
+          }
+        ],
+        boolEq: "TOP = Pérdida_PCU + Pérdida_Serie + Pérdida_Paralela\n\nPérdida_PCU      = PCU_Mec + (T1 · T2)\nCanal_1          = T1 + Sens_1 + FCC1\nCanal_2          = T2 + Sens_2 + FCC2\nPérdida_Serie    = (Canal_1 + Act_Serie_1) · (Canal_2 + Act_Serie_2)\nPérdida_Paralela = Act_Par + Canal_1·(Canal_2 + Bus_InterFCC + Reversion) + Canal_2·(Canal_1 + Bus_InterFCC + Reversion)",
+        mcsList: [
+          "Orden 1 (SPF): {PCU_Mec} (fallo mecánico de mandos) y {Act_Par} (si se modela el bloque físico de actuadores paralelos sin redundancia interna).",
+          "Orden 2 (Comunes en control): {T1, T2} (anula FCC #1, FCC #2 y Pilots Control Unit), {FCC1, FCC2}, {FCC1, Reversion}, {FCC2, Reversion}, {FCC1, InterFCC_Bus}, {FCC2, InterFCC_Bus}.",
+          "Nota importante: DSU, Hover Trim y EFIS/AMU quedan fuera de los cortes mínimos catastróficos."
+        ],
+        probEq: "P(TOP) ≈ P(PCU_Mec) + P(Act_Par) + P(Ch1)·P(Ch2) + (P(Ch1)+P(Ch2))·(P(InterFCC)+P(Rev))",
+        examKey: "La trampa típica de este esquema es pensar que DSU y Hover Trim (conectados solo a power 1) son SPF. En realidad no son necesarios para evitar el fallo catastrófico básico. Lo verdaderamente sutil es la reversión cruzada de los actuadores paralelos a través de Inter-FCC Data Bus y Parallel Actuator Reversion.",
+        tree: {
+          id: "top", type: "event", label: "Fallo Catastrófico\nControl Helicóptero", gate: "OR",
+          reason: "Evento cima: pérdida de mandos del piloto, pérdida de ambas líneas serie o pérdida de actuación paralela sin reversión.",
+          children: [
+            {
+              id: "pcu_all", type: "event", label: "Pérdida Pilots\nControl Unit", gate: "OR",
+              reason: "El mando del piloto falla si sufre rotura mecánica (SPF) o si pierde simultáneamente Power 1 y Power 2.",
+              children: [
+                { id: "pcu_mec", type: "basic", spf: true, label: "Fallo Mecánico\nPilots Control", reason: "Punto Único de Fallo (SPF): atasco o rotura física de la unidad de mandos del piloto." },
+                { id: "pcu_pwr", type: "event", label: "Pérdida Dual\nPower PCU", gate: "AND", reason: "Tiene doble alimentación (power 1 y power 2); solo cae sin tensión si fallan ambas.", children: [
+                  { id: "pcu_t1", type: "transfer", ref: "T1", label: "Power 1", reason: "Fuente de potencia 1." },
+                  { id: "pcu_t2", type: "transfer", ref: "T2", label: "Power 2", reason: "Fuente de potencia 2." }
+                ]}
+              ]
+            },
+            {
+              id: "ser_all", type: "event", label: "Pérdida Total\nAct. Serie (L1+L2)", gate: "AND",
+              reason: "Puerta AND: hay dos cadenas serie independientes (Lane 1 y Lane 2). Deben fallar las dos.",
+              children: [
+                { id: "ser1", type: "event", label: "Fallo Serie\nLane 1 (P,R,Y,C)", gate: "OR", reason: "Serie funcional del canal 1: alimentación, sensores, FCC #1 y actuadores serie Lane 1.", children: [
+                  { id: "s1_t1", type: "transfer", ref: "T1", label: "Power 1", reason: "Alimentación del FCC #1." },
+                  { id: "sens1", type: "basic", label: "Sensores/Discr. 1", reason: "Entradas desde sensores y discretas hacia FCC #1." },
+                  { id: "fcc1", type: "basic", label: "FCC #1", reason: "Fallo del Flight-Control Computer #1." },
+                  { id: "acts1", type: "basic", label: "Act. Serie Lane 1", reason: "Fallo en los actuadores serie de la rama 1." }
+                ]},
+                { id: "ser2", type: "event", label: "Fallo Serie\nLane 2 (P,R,Y,C)", gate: "OR", reason: "Serie funcional del canal 2: alimentación, sensores, FCC #2 y actuadores serie Lane 2.", children: [
+                  { id: "s2_t2", type: "transfer", ref: "T2", label: "Power 2", reason: "Alimentación del FCC #2." },
+                  { id: "sens2", type: "basic", label: "Sensores/Discr. 2", reason: "Entradas desde sensores y discretas hacia FCC #2." },
+                  { id: "fcc2", type: "basic", label: "FCC #2", reason: "Fallo del Flight-Control Computer #2." },
+                  { id: "acts2", type: "basic", label: "Act. Serie Lane 2", reason: "Fallo en los actuadores serie de la rama 2." }
+                ]}
+              ]
+            },
+            {
+              id: "par_all", type: "event", label: "Pérdida Actuación\nParalela", gate: "OR",
+              reason: "Ocurre por fallo físico del actuador paralelo o por perder mando directo + reversión en P,R o en Y,C.",
+              children: [
+                { id: "act_par", type: "basic", spf: true, label: "Fallo Físico\nAct. Paralelo", reason: "Fallo mecánico/atascamiento de los actuadores paralelos." },
+                { id: "par_pr", type: "event", label: "Pérdida Mando\nParalelo P, R", gate: "AND", reason: "P,R los manda FCC #1. Si cae Canal 1, FCC #2 debe asumirlos vía bus y unidad de reversión.", children: [
+                  { id: "pr_ch1", type: "event", label: "Fallo Canal 1", gate: "OR", reason: "Fallo de potencia, sensores o FCC #1.", children: [
+                    { id: "pr_t1", type: "transfer", ref: "T1", label: "Power 1", reason: "Power 1." },
+                    { id: "pr_fcc1", type: "basic", label: "FCC #1 (P,R)", reason: "Cómputo #1 para ejes P, R." }
+                  ]},
+                  { id: "rev_pr", type: "event", label: "Fallo Reversión\ndesde Canal 2", gate: "OR", reason: "La reversión falla si falla Canal 2, el bus inter-FCC o la unidad Parallel Actuator Reversion.", children: [
+                    { id: "pr_t2", type: "transfer", ref: "T2", label: "Power 2", reason: "Power 2 necesaria para Canal 2." },
+                    { id: "pr_fcc2", type: "basic", label: "FCC #2 (Resp.)", reason: "FCC #2 no puede respaldar." },
+                    { id: "bus_ifcc1", type: "basic", label: "Inter-FCC Bus", reason: "Bus de datos entre ambos FCC." },
+                    { id: "hw_rev1", type: "basic", label: "Parallel Act. Rev.", reason: "Unidad de reversión paralela." }
+                  ]}
+                ]},
+                { id: "par_yc", type: "event", label: "Pérdida Mando\nParalelo Y, C", gate: "AND", reason: "Simétrico: Y,C los manda FCC #2; si cae Canal 2, requiere reversión desde Canal 1.", children: [
+                  { id: "yc_ch2", type: "event", label: "Fallo Canal 2", gate: "OR", reason: "Fallo de potencia o FCC #2.", children: [
+                    { id: "yc_t2", type: "transfer", ref: "T2", label: "Power 2", reason: "Power 2." },
+                    { id: "yc_fcc2", type: "basic", label: "FCC #2 (Y,C)", reason: "Cómputo #2 para ejes Y, C." }
+                  ]},
+                  { id: "rev_yc", type: "event", label: "Fallo Reversión\ndesde Canal 1", gate: "OR", reason: "Fallo de Canal 1, Inter-FCC Bus o unidad de reversión.", children: [
+                    { id: "yc_t1", type: "transfer", ref: "T1", label: "Power 1", reason: "Power 1." },
+                    { id: "yc_fcc1", type: "basic", label: "FCC #1 (Resp.)", reason: "FCC #1 no puede respaldar." },
+                    { id: "bus_ifcc2", type: "basic", label: "Inter-FCC Bus", reason: "Bus entre ambos FCC." },
+                    { id: "hw_rev2", type: "basic", label: "Parallel Act. Rev.", reason: "Unidad de reversión paralela." }
+                  ]}
+                ]}
+              ]
+            }
+          ]
+        },
+        transfers: [
+          { id: "T1", label: "T1: Power 1", tree: { id: "T1", type: "event", label: "T1: Power 1", gate: "OR", reason: "Barra de alimentación 1.", children: [
+            { id: "pwr1", type: "basic", label: "Fallo Power 1", reason: "Pérdida de la fuente de alimentación 1." }
+          ]}},
+          { id: "T2", label: "T2: Power 2", tree: { id: "T2", type: "event", label: "T2: Power 2", gate: "OR", reason: "Barra de alimentación 2.", children: [
+            { id: "pwr2", type: "basic", label: "Fallo Power 2", reason: "Pérdida de la fuente de alimentación 2." }
+          ]}}
+        ]
+      },
+
+      // -----------------------------------------------------------------------
+      // EJERCICIO 3 (Página 2 Inferior)
+      // -----------------------------------------------------------------------
+      {
+        id: 3,
+        pageLabel: "Página 2 · Inferior",
+        archTag: "Computador Prime / Standby · ARINC 429",
+        shortTitle: "Ej. 3 · Computador de Combustible (Prime/Standby)",
+        title: "Ejercicio 3: Computador de Gestión y Medición de Combustible (Prime / Standby)",
+        subtitle: "Unidad electrónica de gestión de combustible que recibe señales discretas (System Status → Input Discretes) y analógicas (Fuel Probes and Sensors → Analogue Signal Conditioning), las procesa mediante dos canales paralelos (Prime y Standby Microprocessor + Output Drivers + ARINC) y conmuta la salida hacia ARINC 429 y válvulas de repostaje de 28V bajo la supervisión de Control / BITE.",
+        topEventSummary: "Pérdida total o corrupción del control/medición de combustible: fallo de cualquier etapa de entrada única (SPF), pérdida simultánea de los canales Prime y Standby, o fallo del bloque común de conmutación y supervisión Control/BITE.",
+        correspondence: [
+          {
+            system: "Fuel Probes and Sensors",
+            diagramRole: "Sondas de nivel y sensores del depósito conectados en bloque único al acondicionador.",
+            treeElement: "Evento básico bajo OR raíz (SPF)",
+            badge: "SPF (OR)",
+            badgeClass: "badge--red",
+            why: "No hay dos juegos independientes de sensores en el esquema; si las sondas dejan de medir, ninguno de los dos procesadores recibe datos."
+          },
+          {
+            system: "Analogue Signal Conditioning",
+            diagramRole: "Bloque único que acondiciona las señales analógicas antes de bifurcación hacia Prime y Standby.",
+            treeElement: "Evento básico bajo OR raíz (SPF)",
+            badge: "SPF (OR)",
+            badgeClass: "badge--red",
+            why: "Aunque las flechas de salida se bifurcan hacia arriba y hacia abajo, la caja acondicionadora es única: está en serie antes de la redundancia."
+          },
+          {
+            system: "System Status → Input Discretes",
+            diagramRole: "Entradas discretas de estado del sistema en caja única que luego se bifurca a ambos microprocesadores.",
+            treeElement: "OR(System Status [SPF], Input Discretes [SPF])",
+            badge: "SPF (OR)",
+            badgeClass: "badge--red",
+            why: "Al igual que el acondicionador analógico, es un bloque único previo al reparto a Prime y Standby: si falla, ambos canales quedan ciegos a las discretas."
+          },
+          {
+            system: "Prime Microprocessor + Output Drivers (Sup.) + ARINC (Sup.)",
+            diagramRole: "Rama superior completa desde el microprocesador Prime hasta los conmutadores de salida.",
+            treeElement: "Canal Prime = OR(Prime uP, Output Drivers Prime, ARINC Prime)",
+            badge: "OR Serie",
+            badgeClass: "badge--amber",
+            why: "Los 3 bloques están en serie dentro del canal activo: basta que falle el microprocesador, los drivers o su interfaz ARINC para perder el Canal Prime."
+          },
+          {
+            system: "Standby Microprocessor + Output Drivers (Inf.) + ARINC (Inf.)",
+            diagramRole: "Rama inferior completa que actúa en reserva/paralelo con el canal Prime.",
+            treeElement: "Canal Standby = OR(Standby uP, Output Drivers Standby, ARINC Standby)",
+            badge: "OR Serie",
+            badgeClass: "badge--amber",
+            why: "Es la rama espejo de respaldo. Sus 3 elementos están en serie entre sí, pero toda la rama está en paralelo (AND) respecto al Canal Prime."
+          },
+          {
+            system: "BITE + Control + Conmutadores de salida (hacia ARINC 429 y 28V Refuel Valves)",
+            diagramRole: "El BITE vigila al Prime Microprocessor; Control acciona los dos relés/conmutadores que eligen salida Prime o Standby.",
+            treeElement: "OR(Fallo activo Conmutadores/Control [SPF], AND(Canal Prime, Fallo latente BITE/Control))",
+            badge: "SPF + Latente",
+            badgeClass: "badge--purple",
+            why: "Un fallo activo del conmutador de salida (atascado abierto o cortocircuitado) desconecta ambos canales (SPF). Si en cambio el BITE/Control tiene un fallo latente (no detecta el fallo de Prime para conmutar a Standby), el sistema falla al caer Prime (orden 2)."
+          }
+        ],
+        steps: [
+          {
+            title: "Paso 1 · Detectar los Puntos Únicos de Fallo (SPF) en la etapa de entrada",
+            tag: "Front-end en serie (OR)",
+            text: "Al mirar el lado izquierdo del esquema, vemos dos cadenas sin redundancia: arriba, System Status entra en Input Discretes; abajo, Fuel Probes and Sensors entra en Analogue Signal Conditioning. Solo DESPUÉS de estos dos bloques las líneas se dividen hacia Prime y Standby. Por tanto, los cuatro son SPF conectados por una puerta OR al TOP.",
+            formula: "Pérdida_Entradas = System_Status + Input_Discretes + Fuel_Probes + Analogue_Cond",
+            highlightIds: ["top", "in_disc", "sys_stat", "inp_disc", "in_ana", "probes", "analog"]
+          },
+          {
+            title: "Paso 2 · Modelar el Canal Prime (serie funcional interna)",
+            tag: "Rama superior (OR)",
+            text: "La rama superior la forman Prime Microprocessor, los Output Drivers superiores (para las 28V Discretes to Refuel Valves) y el bloque ARINC superior (para ARINC 429). Como los tres son necesarios para dar todas las salidas del canal, forman una puerta OR.",
+            formula: "Canal_Prime = Prime_uP + Drivers_Prime + ARINC_Prime",
+            highlightIds: ["proc_all", "ch_prime", "up_p", "drv_p", "arinc_p"]
+          },
+          {
+            title: "Paso 3 · Modelar el Canal Standby y unir ambos con una puerta AND",
+            tag: "Redundancia Prime / Standby",
+            text: "La rama inferior es idéntica (Standby Microprocessor, Output Drivers Standby y ARINC Standby). Como la arquitectura es Prime/Standby, el cómputo completo solo se pierde si fallan AMBOS canales: puerta AND entre Canal Prime y Canal Standby.",
+            formula: "Pérdida_Procesamiento = Canal_Prime · Canal_Standby",
+            highlightIds: ["proc_all", "ch_prime", "ch_standby", "up_s", "drv_s", "arinc_s"]
+          },
+          {
+            title: "Paso 4 · Analizar BITE, Control y los Conmutadores de salida",
+            tag: "Conmutación y fallo latente",
+            text: "A la derecha del diagrama, BITE monitoriza al Prime Microprocessor y ordena a Control conmutar los contactos mecánicos/relés de salida (uno para ARINC 429 y otro para 28V Refuel Valves). Distingue dos modos: (a) si los conmutadores o la lógica Control fallan activamente bloqueando la salida, es un SPF; (b) si BITE/Control falla de forma pasiva/latente (no conmuta cuando cae Prime), entonces basta que falle el Canal Prime para perder el sistema (AND).",
+            formula: "Fallo_Conmutación = Conmutadores_Salida_SPF + (Canal_Prime · Fallo_Latente_BITE_Control)",
+            highlightIds: ["sw_all", "sw_act", "bite_lat", "bite_c", "ch_prime_ref"]
+          },
+          {
+            title: "Paso 5 · Conclusión de fiabilidad: ¿por qué no alcanza 10⁻⁹/h?",
+            tag: "Auditoría CS-25.1309",
+            text: "Aunque se duplicaron los microprocesadores, drivers y buses ARINC, dejar sin duplicar Fuel Probes, Analogue Signal Conditioning, Input Discretes y los conmutadores de salida crea 5 cortes mínimos de orden 1 (SPF) que dominan la probabilidad total (~10⁻⁵/h).",
+            formula: "P(TOP) ≈ P(Probes) + P(Analogue) + P(Input_Disc) + P(Sw_Salida) + ...",
+            highlightIds: ["top", "probes", "analog", "inp_disc", "sw_act"]
+          }
+        ],
+        boolEq: "TOP = Entradas_SPF + (Canal_Prime · Canal_Standby) + Conmutación_BITE\n\nEntradas_SPF      = System_Status + Input_Discretes + Fuel_Probes + Analogue_Cond\nCanal_Prime       = Prime_uP + Drivers_Prime + ARINC_Prime\nCanal_Standby     = Standby_uP + Drivers_Standby + ARINC_Standby\nConmutación_BITE  = Fallo_Conmutador_Salida + (Canal_Prime · Fallo_Latente_BITE)",
+        mcsList: [
+          "Orden 1 (SPF — Dominantes): {System_Status}, {Input_Discretes}, {Fuel_Probes}, {Analogue_Cond}, {Fallo_Conmutador_Salida}.",
+          "Orden 2 (Redundancia Prime/Standby): los 9 pares {Prime_i, Standby_j} (ej. {Prime_uP, Standby_uP}, {Drivers_Prime, ARINC_Standby}, etc.) más {Canal_Prime_i, Fallo_Latente_BITE}."
+        ],
+        probEq: "P(TOP) ≈ P(Probes) + P(Analogue) + P(Sys_Stat) + P(Inp_Disc) + P(Sw_Salida)\n         + P(Canal_Prime) · [P(Canal_Standby) + P(BITE_Latente)]",
+        examKey: "Este ejercicio demuestra la regla de oro de los árboles de fallos: duplicar solo el procesador no sirve de nada si las entradas (Analogue Signal Conditioning, Input Discretes) y el conmutador final son bloques únicos (SPF). Además, explica con precisión la diferencia entre fallo activo del conmutador (orden 1) y fallo latente del BITE (orden 2 con Prime).",
+        tree: {
+          id: "top", type: "event", label: "Pérdida Gestión\nCombustible", gate: "OR",
+          reason: "Puerta OR raíz: cae por pérdida de entradas (SPF), pérdida de ambos procesadores o fallo de conmutación/BITE.",
+          children: [
+            {
+              id: "in_disc", type: "event", label: "Pérdida Entradas\nDiscretas", gate: "OR",
+              reason: "Bloque único previo a los procesadores: cualquiera de los dos elementos provoca ceguera discreta total.",
+              children: [
+                { id: "sys_stat", type: "basic", spf: true, label: "System Status\n(Entrada)", reason: "SPF: señal única de estado del sistema." },
+                { id: "inp_disc", type: "basic", spf: true, label: "Input Discretes", reason: "SPF: etapa única de lectura de discretas para ambos canales." }
+              ]
+            },
+            {
+              id: "in_ana", type: "event", label: "Pérdida Entradas\nAnalógicas", gate: "OR",
+              reason: "Las sondas y el acondicionador están en serie antes de bifurcarse hacia Prime y Standby.",
+              children: [
+                { id: "probes", type: "basic", spf: true, label: "Fuel Probes\n& Sensors", reason: "SPF: sondas únicas de medición de combustible." },
+                { id: "analog", type: "basic", spf: true, label: "Analogue Signal\nConditioning", reason: "SPF: bloque único de acondicionamiento analógico." }
+              ]
+            },
+            {
+              id: "proc_all", type: "event", label: "Pérdida Proces.\n(Prime & Standby)", gate: "AND",
+              reason: "Puerta AND: arquitectura Prime/Standby. Solo se pierde el cómputo si fallan ambos canales.",
+              children: [
+                { id: "ch_prime", type: "event", label: "Fallo Canal\nPrime", gate: "OR", reason: "Componentes en serie del canal principal.", children: [
+                  { id: "up_p", type: "basic", label: "Prime\nMicroprocessor", reason: "Fallo del procesador principal." },
+                  { id: "drv_p", type: "basic", label: "Output Drivers\nPrime", reason: "Fallo de drivers discretos 28V del canal Prime." },
+                  { id: "arinc_p", type: "basic", label: "ARINC\nPrime", reason: "Fallo del bloque ARINC 429 superior." }
+                ]},
+                { id: "ch_standby", type: "event", label: "Fallo Canal\nStandby", gate: "OR", reason: "Componentes en serie del canal de reserva.", children: [
+                  { id: "up_s", type: "basic", label: "Standby\nMicroprocessor", reason: "Fallo del procesador de reserva." },
+                  { id: "drv_s", type: "basic", label: "Output Drivers\nStandby", reason: "Fallo de drivers discretos 28V del canal Standby." },
+                  { id: "arinc_s", type: "basic", label: "ARINC\nStandby", reason: "Fallo del bloque ARINC 429 inferior." }
+                ]}
+              ]
+            },
+            {
+              id: "sw_all", type: "event", label: "Fallo BITE /\nConmutación", gate: "OR",
+              reason: "Distingue fallo activo de los conmutadores comunes (SPF) frente a fallo latente de supervisión BITE/Control.",
+              children: [
+                { id: "sw_act", type: "basic", spf: true, label: "Conmutadores\nSalida (Activo)", reason: "SPF: bloqueo o fallo físico del conmutador común hacia ARINC 429 / 28V Valves." },
+                { id: "bite_lat", type: "event", label: "Fallo Conmutación\nLatente", gate: "AND", reason: "Si el BITE/Control no detecta el fallo de Prime, la unidad queda bloqueada al caer Prime.", children: [
+                  { id: "bite_c", type: "basic", label: "BITE / Control\n(Latente)", reason: "Fallo oculto de la lógica de supervisión y disparo." },
+                  { id: "ch_prime_ref", type: "basic", label: "Fallo Canal\nPrime (Demanda)", reason: "Se requiere fallo en Prime cuando BITE está latente." }
+                ]}
+              ]
+            }
+          ]
+        },
+        transfers: []
+      },
+
+      // -----------------------------------------------------------------------
+      // EJERCICIO 4 (Página 3 Superior)
+      // -----------------------------------------------------------------------
+      {
+        id: 4,
+        pageLabel: "Página 3 · Superior",
+        archTag: "Estilo Boeing 777 · L1 ACE + PCU",
+        shortTitle: "Ej. 4 · Actuador Left Inboard PCU / L1 ACE",
+        title: "Ejercicio 4: Actuador de Control de Vuelo PCU Left Inboard / L1 ACE (Boeing 777)",
+        subtitle: "Esquema detallado de una única cadena de actuación (ejemplo: Left Inboard Power Control Unit comandada por la electrónica L1 ACE): tres buses digitales ARINC 629 (L, C, R), doble entrada 28 VDC al ACE, frontera Digital/Analógica, lazo de sensores de posición, dos válvulas solenoides (SV) alimentadas por 28VDC Power (2) y presión del Hydraulic System (Left).",
+        topEventSummary: "Pérdida de actuación de la PCU Left Inboard (este esquema muestra 1 actuador individual; a nivel de avión completo la tolerancia < 10⁻⁹/h se logra con múltiples superficies y 3 sistemas hidráulicos L, C, R).",
+        correspondence: [
+          {
+            system: "Flight Control A629 Data Buses (L, C, R)",
+            diagramRole: "Tres buses digitales independientes (Left, Center, Right) conectados a la entrada digital del ACE.",
+            treeElement: "Puerta AND: A629_L AND A629_C AND A629_R",
+            badge: "AND (3)",
+            badgeClass: "badge--green",
+            why: "El ACE recibe órdenes redundantes de los tres buses ARINC 629. Solo pierde la señal de mando digital si fallan simultáneamente L, C y R."
+          },
+          {
+            system: "28 VDC Power (entrada al ACE — 2 líneas)",
+            diagramRole: "Dos flechas independientes de 28 VDC entrando al bloque izquierdo del ACE.",
+            treeElement: "Puerta AND: 28VDC_ACE_1 AND 28VDC_ACE_2",
+            badge: "AND (2)",
+            badgeClass: "badge--green",
+            why: "Doble alimentación eléctrica para la electrónica de control. Deben caer ambas líneas para dejar sin energía al ACE."
+          },
+          {
+            system: "Actuator Control Electronics (L1 ACE)",
+            diagramRole: "Caja única que recibe Digital World (A629) y genera el lazo analógico (Analogue World).",
+            treeElement: "Evento básico bajo OR raíz (SPF del actuador)",
+            badge: "SPF (OR)",
+            badgeClass: "badge--red",
+            why: "A nivel de esta PCU individual, L1 ACE es una caja única en serie entre los buses digitales y la servoválvula de la PCU."
+          },
+          {
+            system: "Position Sensors + Actuator Demand / Feedback Loop",
+            diagramRole: "Sensores LVDT/RVDT de posición de la PCU que cierran el lazo analógico hacia el ACE.",
+            treeElement: "OR(Position Sensors [SPF], Lazo Demand/Feedback [SPF])",
+            badge: "SPF (OR)",
+            badgeClass: "badge--red",
+            why: "Sin realimentación de posición ni señal de demanda, el lazo cerrado analógico del actuador queda inutilizable."
+          },
+          {
+            system: "Hydraulic System (Left)",
+            diagramRole: "Línea hidráulica única (Left) que entra a las válvulas solenoides de la PCU.",
+            treeElement: "Evento básico bajo OR raíz (SPF de esta PCU)",
+            badge: "SPF (OR)",
+            badgeClass: "badge--red",
+            why: "Esta PCU concreta solo toma presión del sistema hidráulico Left. Si cae Hydraulic Left, esta PCU se queda sin fuerza (otras superficies usarán Center o Right)."
+          },
+          {
+            system: "Válvulas Solenoides (SV | SV) + 28VDC Power (2)",
+            diagramRole: "Dos solenoides de habilitación hidráulica en la entrada de la PCU y alimentación rotulada «28VDC Power (2)».",
+            treeElement: "OR(AND(SV1, SV2), AND(28VDC_PCU_1, 28VDC_PCU_2))",
+            badge: "AND (2) × 2",
+            badgeClass: "badge--green",
+            why: "El doble bloque SV|SV y el rótulo «28VDC Power (2)» indican redundancia doble en la habilitación de la válvula de bloqueo/modo de la PCU."
+          },
+          {
+            system: "Left Inboard PCU (bloque mecánico)",
+            diagramRole: "Cilindro/actuador hidráulico final unido al eje mecánico de la superficie (círculo «C»).",
+            treeElement: "Evento básico bajo OR raíz (SPF mecánico)",
+            badge: "SPF (OR)",
+            badgeClass: "badge--red",
+            why: "Un atasco o rotura mecánica de la PCU impide mover esa superficie concreta."
+          }
+        ],
+        steps: [
+          {
+            title: "Paso 1 · Delimitar el alcance del esquema (actuador individual vs. avión)",
+            tag: "Nota crítica de examen",
+            text: "La nota del PDF lo aclara explícitamente: «Example shown is for the Left Inboard Power Control Unit (PCU) and is part of the L1 ACE». Por tanto, el Evento Cima de este dibujo es la pérdida de este actuador concreto (Left Inboard PCU), no de todo el Boeing 777.",
+            formula: "TOP = Pérdida_Actuador_Left_Inboard_PCU",
+            highlightIds: ["top"]
+          },
+          {
+            title: "Paso 2 · Redundancia de entrada al L1 ACE (3 buses A629 y doble 28 VDC)",
+            tag: "Puertas AND (3 y 2)",
+            text: "En la esquina superior izquierda entran 3 buses ARINC 629 (L, C, R): basta 1 operativo, así que se pierden con una puerta AND de 3 entradas. Debajo entran 2 líneas de 28 VDC Power: también se pierden con una puerta AND de 2 entradas.",
+            formula: "Fallo_A629 = A629_L · A629_C · A629_R   |   Fallo_28V_ACE = VDC1 · VDC2",
+            highlightIds: ["a629_all", "a629_l", "a629_c", "a629_r", "vdc_ace", "vdc1", "vdc2"]
+          },
+          {
+            title: "Paso 3 · Electrónica L1 ACE y Lazo Analógico de Posición (serie)",
+            tag: "Bloques SPF del actuador",
+            text: "La caja Actuator Control Electronics (L1 ACE) y el lazo analógico formado por Position Sensors, Actuator Demand y Actuator Feedback están en serie para mover esta PCU: cualquier fallo en ellos anula este actuador (puerta OR).",
+            formula: "Fallo_Electrónica_Lazo = L1_ACE + Position_Sensors + Feedback_Loop",
+            highlightIds: ["l1_ace", "pos_loop", "pos_sens", "fb_loop"]
+          },
+          {
+            title: "Paso 4 · Alimentación Hidráulica Left y Doble Solenoide SV|SV",
+            tag: "Hidráulica + AND(SV1, SV2)",
+            text: "Para generar fuerza mecánica, la PCU necesita presión de Hydraulic System (Left) (única aquí → SPF) y que las válvulas solenoides estén habilitadas. Como hay dos solenoides (SV | SV) y «28VDC Power (2)», se requieren fallos dobles (AND) en los solenoides o en sus dos fuentes de 28 VDC.",
+            formula: "Fallo_Habilitación_SV = (SV1 · SV2) + (28VDC_PCU1 · 28VDC_PCU2)",
+            highlightIds: ["hyd_l", "pcu_hm", "sv_all", "sv1", "sv2", "vdc_pcu", "vdc_p1", "vdc_p2"]
+          },
+          {
+            title: "Paso 5 · Fallo mecánico PCU y escalado a nivel avión",
+            tag: "Integración final",
+            text: "Añadimos el fallo mecánico de Left Inboard PCU bajo la puerta OR raíz. En examen conviene subrayar: esta PCU tiene SPF (L1 ACE, Hyd Left, PCU), pero el avión completo compensa esos SPF repartiendo las demás superficies entre L2 ACE, C ACE, R ACE e Hidráulicos Center y Right.",
+            formula: "TOP = (A629_L·C·R) + (VDC1·VDC2) + L1_ACE + Pos_Loop + Hyd_Left + (SV1·SV2) + (VDC_P1·P2) + PCU_Mec",
+            highlightIds: ["top", "pcu_mec", "l1_ace", "hyd_l"]
+          }
+        ],
+        boolEq: "TOP = Pérdida_A629 + Pérdida_28V_ACE + L1_ACE + Lazo_Posición + Hyd_Left + Habilitación_SV + PCU_Mec\n\nPérdida_A629    = A629_L · A629_C · A629_R\nPérdida_28V_ACE = 28VDC_ACE1 · 28VDC_ACE2\nLazo_Posición   = Position_Sensors + Demand_Feedback_Loop\nHabilitación_SV = (SV1 · SV2) + (28VDC_PCU1 · 28VDC_PCU2)",
+        mcsList: [
+          "Orden 1 (SPF de esta PCU individual): {L1_ACE}, {Hydraulic_Left}, {Position_Sensors}, {Demand_Feedback_Loop}, {PCU_Mec}.",
+          "Orden 2: {28VDC_ACE1, 28VDC_ACE2}, {SV1, SV2}, {28VDC_PCU1, 28VDC_PCU2}.",
+          "Orden 3: {A629_L, A629_C, A629_R}."
+        ],
+        probEq: "P(PCU) ≈ P(L1_ACE) + P(Hyd_Left) + P(Pos_Loop) + P(PCU_Mec) + P(VDC)² + P(SV)² + P(A629)³",
+        examKey: "No confundas 'pérdida de una PCU' con 'pérdida catastrófica del avión': en este esquema aparecen SPF (L1 ACE, Hydraulic Left, PCU) porque representa un solo actuador. La redundancia de orden superior a nivel aeronave surge al replicar este esquema en otras superficies con distintos ACEs e hidráulicos.",
+        tree: {
+          id: "top", type: "event", label: "Pérdida Actuador\nLeft Inboard PCU", gate: "OR",
+          reason: "Evento cima del esquema: pérdida de este actuador concreto (Left Inboard PCU).",
+          children: [
+            { id: "a629_all", type: "event", label: "Pérdida Buses\nA629 (L, C, R)", gate: "AND", reason: "Tres buses ARINC 629 independientes entran al ACE; deben fallar los 3.", children: [
+              { id: "a629_l", type: "basic", label: "Bus A629 L", reason: "Bus ARINC 629 Left." },
+              { id: "a629_c", type: "basic", label: "Bus A629 C", reason: "Bus ARINC 629 Center." },
+              { id: "a629_r", type: "basic", label: "Bus A629 R", reason: "Bus ARINC 629 Right." }
+            ]},
+            { id: "vdc_ace", type: "event", label: "Pérdida 28 VDC\n(ACE)", gate: "AND", reason: "Doble línea de alimentación de 28 VDC al ACE.", children: [
+              { id: "vdc1", type: "basic", label: "28 VDC ACE #1", reason: "Primera línea de 28 VDC del ACE." },
+              { id: "vdc2", type: "basic", label: "28 VDC ACE #2", reason: "Segunda línea de 28 VDC del ACE." }
+            ]},
+            { id: "l1_ace", type: "basic", spf: true, label: "Electrónica\nL1 ACE", reason: "SPF del actuador: unidad electrónica única que gobierna esta PCU." },
+            { id: "pos_loop", type: "event", label: "Fallo Lazo\nAnalógico", gate: "OR", reason: "Lazo cerrado de control entre ACE y PCU.", children: [
+              { id: "pos_sens", type: "basic", spf: true, label: "Position Sensors", reason: "SPF del actuador: transductor de posición." },
+              { id: "fb_loop", type: "basic", spf: true, label: "Demand / Feedback\nLoop", reason: "SPF: cableado/lazo analógico de demanda y realimentación." }
+            ]},
+            { id: "hyd_l", type: "basic", spf: true, label: "Hydraulic System\n(Left)", reason: "SPF de esta PCU: presión hidráulica procedente solo del sistema izquierdo." },
+            { id: "pcu_hm", type: "event", label: "Fallo Conjunto\nPCU / Solenoides", gate: "OR", reason: "Fallo de habilitación de solenoides o fallo mecánico de la PCU.", children: [
+              { id: "sv_all", type: "event", label: "Fallo Doble\nSolenoide (SV)", gate: "AND", reason: "Dos válvulas solenoides SV en la entrada de la PCU.", children: [
+                { id: "sv1", type: "basic", label: "Solenoid Valve 1", reason: "Primera válvula solenoide." },
+                { id: "sv2", type: "basic", label: "Solenoid Valve 2", reason: "Segunda válvula solenoide." }
+              ]},
+              { id: "vdc_pcu", type: "event", label: "Pérdida 28VDC\nPower (2) PCU", gate: "AND", reason: "El rótulo «28VDC Power (2)» indica doble alimentación eléctrica a los solenoides.", children: [
+                { id: "vdc_p1", type: "basic", label: "28VDC PCU #1", reason: "Fuente 1 de 28 VDC para solenoides." },
+                { id: "vdc_p2", type: "basic", label: "28VDC PCU #2", reason: "Fuente 2 de 28 VDC para solenoides." }
+              ]},
+              { id: "pcu_mec", type: "basic", spf: true, label: "Fallo Mecánico\nLeft Inboard PCU", reason: "SPF del actuador: atasco o rotura mecánica de la PCU." }
+            ]}
+          ]
+        },
+        transfers: []
+      },
+
+      // -----------------------------------------------------------------------
+      // EJERCICIO 5 (Página 3 Inferior)
+      // -----------------------------------------------------------------------
+      {
+        id: 5,
+        pageLabel: "Página 3 · Inferior",
+        archTag: "Dual 270 VDC / 115 VAC / 28 VDC",
+        shortTitle: "Ej. 5 · Distribución Eléctrica 270 / 115 / 28V",
+        title: "Ejercicio 5: Arquitectura Eléctrica Dual (270 VDC / 115 VAC / 28 VDC sin Cross-Tie)",
+        subtitle: "Sistema de generación y distribución eléctrica en dos canales simétricos (Canal Nº 1 y Canal Nº 2) sin barra de interconexión (sin cross-tie). Cada canal parte de un generador principal de 270 VDC (G1, G2), alimenta su barra primaria de 270 VDC y deriva mediante conversores DC/AC a 115 VAC (3 fases) y mediante conversores DC/DC a 28 VDC.",
+        topEventSummary: "Pérdida catastrófica de potencia eléctrica esencial: pérdida total de cualquiera de los tres niveles de tensión necesarios (270 VDC total, 115 VAC total o 28 VDC total), es decir, fallo simultáneo de ambos canales en al menos una tensión.",
+        correspondence: [
+          {
+            system: "270 VDC Main Aircraft Generator G1 + No 1 270 VDC BUS",
+            diagramRole: "Origen primario del Canal 1. Alimenta directamente el bloque 270/28 VDC PDCs (2) y los conversores DC/AC y DC/DC del Canal 1.",
+            treeElement: "Transferencia T1 = OR(Gen G1 270V, No 1 270 VDC BUS)",
+            badge: "Transfer T1",
+            badgeClass: "badge--accent",
+            why: "Todo el Canal 1 (270V, 115V y 28V) depende de que G1 y la barra No 1 270 VDC funcionen. Por eso se encapsula como transferencia T1 y aparece en las tres ramas del Canal 1."
+          },
+          {
+            system: "270 VDC Main Aircraft Generator G2 + No 2 270 VDC BUS",
+            diagramRole: "Origen primario del Canal 2, completamente aislado del Canal 1 (no hay contactor bus-tie / cross-tie).",
+            treeElement: "Transferencia T2 = OR(Gen G2 270V, No 2 270 VDC BUS)",
+            badge: "Transfer T2",
+            badgeClass: "badge--accent",
+            why: "Al igual que T1, es la causa común de todo el Canal 2. Si caen T1 y T2 a la vez, se pierden simultáneamente los 270 VDC, los 115 VAC y los 28 VDC."
+          },
+          {
+            system: "DC/AC Conv + No 1/2 115 VAC BUS + 115 VAC PDCs (2)",
+            diagramRole: "Cadena descendente de 115 VAC trifásico en cada canal (línea media de la leyenda).",
+            treeElement: "Canal 115V i = OR(Ti, DC/AC Conv i, Bus 115V i, PDCs 115V i); Total = AND(Canal 1, Canal 2)",
+            badge: "OR → AND",
+            badgeClass: "badge--green",
+            why: "Dentro de un mismo canal, el conversor, la barra y su PDC están en serie (OR). Entre Canal 1 y Canal 2 hay redundancia (AND) porque ambos suministran 115 VAC."
+          },
+          {
+            system: "DC/DC Conv + No 1/2 28 VDC Bus + 270/28 VDC PDCs (2)",
+            diagramRole: "Cadena descendente de 28 VDC. El recuadro inferior «270/28 VDC PDCs (2)» recibe tanto la línea de 270 VDC como la de 28 VDC.",
+            treeElement: "Canal 28V i = OR(Ti, DC/DC Conv i, Bus 28V i, PDC 270/28 i); Total = AND(Canal 1, Canal 2)",
+            badge: "OR → AND",
+            badgeClass: "badge--green",
+            why: "Dentro de cada canal la cadena DC/DC está en serie (OR), y los PDCs inferiores distribuyen 270 VDC y 28 VDC. Para perder 28 VDC en el avión deben caer ambos canales (AND)."
+          },
+          {
+            system: "Distribución 270 VDC en 270/28 VDC PDCs (2)",
+            diagramRole: "Las líneas negras sólidas bajan directamente desde No 1/2 270 VDC BUS hasta los PDCs 270/28 VDC.",
+            treeElement: "AND(OR(T1, PDC 270/28 1), OR(T2, PDC 270/28 2))",
+            badge: "AND (2)",
+            badgeClass: "badge--green",
+            why: "Para quedarse sin 270 VDC en los puntos de distribución finales, deben fallar las dos ramas de 270 VDC (T1 o PDC 1, Y T2 o PDC 2)."
+          }
+        ],
+        steps: [
+          {
+            title: "Paso 1 · Definir el TOP como pérdida total de cualquiera de las 3 tensiones",
+            tag: "Puerta OR raíz",
+            text: "El avión utiliza cargas críticas a 270 VDC, 115 VAC y 28 VDC. Si se queda completamente sin cualquiera de los tres tipos de corriente (es decir, pierde Canal 1 Y Canal 2 en esa tensión), ocurre el fallo catastrófico.",
+            formula: "TOP = Pérdida_Total_270VDC + Pérdida_Total_115VAC + Pérdida_Total_28VDC",
+            highlightIds: ["top", "loss_270", "loss_115", "loss_28"]
+          },
+          {
+            title: "Paso 2 · Encapsular las fuentes primarias como Transferencias T1 y T2",
+            tag: "Causa común primaria",
+            text: "En el Canal 1, Gen G1 está en serie con No 1 270 VDC BUS (T1 = G1 + Bus1_270). En el Canal 2, Gen G2 está en serie con No 2 270 VDC BUS (T2 = G2 + Bus2_270). Al no existir cross-tie entre barras, cada barra alimenta exclusivamente a su propio lado.",
+            formula: "T1 = G1 + Bus1_270V   |   T2 = G2 + Bus2_270V",
+            highlightIds: ["T1", "T2", "g1", "b270_1", "g2", "b270_2"]
+          },
+          {
+            title: "Paso 3 · Modelar la Pérdida Total de 270 VDC",
+            tag: "AND entre ramas 270V",
+            text: "Cada lado distribuye 270 VDC a través de su barra primaria (T1 o T2) hacia los 270/28 VDC PDCs. Por tanto, la rama 1 falla si falla T1 o PDC1, y lo mismo para la rama 2. Se pierde todo el 270 VDC cuando fallan ambas (AND).",
+            formula: "Pérdida_270VDC = (T1 + PDC270_1) · (T2 + PDC270_2)",
+            highlightIds: ["loss_270", "c270_1", "c270_2", "c270_t1", "pdc270_1", "c270_t2", "pdc270_2"]
+          },
+          {
+            title: "Paso 4 · Modelar la Pérdida Total de 115 VAC (3 fases)",
+            tag: "AND de 2 canales serie",
+            text: "Siguiendo el trazo fino hacia fuera, el Canal 1 de 115 VAC cae si cae T1, el conversor DC/AC 1, la barra No 1 115 VAC BUS o los 115 VAC PDCs 1 (puerta OR). Lo mismo en el Canal 2. El 115 VAC total cae con una puerta AND entre ambos canales.",
+            formula: "Pérdida_115VAC = (T1 + DCAC1 + Bus115_1 + PDC115_1) · (T2 + DCAC2 + Bus115_2 + PDC115_2)",
+            highlightIds: ["loss_115", "c115_1", "c115_2", "c115_t1", "dcac1", "b115_1", "pdc115_1", "c115_t2", "dcac2", "b115_2", "pdc115_2"]
+          },
+          {
+            title: "Paso 5 · Modelar la Pérdida Total de 28 VDC y detectar la absorción booleana",
+            tag: "AND de 28 VDC + Ley de absorción",
+            text: "De forma análoga, el Canal 1 de 28 VDC cae por T1, DC/DC Conv 1, No 1 28 VDC Bus o 270/28 VDC PDCs 1. Al expandir el álgebra booleana del TOP, el término (T1 · T2) aparece en las tres ramas y las absorbe: si caen G1/Bus1 y G2/Bus2 a la vez, se pierden las tres tensiones simultáneamente.",
+            formula: "Pérdida_28VDC = (T1 + DCDC1 + Bus28_1 + PDC28_1) · (T2 + DCDC2 + Bus28_2 + PDC28_2)",
+            highlightIds: ["loss_28", "c28_1", "c28_2", "c28_t1", "dcdc1", "b28_1", "pdc28_1", "c28_t2", "dcdc2", "b28_2", "pdc28_2"]
+          }
+        ],
+        boolEq: "TOP = Pérdida_270VDC + Pérdida_115VAC + Pérdida_28VDC\n\nPérdida_270VDC = (T1 + PDC270_1) · (T2 + PDC270_2)\nPérdida_115VAC = (T1 + DCAC1 + Bus115_1 + PDC115_1) · (T2 + DCAC2 + Bus115_2 + PDC115_2)\nPérdida_28VDC  = (T1 + DCDC1 + Bus28_1 + PDC28_1) · (T2 + DCDC2 + Bus28_2 + PDC28_2)\n\nT1 = G1 + Bus1_270V   |   T2 = G2 + Bus2_270V",
+        mcsList: [
+          "No hay SPF (orden 1): todos los cortes mínimos son de orden 2.",
+          "Orden 2 primarios (anulan las 3 tensiones): {G1, G2}, {G1, Bus2_270}, {Bus1_270, G2}, {Bus1_270, Bus2_270} (es decir, {T1, T2}).",
+          "Orden 2 en 115 VAC: {DCAC1, DCAC2}, {DCAC1, Bus115_2}, {PDC115_1, PDC115_2}, y todas las combinaciones cruzadas de un elemento del Canal 1 y otro del Canal 2.",
+          "Orden 2 en 28 VDC / 270 VDC: {DCDC1, DCDC2}, {Bus28_1, Bus28_2}, {PDC28_1, PDC28_2}, {T1, DCDC2}, etc."
+        ],
+        probEq: "P(TOP) ≈ P(T1)·P(T2) + P(C1_115_prop)·P(C2_115_prop) + P(C1_28_prop)·P(C2_28_prop)\n(¡Cuidado! No sumar 3 veces P(T1)·P(T2): por absorción booleana cuenta una sola vez)",
+        examKey: "Dos detalles clave de examen: 1) No hay cross-tie entre los buses de 270V ni de 115V/28V (si falla T1 o un conversor, no se puede alimentar desde el otro lado). 2) Como T1 y T2 están en las tres ramas, al calcular la probabilidad NO se suma P(T1·T2) tres veces; las leyes booleanas (A + A·B = A) muestran que {T1, T2} ya incluye el fallo de 115V y 28V.",
+        tree: {
+          id: "top", type: "event", label: "Pérdida Potencia\nEléctrica Crítica", gate: "OR",
+          reason: "Fallo catastrófico si se pierde por completo cualquiera de los tres buses de tensión (270V, 115V o 28V).",
+          children: [
+            {
+              id: "loss_270", type: "event", label: "Pérdida Total\n270 VDC", gate: "AND",
+              reason: "Puerta AND: deben perder el suministro de 270 VDC tanto el Canal 1 como el Canal 2.",
+              children: [
+                { id: "c270_1", type: "event", label: "270V Canal 1", gate: "OR", reason: "Falla si cae T1 o el PDC 270/28 del canal 1.", children: [
+                  { id: "c270_t1", type: "transfer", ref: "T1", label: "Bus 1 270V", reason: "Fuente G1 + Bus No 1 270 VDC." },
+                  { id: "pdc270_1", type: "basic", label: "PDCs 270V (1)", reason: "Distribución 270 VDC en 270/28 PDCs (Canal 1)." }
+                ]},
+                { id: "c270_2", type: "event", label: "270V Canal 2", gate: "OR", reason: "Falla si cae T2 o el PDC 270/28 del canal 2.", children: [
+                  { id: "c270_t2", type: "transfer", ref: "T2", label: "Bus 2 270V", reason: "Fuente G2 + Bus No 2 270 VDC." },
+                  { id: "pdc270_2", type: "basic", label: "PDCs 270V (2)", reason: "Distribución 270 VDC en 270/28 PDCs (Canal 2)." }
+                ]}
+              ]
+            },
+            {
+              id: "loss_115", type: "event", label: "Pérdida Total\n115 VAC (3~)", gate: "AND",
+              reason: "Puerta AND: requiere pérdida simultánea de Canal 1 y Canal 2 de 115 VAC.",
+              children: [
+                { id: "c115_1", type: "event", label: "115 VAC Canal 1", gate: "OR", reason: "Elementos en serie del canal 1 de alterna.", children: [
+                  { id: "c115_t1", type: "transfer", ref: "T1", label: "Bus 1 270V", reason: "Alimenta al conversor DC/AC 1." },
+                  { id: "dcac1", type: "basic", label: "DC/AC Conv 1", reason: "Conversor 270 VDC → 115 VAC del canal 1." },
+                  { id: "b115_1", type: "basic", label: "No 1 115V Bus", reason: "Barra No 1 115 VAC." },
+                  { id: "pdc115_1", type: "basic", label: "115V PDCs (1)", reason: "Centros de distribución 115 VAC del canal 1." }
+                ]},
+                { id: "c115_2", type: "event", label: "115 VAC Canal 2", gate: "OR", reason: "Elementos en serie del canal 2 de alterna.", children: [
+                  { id: "c115_t2", type: "transfer", ref: "T2", label: "Bus 2 270V", reason: "Alimenta al conversor DC/AC 2." },
+                  { id: "dcac2", type: "basic", label: "DC/AC Conv 2", reason: "Conversor 270 VDC → 115 VAC del canal 2." },
+                  { id: "b115_2", type: "basic", label: "No 2 115V Bus", reason: "Barra No 2 115 VAC." },
+                  { id: "pdc115_2", type: "basic", label: "115V PDCs (2)", reason: "Centros de distribución 115 VAC del canal 2." }
+                ]}
+              ]
+            },
+            {
+              id: "loss_28", type: "event", label: "Pérdida Total\n28 VDC", gate: "AND",
+              reason: "Puerta AND: requiere pérdida simultánea de Canal 1 y Canal 2 de 28 VDC.",
+              children: [
+                { id: "c28_1", type: "event", label: "28 VDC Canal 1", gate: "OR", reason: "Elementos en serie del canal 1 de 28 VDC.", children: [
+                  { id: "c28_t1", type: "transfer", ref: "T1", label: "Bus 1 270V", reason: "Alimenta al conversor DC/DC 1." },
+                  { id: "dcdc1", type: "basic", label: "DC/DC Conv 1", reason: "Conversor 270 VDC → 28 VDC del canal 1." },
+                  { id: "b28_1", type: "basic", label: "No 1 28V Bus", reason: "Barra No 1 28 VDC." },
+                  { id: "pdc28_1", type: "basic", label: "270/28 PDCs (1)", reason: "PDCs de 28 VDC del canal 1." }
+                ]},
+                { id: "c28_2", type: "event", label: "28 VDC Canal 2", gate: "OR", reason: "Elementos en serie del canal 2 de 28 VDC.", children: [
+                  { id: "c28_t2", type: "transfer", ref: "T2", label: "Bus 2 270V", reason: "Alimenta al conversor DC/DC 2." },
+                  { id: "dcdc2", type: "basic", label: "DC/DC Conv 2", reason: "Conversor 270 VDC → 28 VDC del canal 2." },
+                  { id: "b28_2", type: "basic", label: "No 2 28V Bus", reason: "Barra No 2 28 VDC." },
+                  { id: "pdc28_2", type: "basic", label: "270/28 PDCs (2)", reason: "PDCs de 28 VDC del canal 2." }
+                ]}
+              ]
+            }
+          ]
+        },
+        transfers: [
+          { id: "T1", label: "T1: Canal 1 (270V)", tree: { id: "T1", type: "event", label: "T1: Pérdida Bus 1 270V", gate: "OR", reason: "Generador G1 en serie con la barra No 1 270 VDC.", children: [
+            { id: "g1", type: "basic", label: "Gen G1 270V", reason: "Generador principal izquierdo de 270 VDC." },
+            { id: "b270_1", type: "basic", label: "No 1 270V Bus", reason: "Barra primaria No 1 de 270 VDC." }
+          ]}},
+          { id: "T2", label: "T2: Canal 2 (270V)", tree: { id: "T2", type: "event", label: "T2: Pérdida Bus 2 270V", gate: "OR", reason: "Generador G2 en serie con la barra No 2 270 VDC.", children: [
+            { id: "g2", type: "basic", label: "Gen G2 270V", reason: "Generador principal derecho de 270 VDC." },
+            { id: "b270_2", type: "basic", label: "No 2 270V Bus", reason: "Barra primaria No 2 de 270 VDC." }
+          ]}}
+        ]
+      },
+
+      // -----------------------------------------------------------------------
+      // EJERCICIO 6 (Página 4 Superior)
+      // -----------------------------------------------------------------------
+      {
+        id: 6,
+        pageLabel: "Página 4 · Superior",
+        archTag: "IFPC Cuadruplex · Empuje Vectorial",
+        shortTitle: "Ej. 6 · FCS + Propulsión Vectorial (4 FCCs)",
+        title: "Ejercicio 6: Control Integrado de Vuelo y Propulsión Cuadruplex (IFPC — 4 FCCs)",
+        subtitle: "Arquitectura integrada de caza bimotor con empuje vectorial: 4 Flight Control Computers agrupados en dos bloques duales (FCC 4/3 arriba y FCC 2/1 abajo), buses cuádruples (/4) desde sensores primarios (Rate Gyros, Accelerometers, Stick & Pedal), buses dobles (/2) hacia las tomas de aire y controladores de tobera LH/RH, buses /4 hacia Throttle Servos y superficies aerodinámicas (Flaperons, Autorons, Rudders, Stabilators, Canards).",
+        topEventSummary: "Pérdida catastrófica de control integrado de vuelo y propulsión: fallo de sensores/mandos primarios, pérdida del consenso de cómputo cuadruplex (3/4 FCCs), pérdida de autoridad aerodinámica en algún eje primario (cabeceo, alabeo o guiñada) o pérdida total de propulsión (ambos motores LH AND RH).",
+        correspondence: [
+          {
+            system: "FCC 1, FCC 2, FCC 3 y FCC 4 (2 cajas duales)",
+            diagramRole: "Cuatro computadores de control de vuelo con enlace cruzado de 2 canales entre la caja superior (FCC 3/4) y la inferior (FCC 1/2).",
+            treeElement: "Puerta de votación 3/4 sobre (FCC1, FCC2, FCC3, FCC4) para control de vuelo",
+            badge: "Votación 3/4",
+            badgeClass: "badge--purple",
+            why: "Es una arquitectura cuadruplex Fail-Operational / Fail-Operational (FO/FO): tolera 2 fallos manteniendo control; al fallar 3 de los 4 FCCs ya no hay votación mayoritaria válida (se pierde el consenso)."
+          },
+          {
+            system: "Sensores primarios: P,R,Y Rate Gyros / Accelerometers Ny, Nz / Stick & Pedal (/4)",
+            diagramRole: "La barra marcada «/4» indica 4 canales redundantes entrando a los FCCs (2 a FCC3/4 y 2 a FCC1/2). Control Panel y Throttle Sensors son auxiliares.",
+            treeElement: "OR de votaciones 3/4 en Gyros, Acelerómetros y Stick & Pedal (o nota de SPF si la palanca mecánica fuera única)",
+            badge: "3/4 (Bus /4)",
+            badgeClass: "badge--purple",
+            why: "La etiqueta «/4» representa cuádruple redundancia sensorial hacia los 4 FCCs. Cada grupo se modela como votación 3/4 (o AND(4) si no votan), mientras Stick & Pedal debe tener 4 transductores independientes para evitar ser SPF."
+          },
+          {
+            system: "Superficies de Cabeceo (LH/RH Stabilator, LH/RH Canard — bus /4)",
+            diagramRole: "4 superficies dedicadas al control longitudinal/cabeceo comandadas por el bus cuádruple «/4».",
+            treeElement: "AND(LH_Stab, RH_Stab, LH_Canard, RH_Canard)",
+            badge: "AND (4)",
+            badgeClass: "badge--green",
+            why: "Cada superficie está en paralelo de autoridad longitudinal; en el modelo básico se pierde todo el cabeceo si caen las 4 superficies (o si en caza inestable se exige mínimo de pares)."
+          },
+          {
+            system: "Superficies de Alabeo (LH/RH Flaperon, LH/RH Autoron — bus /4)",
+            diagramRole: "4 superficies de alabeo comandadas por bus cuádruple «/4».",
+            treeElement: "AND(LH_Flaperon, RH_Flaperon, LH_Autoron, RH_Autoron)",
+            badge: "AND (4)",
+            badgeClass: "badge--green",
+            why: "Redundancia entre flaperones y autorones izquierdos/derechos para mantener el control lateral."
+          },
+          {
+            system: "Superficies de Guiñada (LH Rudder, RH Rudder — bus /4)",
+            diagramRole: "2 timones verticales comandados por bus «/4».",
+            treeElement: "AND(LH_Rudder, RH_Rudder)",
+            badge: "AND (2)",
+            badgeClass: "badge--green",
+            why: "Doble timón: se pierde la guiñada aerodinámica si fallan ambos (sin contar que las toberas vectoriales aportan respaldo adicional)."
+          },
+          {
+            system: "LH Intake Controller + LH Nozzle Controller (2 canales, 8 act.) + LH Throttle Servo (/4)",
+            diagramRole: "Motor izquierdo gobernado desde el par superior FCC 3/4 (enlace /2 hacia LH Intake y LH Nozzle) y bus /4 hacia LH Throttle Servo.",
+            treeElement: "Propulsión LH = OR(LH_Intake, LH_Nozzle_Ctrl, LH_Throttle, AND(FCC3, FCC4))",
+            badge: "Motor LH",
+            badgeClass: "badge--amber",
+            why: "Observa las flechas del dibujo: LH Intake y LH Nozzle SOLO reciben señal «/2» del par superior (FCC 3 y FCC 4). Si caen FCC 3 y FCC 4 a la vez, se pierde la gestión de admisión y tobera izquierda."
+          },
+          {
+            system: "RH Intake Controller + RH Nozzle Controller (2 canales, 8 act.) + RH Throttle Servo (/4)",
+            diagramRole: "Motor derecho gobernado desde el par inferior FCC 1/2 (enlace /2 hacia RH Intake y RH Nozzle) y bus /4 hacia RH Throttle Servo.",
+            treeElement: "Propulsión RH = OR(RH_Intake, RH_Nozzle_Ctrl, RH_Throttle, AND(FCC1, FCC2))",
+            badge: "Motor RH",
+            badgeClass: "badge--amber",
+            why: "Simétrico al motor izquierdo: depende del par inferior (FCC 1 y FCC 2). Como es bimotor, la pérdida total de propulsión es AND(Propulsión LH, Propulsión RH)."
+          },
+          {
+            system: "Nosewheel Steering + Control Panel + Throttle Sensors",
+            diagramRole: "Dirección de rueda de morro en tierra y paneles/sensores auxiliares de cabina.",
+            treeElement: "EXCLUIDOS de pérdida catastrófica en vuelo",
+            badge: "Excluido",
+            badgeClass: "badge--muted",
+            why: "Nosewheel Steering solo actúa en rodaje/tierra (no produce fallo catastrófico en vuelo), y Control Panel es interfaz de modos/cabina."
+          }
+        ],
+        steps: [
+          {
+            title: "Paso 1 · Identificar las 4 grandes ramas bajo la puerta OR raíz",
+            tag: "Visión global IFPC",
+            text: "Este esquema integra control de vuelo (FCCs + sensores + superficies) y control de propulsión (admisión, acelerador y tobera vectorial). El fallo catastrófico (TOP) sucede si fallan los sensores/mandos primarios, si falla el cómputo cuadruplex, si perdemos un eje completo de superficies aerodinámicas, o si perdemos ambos motores a la vez.",
+            formula: "TOP = Sensores_Primarios + Cómputo_3de4 + Superficies_Eje + (Propulsión_LH · Propulsión_RH)",
+            highlightIds: ["top", "sens_all", "fcc_vote", "surf_all", "prop_all"]
+          },
+          {
+            title: "Paso 2 · Modelar la votación 3/4 de los 4 Flight Control Computers",
+            tag: "Puerta 3/4 (FO/FO)",
+            text: "Los bloques FCC 4/3 y FCC 2/1 contienen los 4 computadores (FCC 1, FCC 2, FCC 3, FCC 4) interconectados por 2 buses cruzados. Con 4 canales en votación mayoritaria (Fail-Operational / Fail-Operational), el sistema sigue volando tras 1 y tras 2 fallos; pierde el control al fallar 3 de 4 (puerta 3/4).",
+            formula: "P(Cómputo_3de4) ≈ 4 · P(FCC)³",
+            highlightIds: ["fcc_vote", "fcc1", "fcc2", "fcc3", "fcc4"]
+          },
+          {
+            title: "Paso 3 · Modelar los sensores primarios cuadruplex (/4)",
+            tag: "Bus /4 de sensores",
+            text: "El trazo marcado «/4» lleva 4 copias de Rate Gyros (P, R, Y), Accelerometers (Ny, Nz) y Stick & Pedal (2 canales hacia FCC 3/4 y 2 hacia FCC 1/2). Cada familia sensorial falla cuando pierde su mayoría (3/4), y basta perder una familia esencial (OR).",
+            formula: "Sensores_Primarios = Gyros(3/4) + Accel(3/4) + Stick_Pedal(3/4)",
+            highlightIds: ["sens_all", "gyros_v", "accel_v", "stick_v"]
+          },
+          {
+            title: "Paso 4 · Separar las superficies por eje (y excluir Nosewheel Steering)",
+            tag: "Cabeceo, Alabeo, Guiñada",
+            text: "Las superficies comparten el bus «/4». Agrupamos por eje: Cabeceo (4 superficies: LH/RH Stabilator y LH/RH Canard en AND), Alabeo (4 superficies: LH/RH Flaperon y LH/RH Autoron en AND) y Guiñada (2 superficies: LH/RH Rudder en AND). Nosewheel Steering se excluye porque no afecta al vuelo.",
+            formula: "Superficies = (Stab_L·Stab_R·Can_L·Can_R) + (Flap_L·Flap_R·Aut_L·Aut_R) + (Rud_L·Rud_R)",
+            highlightIds: ["surf_all", "pitch_all", "roll_all", "yaw_all", "stab_l", "stab_r", "can_l", "can_r", "flap_l", "flap_r", "aut_l", "aut_r", "rud_l", "rud_r"]
+          },
+          {
+            title: "Paso 5 · Modelar la Propulsión Bimotor (LH AND RH) con enlace /2 a FCCs",
+            tag: "Acoplamiento FCC 3/4 y 1/2",
+            text: "Fíjate bien en las líneas del dibujo: LH Intake y LH Nozzle reciben un bus «/2» exclusivamente desde FCC 3 y FCC 4 (transfer T_FCC34); mientras RH Intake y RH Nozzle reciben «/2» desde FCC 1 y FCC 2 (transfer T_FCC12). Además cada tobera tiene 8 actuadores (solo falla si fallan sus actuadores críticos) y su Throttle Servo (/4). Como el avión es bimotor, solo es catastrófico si caen LH y RH a la vez (AND).",
+            formula: "Propulsión = (LH_Int + LH_Noz + LH_Thr + FCC3·FCC4) · (RH_Int + RH_Noz + RH_Thr + FCC1·FCC2)",
+            highlightIds: ["prop_all", "prop_lh", "prop_rh", "lh_int", "lh_noz", "lh_thr", "lh_t34", "rh_int", "rh_noz", "rh_thr", "rh_t12"]
+          }
+        ],
+        boolEq: "TOP = Sensores_Primarios + Vot_3_4(FCC1..4) + Superficies_Eje + (Prop_LH · Prop_RH)\n\nSuperficies_Eje = (Stab_L·Stab_R·Can_L·Can_R) + (Flap_L·Flap_R·Aut_L·Aut_R) + (Rud_L·Rud_R)\nProp_LH = LH_Intake + LH_Nozzle + LH_Throttle + (FCC3 · FCC4)\nProp_RH = RH_Intake + RH_Nozzle + RH_Throttle + (FCC1 · FCC2)",
+        mcsList: [
+          "Orden 2 (Guiñada / Propulsión): {LH_Rudder, RH_Rudder} en guiñada; pares {LH_i, RH_j} en propulsión (ej. {LH_Intake, RH_Intake}, {LH_Nozzle, RH_Nozzle}).",
+          "Orden 3 (Votación Cuadruplex): todas las ternas de 3 de 4 en {FCC1, FCC2, FCC3, FCC4}, en Gyros y en Accel.",
+          "Orden 4 (Cabeceo y Alabeo): pérdida simultánea de los 4 actuadores/superficies del eje. Además, {FCC1, FCC2, FCC3, FCC4} anula simultáneamente el control de vuelo y ambos pares de propulsión."
+        ],
+        probEq: "P(TOP) ≈ 4·P(FCC)³ + 4·P(Gyros)³ + 4·P(Accel)³ + P(Rud_L)·P(Rud_R) + P(Prop_LH)·P(Prop_RH)",
+        examKey: "Este esquema (Pág. 4 superior) NO debe mezclarse con el Eurofighter (Pág. 4 inferior). Su rasgo distintivo es la barra «/4» hacia sensores y superficies, la división en dos cajas (FCC 3/4 arriba, FCC 1/2 abajo) que alimentan asimétricamente con buses «/2» a los motores LH y RH, y las toberas vectoriales con 8 actuadores.",
+        tree: {
+          id: "top", type: "event", label: "Fallo Catastrófico\nIFPC Cuadruplex", gate: "OR",
+          reason: "Evento cima del sistema integrado de vuelo y propulsión.",
+          children: [
+            {
+              id: "sens_all", type: "event", label: "Pérdida Sensores /\nMandos (/4)", gate: "OR",
+              reason: "Basta perder una familia sensorial primaria o el mando piloto (todos cuadruplex /4).",
+              children: [
+                { id: "gyros_v", type: "event", label: "Rate Gyros P,R,Y\n(Vot. 3/4)", gate: "VOTE_3_4", reason: "4 canales de giróscopos; falla al perder 3 de 4.", children: [
+                  { id: "gy1", type: "basic", label: "Gyro Ch 1", reason: "Canal 1 de giróscopos." },
+                  { id: "gy2", type: "basic", label: "Gyro Ch 2", reason: "Canal 2 de giróscopos." },
+                  { id: "gy3", type: "basic", label: "Gyro Ch 3", reason: "Canal 3 de giróscopos." },
+                  { id: "gy4", type: "basic", label: "Gyro Ch 4", reason: "Canal 4 de giróscopos." }
+                ]},
+                { id: "accel_v", type: "event", label: "Aceleróm. Ny,Nz\n(Vot. 3/4)", gate: "VOTE_3_4", reason: "4 canales de acelerómetros; falla al perder 3 de 4.", children: [
+                  { id: "ac1", type: "basic", label: "Accel Ch 1", reason: "Canal 1 de acelerómetros." },
+                  { id: "ac2", type: "basic", label: "Accel Ch 2", reason: "Canal 2 de acelerómetros." },
+                  { id: "ac3", type: "basic", label: "Accel Ch 3", reason: "Canal 3 de acelerómetros." },
+                  { id: "ac4", type: "basic", label: "Accel Ch 4", reason: "Canal 4 de acelerómetros." }
+                ]},
+                { id: "stick_v", type: "event", label: "Stick & Pedal\n(Vot. 3/4)", gate: "VOTE_3_4", reason: "Mandos de piloto cuadruplex (/4).", children: [
+                  { id: "st1", type: "basic", label: "Stick Ch 1", reason: "Transductor 1 de mando." },
+                  { id: "st2", type: "basic", label: "Stick Ch 2", reason: "Transductor 2 de mando." },
+                  { id: "st3", type: "basic", label: "Stick Ch 3", reason: "Transductor 3 de mando." },
+                  { id: "st4", type: "basic", label: "Stick Ch 4", reason: "Transductor 4 de mando." }
+                ]}
+              ]
+            },
+            {
+              id: "fcc_vote", type: "event", label: "Pérdida Cómputo\nFCCs (3/4)", gate: "VOTE_3_4",
+              reason: "Arquitectura FO/FO: pierde el consenso de control de vuelo si fallan 3 de los 4 FCCs.",
+              children: [
+                { id: "fcc1", type: "basic", label: "FCC 1", reason: "Flight Control Computer 1." },
+                { id: "fcc2", type: "basic", label: "FCC 2", reason: "Flight Control Computer 2." },
+                { id: "fcc3", type: "basic", label: "FCC 3", reason: "Flight Control Computer 3." },
+                { id: "fcc4", type: "basic", label: "FCC 4", reason: "Flight Control Computer 4." }
+              ]
+            },
+            {
+              id: "surf_all", type: "event", label: "Pérdida Eje de\nSuperficies", gate: "OR",
+              reason: "Pérdida total de autoridad en cabeceo, alabeo o guiñada (Nosewheel Steering excluido).",
+              children: [
+                { id: "pitch_all", type: "event", label: "Pérdida Cabeceo\n(4 Superficies)", gate: "AND", reason: "Deben fallar los dos estabilizadores y los dos canards.", children: [
+                  { id: "stab_l", type: "basic", label: "LH Stabilator", reason: "Estabilizador izquierdo." },
+                  { id: "stab_r", type: "basic", label: "RH Stabilator", reason: "Estabilizador derecho." },
+                  { id: "can_l", type: "basic", label: "LH Canard", reason: "Canard izquierdo." },
+                  { id: "can_r", type: "basic", label: "RH Canard", reason: "Canard derecho." }
+                ]},
+                { id: "roll_all", type: "event", label: "Pérdida Alabeo\n(4 Superficies)", gate: "AND", reason: "Deben fallar ambos flaperones y ambos autorones.", children: [
+                  { id: "flap_l", type: "basic", label: "LH Flaperon", reason: "Flaperón izquierdo." },
+                  { id: "flap_r", type: "basic", label: "RH Flaperon", reason: "Flaperón derecho." },
+                  { id: "aut_l", type: "basic", label: "LH Autoron", reason: "Autorón izquierdo." },
+                  { id: "aut_r", type: "basic", label: "RH Autoron", reason: "Autorón derecho." }
+                ]},
+                { id: "yaw_all", type: "event", label: "Pérdida Guiñada\n(2 Rudders)", gate: "AND", reason: "Doble timón vertical.", children: [
+                  { id: "rud_l", type: "basic", label: "LH Rudder", reason: "Timón izquierdo." },
+                  { id: "rud_r", type: "basic", label: "RH Rudder", reason: "Timón derecho." }
+                ]}
+              ]
+            },
+            {
+              id: "prop_all", type: "event", label: "Pérdida Total\nPropulsión (LH+RH)", gate: "AND",
+              reason: "Bimotor: el fallo es catastrófico si caen ambos motores a la vez.",
+              children: [
+                { id: "prop_lh", type: "event", label: "Pérdida Motor LH", gate: "OR", reason: "Toma de aire LH, tobera LH, throttle LH o par FCC 3/4.", children: [
+                  { id: "lh_int", type: "basic", label: "LH Intake Ctrl\n(3 sens/3 act)", reason: "Controlador de toma de aire izquierda." },
+                  { id: "lh_noz", type: "basic", label: "LH Nozzle Ctrl\n+ 8 Actuadores", reason: "Controlador y actuadores de tobera vectorial LH." },
+                  { id: "lh_thr", type: "basic", label: "LH Throttle Servo\n(/4)", reason: "Servo de mando de gases izquierdo." },
+                  { id: "lh_t34", type: "transfer", ref: "T_FCC34", label: "Par FCC 3/4 (/2)", reason: "Solo FCC 3 y FCC 4 envían el bus /2 a LH Intake/Nozzle." }
+                ]},
+                { id: "prop_rh", type: "event", label: "Pérdida Motor RH", gate: "OR", reason: "Toma de aire RH, tobera RH, throttle RH o par FCC 1/2.", children: [
+                  { id: "rh_int", type: "basic", label: "RH Intake Ctrl\n(3 sens/3 act)", reason: "Controlador de toma de aire derecha." },
+                  { id: "rh_noz", type: "basic", label: "RH Nozzle Ctrl\n+ 8 Actuadores", reason: "Controlador y actuadores de tobera vectorial RH." },
+                  { id: "rh_thr", type: "basic", label: "RH Throttle Servo\n(/4)", reason: "Servo de mando de gases derecho." },
+                  { id: "rh_t12", type: "transfer", ref: "T_FCC12", label: "Par FCC 1/2 (/2)", reason: "Solo FCC 1 y FCC 2 envían el bus /2 a RH Intake/Nozzle." }
+                ]}
+              ]
+            }
+          ]
+        },
+        transfers: [
+          { id: "T_FCC34", label: "T_FCC34: Par FCC 3 y 4", tree: { id: "T_FCC34", type: "event", label: "Pérdida Par FCC 3/4", gate: "AND", reason: "LH Intake y LH Nozzle solo tienen enlace /2 desde FCC 3 y FCC 4.", children: [
+            { id: "t_fcc3", type: "basic", label: "FCC 3", reason: "Fallo del FCC 3." },
+            { id: "t_fcc4", type: "basic", label: "FCC 4", reason: "Fallo del FCC 4." }
+          ]}},
+          { id: "T_FCC12", label: "T_FCC12: Par FCC 1 y 2", tree: { id: "T_FCC12", type: "event", label: "Pérdida Par FCC 1/2", gate: "AND", reason: "RH Intake y RH Nozzle solo tienen enlace /2 desde FCC 1 y FCC 2.", children: [
+            { id: "t_fcc1", type: "basic", label: "FCC 1", reason: "Fallo del FCC 1." },
+            { id: "t_fcc2", type: "basic", label: "FCC 2", reason: "Fallo del FCC 2." }
+          ]}}
+        ]
+      },
+
+      // -----------------------------------------------------------------------
+      // EJERCICIO 7 (Página 4 Inferior)
+      // -----------------------------------------------------------------------
+      {
+        id: 7,
+        pageLabel: "Página 4 · Inferior",
+        archTag: "Eurofighter Typhoon · Cuadruplex [Q] / Dúplex [D]",
+        shortTitle: "Ej. 7 · Arquitectura FCS Eurofighter",
+        title: "Ejercicio 7: Arquitectura FCS Cuadruplex del Eurofighter Typhoon (EF2000)",
+        subtitle: "Esquema real completo de buses del Eurofighter: núcleo FCS cuadruplex (4 FCCs + Power Supply by FCCs + Bus Controllers BC 1–4 + CCDLs + 4 buses FCS Bus), sensores primarios (IMU, ADT, SSICA, Pedal Sensor Unit), actuadores primarios cuadruplex [Q] (Foreplanes, I/B y O/B Flaperons, Rudder), propulsión (DECU L/R y Air Intakes [D] 1/3 y 2/4), y buses secundarios Cockpit, Avionic y UCS.",
+        topEventSummary: "Pérdida catastrófica del vuelo (aeronave aerodinámicamente inestable): fallo del núcleo de cómputo FCS cuadruplex (3/4), pérdida de sensores/mandos primarios de vuelo, pérdida de un eje de superficies primarias [Q] o pérdida total de propulsión (ambos motores L AND R).",
+        correspondence: [
+          {
+            system: "Núcleo FCS Cuadruplex: Power Supply + FCC 1..4 + BC 1..4 + FCS Bus 1..4 + CCDLs",
+            diagramRole: "Cada canal i del FCS necesita su fuente, su BC (Bus Controller), su FCC, su bus FCS i y su enlace óptico CCDL (Fibre Optic Links).",
+            treeElement: "Puerta 3/4 sobre Canal FCS 1..4, con Canal i = OR(Power_i, FCC_i, BC_i, FCS_Bus_i, CCDL_i)",
+            badge: "3/4 (FO/FO)",
+            badgeClass: "badge--purple",
+            why: "Cada canal tiene 5 eslabones en serie (OR). Al ser arquitectura cuadruplex FO/FO con enlaces CCDL entre los 4 FCCs, pierde el consenso de vuelo si caen 3 de los 4 canales."
+          },
+          {
+            system: "IMU + ADT (4 enlaces hacia BC/FCC) + SSICA + Pedal Sensor Unit",
+            diagramRole: "Sensores inerciales (IMU), datos de aire (Air Data Transducers ADT), sensor stick/mandos (SSICA) y pedales (Pedal Sensor Unit).",
+            treeElement: "OR de votación 3/4 para IMU, ADT, SSICA y Pedal Sensor Unit",
+            badge: "3/4 Sensores",
+            badgeClass: "badge--purple",
+            why: "En una aeronave inestable como el Eurofighter, perder la referencia inercial (IMU), de aire (ADT) o los transductores de palanca/pedales (SSICA / Pedal) provoca pérdida inmediata de control. Se modelan con redundancia cuadruplex (3/4)."
+          },
+          {
+            system: "R/H & L/H Foreplane Act. [Q]",
+            diagramRole: "Canards delanteros con actuación cuadruplex [Q] conectados al FCS Bus 1..4.",
+            treeElement: "AND(L/H Foreplane Act [Q], R/H Foreplane Act [Q])  (con nota sobre inestabilidad)",
+            badge: "AND [Q]",
+            badgeClass: "badge--green",
+            why: "Cada actuador lleva marca [Q] (cuadruplex: tolera múltiples fallos internos). Si se modelan a nivel superficie, perder ambos canards anula el control longitudinal."
+          },
+          {
+            system: "R/H & L/H OB/IB Flaperon Act. [Q] + Rudder Act. [Q]",
+            diagramRole: "4 flaperones (Inboard y Outboard izquierda/derecha) y timón único, todos marcados con [Q] (cuadruplex).",
+            treeElement: "OR(AND(OB/IB Flaperons), Rudder Act [Q])",
+            badge: "Superficies [Q]",
+            badgeClass: "badge--green",
+            why: "El timón es una única superficie pero su actuador es cuadruplex [Q] (redundancia interna). En flaperones, se conserva autoridad mientras no caiga todo un semiplano o el eje completo."
+          },
+          {
+            system: "DECU L / DECU R + Air Intakes [D] (L 1/3, R 2/4)",
+            diagramRole: "Unidades digitales de control de motor izquierda y derecha (DECU L/R) y tomas de aire dúplex [D] alimentadas por los canales 1/3 (L) y 2/4 (R).",
+            treeElement: "AND(Motor L = OR(DECU L, Air Intake L), Motor R = OR(DECU R, Air Intake R))",
+            badge: "AND Bimotor",
+            badgeClass: "badge--amber",
+            why: "Cada motor necesita su DECU y su toma de aire. Al ser bimotor (Eurojet EJ200), solo es catastrófico perder ambos motores a la vez (AND)."
+          },
+          {
+            system: "Cockpit Switches/Throttle, Cockpit Bus (MHDDs, HUD, DWP, CIUs, RHGS), Avionic Bus (Nav, FTI), UCS Bus (CSMU, MDP, IPU), L/E Slats [Q], Airbrake [D], NWS [D]",
+            diagramRole: "Buses de presentación/misión, registro de datos (CSMU/MDP), hipersustentadores (L/E Slats), aerofreno (Airbrake) y rueda de morro (NWS).",
+            treeElement: "EXCLUIDOS del fallo catastrófico inmediato",
+            badge: "Excluido",
+            badgeClass: "badge--muted",
+            why: "En condiciones VMC/VFR o vuelo normal, perder displays (HUD/MHDD), navegación, caja negra (CSMU), aerofreno [D], slats o dirección en tierra [D] degrada la misión pero NO causa pérdida catastrófica inmediata del control de vuelo. (Nota: Cockpit Switches/Throttle Boxes solo gobiernan potencia/modos auxiliares, siendo SSICA y Pedal el mando primario)."
+          }
+        ],
+        steps: [
+          {
+            title: "Paso 1 · Filtrar los 3 buses no críticos (Cockpit, Avionic y UCS) y secundarios [D]",
+            tag: "Limpieza del esquema",
+            text: "El esquema del Eurofighter tiene muchísimas cajas para confundir al alumno. Separamos primero lo que NO provoca fallo catastrófico inmediato: Cockpit Bus (MHDDs, HUD, DWP, CIUs, RHGS), Avionic Bus (Navigation, FTI), UCS Bus (CSMU, MDP/PMCD, IPU), Airbrake [D], NWS [D] y L/E Slats. Nos quedamos con el núcleo FCS Bus (1, 2, 3, 4), sensores primarios, superficies [Q] y propulsión.",
+            formula: "Foco crítico = FCS_Bus(1..4) + Sensores_Vuelo + Superficies[Q] + Propulsión(L,R)",
+            highlightIds: ["top"]
+          },
+          {
+            title: "Paso 2 · Construir el Núcleo FCS Cuadruplex (Votación 3/4)",
+            tag: "Canales 1–4 + Fibre Optic CCDL",
+            text: "Cada uno de los 4 canales del núcleo tiene en serie (OR): Power Supply del canal, Flight Control Computer (FCC i), Bus Controller (BC i), enlace óptico CCDL y FCS Bus i. Como hay 4 canales completos votando entre sí mediante CCDLs (Fibre Optic Links), se pierde el cómputo si fallan 3 de 4 (puerta 3/4).",
+            formula: "Canal_i = Power_i + FCC_i + BC_i + FCS_Bus_i + CCDL_i   →   Votación 3/4(Canal 1..4)",
+            highlightIds: ["fcs_core", "ch1", "ch2", "ch3", "ch4"]
+          },
+          {
+            title: "Paso 3 · Añadir los Sensores Primarios y Mandos de Cabina (IMU, ADT, SSICA, Pedales)",
+            tag: "Realimentación en aeronave inestable",
+            text: "Un caza inestable no puede volar sin realimentación de actitud/velocidades angulares (IMU), presión/velocidad (ADT 1..4) ni órdenes de palanca y pedales (SSICA y Pedal Sensor Unit). Cada bloque tiene redundancia cuadruplex (se pierde al caer 3 de 4 o por fallo común de bus).",
+            formula: "Sensores_Vuelo = IMU(3/4) + ADT(3/4) + SSICA(3/4) + Pedal_Sensor(3/4)",
+            highlightIds: ["sens_ef", "imu_n", "adt_n", "ssica_n", "pedal_n"]
+          },
+          {
+            title: "Paso 4 · Modelar las Superficies Primarias [Q] (Foreplanes, Flaperons, Rudder)",
+            tag: "Actuación cuadruplex [Q]",
+            text: "Todas las superficies primarias llevan el símbolo [Q] (actuador cuadruplex, internamente tolerante a 2 fallos). A nivel de superficie: el timón (Rudder Act. [Q]) es único pero cuadruplex; los canards (Foreplanes) y los flaperones (I/B y O/B por ala) se combinan en AND dentro de cada eje/ala.",
+            formula: "Superficies_Q = (L_Fore · R_Fore) + (L_OB_Flap · L_IB_Flap) + (R_OB_Flap · R_IB_Flap) + Rudder_Q",
+            highlightIds: ["surf_ef", "fore_all", "flap_l_all", "flap_r_all", "rud_q"]
+          },
+          {
+            title: "Paso 5 · Completar la Propulsión Bimotor (DECU L/R y Air Intakes 1/3, 2/4)",
+            tag: "AND entre Motor L y Motor R",
+            text: "El Motor Izquierdo depende de DECU L y de Air Intake L (que toma señal dúplex [D] de los buses 1/3). El Motor Derecho depende de DECU R y Air Intake R (buses 2/4). Al haber dos motores independientes, solo se pierde el empuje por completo cuando fallan Motor L y Motor R simultáneamente (AND).",
+            formula: "Propulsión = (DECU_L + Intake_L) · (DECU_R + Intake_R)",
+            highlightIds: ["prop_ef", "mot_l", "mot_r", "decu_l", "int_l", "decu_r", "int_r"]
+          }
+        ],
+        boolEq: "TOP = Vot_3_4(Canal_1..4) + Sensores_Vuelo + Superficies_Q + (Motor_L · Motor_R)\n\nCanal_i       = Power_i + FCC_i + BC_i + FCS_Bus_i + CCDL_i\nSensores      = IMU(3/4) + ADT(3/4) + SSICA(3/4) + Pedal(3/4)\nSuperficies_Q = (Fore_L·Fore_R) + (Flap_LOB·Flap_LIB) + (Flap_ROB·Flap_RIB) + Rudder_Q\nMotor_L       = DECU_L + Intake_L(1/3)   |   Motor_R = DECU_R + Intake_R(2/4)",
+        mcsList: [
+          "Orden 2 (Propulsión bimotor): {DECU_L, DECU_R}, {DECU_L, Intake_R}, {Intake_L, DECU_R}, {Intake_L, Intake_R}.",
+          "Orden 2 (Superficies dúplex/pares [Q] si caen actuadores completos): {Fore_L, Fore_R}, {Flap_LOB, Flap_LIB}, {Flap_ROB, Flap_RIB}.",
+          "Orden 3 (Núcleo FCS y Sensores): cualquier combinación de 3 canales fallados entre {Canal 1, Canal 2, Canal 3, Canal 4} (4 · P(Canal)³). Recuerda que dentro de cada canal van Power, FCC, BC, FCS Bus y CCDL en OR."
+        ],
+        probEq: "P(TOP) ≈ 4·P(Canal_FCS)³ + P(Rudder_Q) + P(Motor_L)·P(Motor_R) + P(Fore)² + 2·P(Flap)²",
+        examKey: "La clave del éxito en el ejercicio del Eurofighter es saber JUSTIFICAR qué cajas del esquema se excluyen (Cockpit Bus, Avionic Bus, UCS Bus, Airbrake [D], NWS [D], L/E Slats) y entender el significado de los cuadraditos [Q] (Quadruplex), [D] (Duplex) y las líneas discontinuas (Fibre Optic Links / CCDLs).",
+        tree: {
+          id: "top", type: "event", label: "Pérdida Catastrófica\nFCS Eurofighter", gate: "OR",
+          reason: "Pérdida de control en aeronave inestable o pérdida total de empuje.",
+          children: [
+            {
+              id: "fcs_core", type: "event", label: "Pérdida Núcleo\nFCS (Vot. 3/4)", gate: "VOTE_3_4",
+              reason: "4 canales completos interconectados por enlaces ópticos CCDL; falla si caen 3 de 4.",
+              children: [
+                { id: "ch1", type: "event", label: "Canal FCS 1", gate: "OR", reason: "Serie funcional del canal 1.", children: [
+                  { id: "p1", type: "basic", label: "Power 1", reason: "Fuente de potencia del FCC 1." },
+                  { id: "f1", type: "basic", label: "FCC 1 + BC1", reason: "Computador 1 y su Bus Controller." },
+                  { id: "b1", type: "basic", label: "FCS Bus 1 + CCDL", reason: "Bus 1 y enlace óptico cruzado." }
+                ]},
+                { id: "ch2", type: "event", label: "Canal FCS 2", gate: "OR", reason: "Serie funcional del canal 2.", children: [
+                  { id: "p2", type: "basic", label: "Power 2", reason: "Fuente de potencia del FCC 2." },
+                  { id: "f2", type: "basic", label: "FCC 2 + BC2", reason: "Computador 2 y su Bus Controller." },
+                  { id: "b2", type: "basic", label: "FCS Bus 2 + CCDL", reason: "Bus 2 y enlace óptico cruzado." }
+                ]},
+                { id: "ch3", type: "event", label: "Canal FCS 3", gate: "OR", reason: "Serie funcional del canal 3.", children: [
+                  { id: "p3", type: "basic", label: "Power 3", reason: "Fuente de potencia del FCC 3." },
+                  { id: "f3", type: "basic", label: "FCC 3 + BC3", reason: "Computador 3 y su Bus Controller." },
+                  { id: "b3", type: "basic", label: "FCS Bus 3 + CCDL", reason: "Bus 3 y enlace óptico cruzado." }
+                ]},
+                { id: "ch4", type: "event", label: "Canal FCS 4", gate: "OR", reason: "Serie funcional del canal 4.", children: [
+                  { id: "p4", type: "basic", label: "Power 4", reason: "Fuente de potencia del FCC 4." },
+                  { id: "f4", type: "basic", label: "FCC 4 + BC4", reason: "Computador 4 y su Bus Controller." },
+                  { id: "b4", type: "basic", label: "FCS Bus 4 + CCDL", reason: "Bus 4 y enlace óptico cruzado." }
+                ]}
+              ]
+            },
+            {
+              id: "sens_ef", type: "event", label: "Pérdida Sensores\nPrimarios", gate: "OR",
+              reason: "Todos los sensores primarios y mandos son esenciales para estabilizar la aeronave.",
+              children: [
+                { id: "imu_n", type: "basic", label: "IMU (3/4)", reason: "Unidad inercial cuadruplex (se pierde al caer 3 de 4 canales)." },
+                { id: "adt_n", type: "basic", label: "ADT 1..4 (3/4)", reason: "Transductores de datos de aire conectados a los 4 canales." },
+                { id: "ssica_n", type: "basic", label: "SSICA (3/4)", reason: "Sensores de palanca de mando (Stick Sensor Assembly)." },
+                { id: "pedal_n", type: "basic", label: "Pedal Sensor (3/4)", reason: "Unidad sensora de pedales." }
+              ]
+            },
+            {
+              id: "surf_ef", type: "event", label: "Pérdida Superficies\nPrimarias [Q]", gate: "OR",
+              reason: "Superficies primarias equipadas con actuadores cuadruplex [Q].",
+              children: [
+                { id: "fore_all", type: "event", label: "Pérdida Ambos\nForeplanes [Q]", gate: "AND", reason: "Canards izquierdo y derecho.", children: [
+                  { id: "fore_l", type: "basic", label: "L/H Foreplane [Q]", reason: "Actuador cuadruplex canard izquierdo." },
+                  { id: "fore_r", type: "basic", label: "R/H Foreplane [Q]", reason: "Actuador cuadruplex canard derecho." }
+                ]},
+                { id: "flap_l_all", type: "event", label: "Flaperons Izq.\n(OB & IB) [Q]", gate: "AND", reason: "Deben perderse el flaperón exterior e interior izquierdos.", children: [
+                  { id: "fl_lob", type: "basic", label: "L/H OB Flap. [Q]", reason: "Flaperón exterior izquierdo [Q]." },
+                  { id: "fl_lib", type: "basic", label: "L/H IB Flap. [Q]", reason: "Flaperón interior izquierdo [Q]." }
+                ]},
+                { id: "flap_r_all", type: "event", label: "Flaperons Der.\n(OB & IB) [Q]", gate: "AND", reason: "Deben perderse el flaperón exterior e interior derechos.", children: [
+                  { id: "fl_rob", type: "basic", label: "R/H OB Flap. [Q]", reason: "Flaperón exterior derecho [Q]." },
+                  { id: "fl_rib", type: "basic", label: "R/H IB Flap. [Q]", reason: "Flaperón interior derecho [Q]." }
+                ]},
+                { id: "rud_q", type: "basic", label: "Rudder Act. [Q]", reason: "Actuador cuadruplex [Q] del timón vertical único." }
+              ]
+            },
+            {
+              id: "prop_ef", type: "event", label: "Pérdida Total\nPropulsión (L+R)", gate: "AND",
+              reason: "Bimotor: deben fallar ambos motores a la vez.",
+              children: [
+                { id: "mot_l", type: "event", label: "Fallo Motor L", gate: "OR", reason: "Serie del motor izquierdo.", children: [
+                  { id: "decu_l", type: "basic", label: "DECU L", reason: "Controlador digital del motor izquierdo." },
+                  { id: "int_l", type: "basic", label: "Air Intake L\n[D] (1/3)", reason: "Toma de aire izquierda dúplex (canales 1 y 3)." }
+                ]},
+                { id: "mot_r", type: "event", label: "Fallo Motor R", gate: "OR", reason: "Serie del motor derecho.", children: [
+                  { id: "decu_r", type: "basic", label: "DECU R", reason: "Controlador digital del motor derecho." },
+                  { id: "int_r", type: "basic", label: "Air Intake R\n[D] (2/4)", reason: "Toma de aire derecha dúplex (canales 2 y 4)." }
+                ]}
+              ]
+            }
+          ]
+        },
+        transfers: []
+      },
+
+      // -----------------------------------------------------------------------
+      // EJERCICIO 8 (Página 5)
+      // -----------------------------------------------------------------------
+      {
+        id: 8,
+        pageLabel: "Página 5",
+        archTag: "Cuadruplex MIL-STD-1553 · Beaver Tail",
+        shortTitle: "Ej. 8 · FBW 1553 + Terminales Remotos",
+        title: "Ejercicio 8: FBW Cuadruplex con Buses MIL-STD-1553 y Actuator Remote Terminals (LEFT / RIGHT)",
+        subtitle: "Arquitectura Fly-by-Wire cuádruple con 4 Flight Control Computers (A, B, C, D) conectados a 4 buses MIL-STD-1553 (A, B, C, D). En cada semiplano (LEFT y RIGHT) hay 4 Actuator Remote Terminals (ART A..D), cada uno conectado por dos pares de líneas a actuadores dobles por superficie: S Rudder, 2 Elevones y Flaperón por ala, más el Beaver Tail central alimentado desde ambos lados.",
+        topEventSummary: "Pérdida catastrófica de control de vuelo: pérdida de los sensores primarios de entrada, pérdida de la potencia hidráulica completa (A, B, C y D), pérdida del mando digital en votación 3/4 en LEFT o en RIGHT (enlazados por causa común T_A..T_D), o fallo físico de actuadores críticos.",
+        correspondence: [
+          {
+            system: "Air Data, Attitude, Body Rates, etc.",
+            diagramRole: "Bloque de sensores primarios de entrada hacia los 4 FCCs (A, B, C, D).",
+            treeElement: "Pérdida Sensores Primarios (OR raíz; redundante interno o SPF si se toma en bloque)",
+            badge: "Entrada (OR)",
+            badgeClass: "badge--amber",
+            why: "Sin datos de aire, actitud ni velocidades angulares, ninguno de los 4 FCCs puede calcular las leyes de control. En examen se indica bajo la OR raíz aclarando que en un avión real será cuádruple."
+          },
+          {
+            system: "Flight Control Computer (A, B, C, D) + 1553 Data Buses (A, B, C, D)",
+            diagramRole: "Cada FCC i transmite exclusivamente por su bus 1553 i hacia el ART i izquierdo y el ART i derecho.",
+            treeElement: "Transferencias T_A, T_B, T_C, T_D donde T_i = OR(FCC_i, Bus_1553_i)",
+            badge: "Transfer T_A..D",
+            badgeClass: "badge--accent",
+            why: "Es el corazón de la causa común del ejercicio: FCC A y Bus 1553 A están en serie, y su salida (T_A) alimenta TANTO al ART A izquierdo como al ART A derecho (e igual para B, C y D)."
+          },
+          {
+            system: "Actuator Remote Terminal (A, B, C, D) en LEFT y RIGHT",
+            diagramRole: "En cada ala hay 4 terminales remotos (uno por bus A..D). Cada ART gobierna su rama (Branch A..D Demand).",
+            treeElement: "Votación 3/4 en Rama LEFT y Votación 3/4 en Rama RIGHT, con Rama X_i = OR(T_i, ART_X_i)",
+            badge: "3/4 × 2 Alas",
+            badgeClass: "badge--purple",
+            why: "Si fallan 3 de las 4 ramas en LEFT (o en RIGHT), esa ala pierde la capacidad de mando digital. Gracias a las transferencias T_A..T_D, si caen 3 pares (FCC+1553), caen ambas alas a la vez."
+          },
+          {
+            system: "Hydraulic Power (A, B, C, D)",
+            diagramRole: "Cuatro sistemas hidráulicos independientes que suministran potencia mecánica a los actuadores.",
+            treeElement: "Puerta AND de 4 entradas: Hyd A AND Hyd B AND Hyd C AND Hyd D",
+            badge: "AND (4)",
+            badgeClass: "badge--green",
+            why: "Cada superficie cuenta con doble actuador alimentado por canales hidráulicos distintos, por lo que solo se pierde toda la potencia hidráulica si fallan los 4 sistemas (A, B, C y D)."
+          },
+          {
+            system: "Superficies por ala: S Rudder, Elevon × 2, Flaperon (2 actuadores por superficie)",
+            diagramRole: "Cada caja de superficie muestra 2 flechas negras entrando (doble actuador en paralelo). S Rudder aparece a izquierda y derecha.",
+            treeElement: "Cada superficie = AND(Act_1, Act_2); Guiñada = AND(S Rudder L, S Rudder R)",
+            badge: "Doble Act. AND",
+            badgeClass: "badge--green",
+            why: "Ninguna superficie cae por el fallo de un único actuador hidráulico (todas tienen 2 en paralelo → AND). El Beaver Tail central recibe dos líneas discontinuas (una de LEFT y otra de RIGHT)."
+          },
+          {
+            system: "Beaver Tail (superficie central inferior)",
+            diagramRole: "Recibe dos líneas de trazos: una procedente de LEFT (lado izquierdo) y otra procedente de RIGHT (lado derecho).",
+            treeElement: "AND(Act_Beaver_1, Act_Beaver_2) / Doble alimentación LEFT y RIGHT",
+            badge: "Dual L+R",
+            badgeClass: "badge--green",
+            why: "Su doble línea desde ambos semiplanos evita que un fallo localizado en un solo lado anule el Beaver Tail."
+          }
+        ],
+        steps: [
+          {
+            title: "Paso 1 · Definir las 5 ramas principales bajo la puerta OR raíz",
+            tag: "Estructura completa",
+            text: "El sistema falla catastróficamente si: (1) fallan los sensores de entrada, (2) falla el mando digital del ala LEFT, (3) falla el mando digital del ala RIGHT, (4) se pierde toda la potencia hidráulica A,B,C,D, o (5) fallan físicamente los actuadores de un eje crítico.",
+            formula: "TOP = Sensores + Mando_LEFT(3/4) + Mando_RIGHT(3/4) + Hyd(A·B·C·D) + Fallo_Actuadores",
+            highlightIds: ["top", "sens_in", "left_vote", "right_vote", "hyd_all", "act_all"]
+          },
+          {
+            title: "Paso 2 · Extraer las Transferencias T_A, T_B, T_C, T_D (FCC + Bus 1553)",
+            tag: "Causa común entre alas",
+            text: "Cada computador de vuelo (FCC A..D) está unido en serie a su bus MIL-STD-1553 homónimo (A..D). Ese mismo bus cruza de izquierda a derecha alimentando tanto al ART izquierdo como al ART derecho. Por tanto, definimos T_i = OR(FCC_i, Bus_1553_i) para i ∈ {A, B, C, D}.",
+            formula: "T_A = FCC_A + Bus_A  |  T_B = FCC_B + Bus_B  |  T_C = FCC_C + Bus_C  |  T_D = FCC_D + Bus_D",
+            highlightIds: ["T_A", "T_B", "T_C", "T_D", "fcca", "busa", "fccb", "busb", "fccc", "busc", "fccd", "busd"]
+          },
+          {
+            title: "Paso 3 · Construir los mandos digitales LEFT y RIGHT (Votación 3/4 con T_A..T_D)",
+            tag: "Puertas 3/4 simétricas",
+            text: "En el lado LEFT, cada rama i falla si falla T_i o su terminal ART_L_i (puerta OR). Como hay 4 ramas (A, B, C, D), el ala izquierda pierde el mando si fallan 3 de 4. Exactamente lo mismo ocurre en RIGHT con T_i y ART_R_i. Al usar las mismas transferencias T_A..T_D, el árbol revela que perder 3 buses/FCCs tumba ambas alas.",
+            formula: "LEFT = Vot_3_4(T_A+ART_LA, T_B+ART_LB, T_C+ART_LC, T_D+ART_LD)   (idem RIGHT)",
+            highlightIds: ["left_vote", "l_a", "l_b", "l_c", "l_d", "right_vote", "r_a", "r_b", "r_c", "r_d"]
+          },
+          {
+            title: "Paso 4 · Modelar la Potencia Hidráulica Cuádruple (A, B, C, D)",
+            tag: "AND de 4 sistemas",
+            text: "Los 4 sistemas hidráulicos A, B, C y D alimentan de forma cruzada a los pares de actuadores de las superficies. La pérdida total de presión hidráulica exige una puerta AND de 4 entradas.",
+            formula: "Pérdida_Hidráulica = Hyd_A · Hyd_B · Hyd_C · Hyd_D",
+            highlightIds: ["hyd_all", "hyd_a", "hyd_b", "hyd_c", "hyd_d"]
+          },
+          {
+            title: "Paso 5 · Modelar los Actuadores Dobles de las Superficies y el Beaver Tail",
+            tag: "Doble actuador por superficie",
+            text: "Todas las superficies dibujadas (2× S Rudder, 4× Elevon, 2× Flaperon y Beaver Tail) tienen 2 flechas de entrada (doble actuador en paralelo → AND interno por superficie). Como además S Rudder es doble (izq. y der.) y hay 4 elevones y 2 flaperones + Beaver Tail, el fallo físico de actuadores requiere perder al menos un par/grupo completo.",
+            formula: "Fallo_Act_S_Rudder = (SR_L1·SR_L2) · (SR_R1·SR_R2)   |   Beaver_Tail = Act_BT1 · Act_BT2",
+            highlightIds: ["act_all", "act_rud", "act_elev", "act_bt"]
+          }
+        ],
+        boolEq: "TOP = Sensores_Entrada + Vot_3_4(LEFT) + Vot_3_4(RIGHT) + (Hyd_A·Hyd_B·Hyd_C·Hyd_D) + Fallo_Superficies\n\nRama_L_i = T_i + ART_L_i   |   Rama_R_i = T_i + ART_R_i\nT_i      = FCC_i + Bus_1553_i   (i = A, B, C, D)",
+        mcsList: [
+          "Orden 1 (según nivel de detalle): {Sensores_Entrada} si no se desglosa su redundancia interna.",
+          "Orden 3 (Causa común digital — Dominante): cualquier terna 3 de 4 entre {T_A, T_B, T_C, T_D} (es decir, caer 3 de los 4 pares FCC + Bus 1553) o 3 fallos combinados entre T_i y ART de una misma ala.",
+          "Orden 4 (Hidráulica y Guiñada): {Hyd_A, Hyd_B, Hyd_C, Hyd_D}, y pérdida simultánea de los 4 actuadores de S Rudder (2 izq. × 2 der.)."
+        ],
+        probEq: "P(TOP) ≈ P(Sensores) + 4·P(T)³ + 2·4·(P(T)+P(ART))³ + P(Hyd)⁴",
+        examKey: "Lo más valorado en este esquema (Pág. 5) es detectar la causa común T_A..T_D: como los buses 1553 A..D cruzan de izquierda a derecha, aunque haya 4 ARTs en LEFT y 4 ARTs en RIGHT (8 ARTs en total), un fallo de 3 FCCs o 3 buses 1553 afecta simultáneamente a ambas alas. También destaca el detalle del Beaver Tail alimentado desde ambos lados.",
+        tree: {
+          id: "top", type: "event", label: "Fallo Catastrófico\nFBW 1553 Cuadruplex", gate: "OR",
+          reason: "Evento cima: pérdida de sensores, mando digital izquierdo/derecho, hidráulica total o actuadores críticos.",
+          children: [
+            { id: "sens_in", type: "basic", spf: true, label: "Sensores Entrada\n(Air Data / Att.)", reason: "Bloque de entrada Air Data, Attitude, Body Rates (si se modela sin desglose cuadruplex actúa como bloque único)." },
+            {
+              id: "left_vote", type: "event", label: "Pérdida Mando\nLEFT (Vot. 3/4)", gate: "VOTE_3_4",
+              reason: "4 ramas digitales (ART A..D) en el semiplano izquierdo; falla al caer 3 de 4.",
+              children: [
+                { id: "l_a", type: "event", label: "Rama L-A", gate: "OR", reason: "Bus/FCC A o ART A izquierdo.", children: [
+                  { id: "la_t", type: "transfer", ref: "T_A", label: "T_A (FCC/1553)", reason: "Causa común A." },
+                  { id: "art_la", type: "basic", label: "ART A (Left)", reason: "Actuator Remote Terminal A izquierdo." }
+                ]},
+                { id: "l_b", type: "event", label: "Rama L-B", gate: "OR", reason: "Bus/FCC B o ART B izquierdo.", children: [
+                  { id: "lb_t", type: "transfer", ref: "T_B", label: "T_B (FCC/1553)", reason: "Causa común B." },
+                  { id: "art_lb", type: "basic", label: "ART B (Left)", reason: "Actuator Remote Terminal B izquierdo." }
+                ]},
+                { id: "l_c", type: "event", label: "Rama L-C", gate: "OR", reason: "Bus/FCC C o ART C izquierdo.", children: [
+                  { id: "lc_t", type: "transfer", ref: "T_C", label: "T_C (FCC/1553)", reason: "Causa común C." },
+                  { id: "art_lc", type: "basic", label: "ART C (Left)", reason: "Actuator Remote Terminal C izquierdo." }
+                ]},
+                { id: "l_d", type: "event", label: "Rama L-D", gate: "OR", reason: "Bus/FCC D o ART D izquierdo.", children: [
+                  { id: "ld_t", type: "transfer", ref: "T_D", label: "T_D (FCC/1553)", reason: "Causa común D." },
+                  { id: "art_ld", type: "basic", label: "ART D (Left)", reason: "Actuator Remote Terminal D izquierdo." }
+                ]}
+              ]
+            },
+            {
+              id: "right_vote", type: "event", label: "Pérdida Mando\nRIGHT (Vot. 3/4)", gate: "VOTE_3_4",
+              reason: "4 ramas digitales (ART A..D) en el semiplano derecho; comparte T_A..T_D con LEFT.",
+              children: [
+                { id: "r_a", type: "event", label: "Rama R-A", gate: "OR", reason: "Bus/FCC A o ART A derecho.", children: [
+                  { id: "ra_t", type: "transfer", ref: "T_A", label: "T_A (FCC/1553)", reason: "Causa común A." },
+                  { id: "art_ra", type: "basic", label: "ART A (Right)", reason: "Actuator Remote Terminal A derecho." }
+                ]},
+                { id: "r_b", type: "event", label: "Rama R-B", gate: "OR", reason: "Bus/FCC B o ART B derecho.", children: [
+                  { id: "rb_t", type: "transfer", ref: "T_B", label: "T_B (FCC/1553)", reason: "Causa común B." },
+                  { id: "art_rb", type: "basic", label: "ART B (Right)", reason: "Actuator Remote Terminal B derecho." }
+                ]},
+                { id: "r_c", type: "event", label: "Rama R-C", gate: "OR", reason: "Bus/FCC C o ART C derecho.", children: [
+                  { id: "rc_t", type: "transfer", ref: "T_C", label: "T_C (FCC/1553)", reason: "Causa común C." },
+                  { id: "art_rc", type: "basic", label: "ART C (Right)", reason: "Actuator Remote Terminal C derecho." }
+                ]},
+                { id: "r_d", type: "event", label: "Rama R-D", gate: "OR", reason: "Bus/FCC D o ART D derecho.", children: [
+                  { id: "rd_t", type: "transfer", ref: "T_D", label: "T_D (FCC/1553)", reason: "Causa común D." },
+                  { id: "art_rd", type: "basic", label: "ART D (Right)", reason: "Actuator Remote Terminal D derecho." }
+                ]}
+              ]
+            },
+            {
+              id: "hyd_all", type: "event", label: "Pérdida Total\nHidráulica (A–D)", gate: "AND",
+              reason: "Deben perderse los 4 sistemas hidráulicos A, B, C y D.",
+              children: [
+                { id: "hyd_a", type: "basic", label: "Hyd Power A", reason: "Sistema hidráulico A." },
+                { id: "hyd_b", type: "basic", label: "Hyd Power B", reason: "Sistema hidráulico B." },
+                { id: "hyd_c", type: "basic", label: "Hyd Power C", reason: "Sistema hidráulico C." },
+                { id: "hyd_d", type: "basic", label: "Hyd Power D", reason: "Sistema hidráulico D." }
+              ]
+            },
+            {
+              id: "act_all", type: "event", label: "Fallo Físico\nActuadores", gate: "OR",
+              reason: "Cada superficie posee doble actuador (AND interno); se requiere fallo completo en un eje o en el Beaver Tail.",
+              children: [
+                { id: "act_rud", type: "event", label: "2× S Rudder\n(4 Actuadores)", gate: "AND", reason: "S Rudder izquierdo y derecho, cada uno con doble actuador.", children: [
+                  { id: "sr_l", type: "basic", label: "S Rudder L (×2)", reason: "Doble actuador de S Rudder izquierdo." },
+                  { id: "sr_r", type: "basic", label: "S Rudder R (×2)", reason: "Doble actuador de S Rudder derecho." }
+                ]},
+                { id: "act_elev", type: "event", label: "Elevones / Flaps\n(Ala Completa)", gate: "AND", reason: "Pérdida de los 2 elevones y flaperón de un semiplano (cada uno con 2 actuadores).", children: [
+                  { id: "el_1", type: "basic", label: "Elevones (×2)", reason: "Fallo doble de actuadores en elevones." },
+                  { id: "fl_1", type: "basic", label: "Flaperon (×2)", reason: "Fallo doble de actuadores en flaperón." }
+                ]},
+                { id: "act_bt", type: "event", label: "Beaver Tail\n(Doble L + R)", gate: "AND", reason: "Superficie central alimentada doblemente desde LEFT y RIGHT.", children: [
+                  { id: "bt_1", type: "basic", label: "Beaver Tail Act.1", reason: "Actuador 1 (rama izquierda)." },
+                  { id: "bt_2", type: "basic", label: "Beaver Tail Act.2", reason: "Actuador 2 (rama derecha)." }
+                ]}
+              ]
+            }
+          ]
+        },
+        transfers: [
+          { id: "T_A", label: "T_A: Canal A", tree: { id: "T_A", type: "event", label: "T_A: Canal A", gate: "OR", reason: "FCC A en serie con Bus 1553 A.", children: [
+            { id: "fcca", type: "basic", label: "FCC A", reason: "Flight Control Computer A." },
+            { id: "busa", type: "basic", label: "Bus 1553 A", reason: "Bus MIL-STD-1553 A." }
+          ]}},
+          { id: "T_B", label: "T_B: Canal B", tree: { id: "T_B", type: "event", label: "T_B: Canal B", gate: "OR", reason: "FCC B en serie con Bus 1553 B.", children: [
+            { id: "fccb", type: "basic", label: "FCC B", reason: "Flight Control Computer B." },
+            { id: "busb", type: "basic", label: "Bus 1553 B", reason: "Bus MIL-STD-1553 B." }
+          ]}},
+          { id: "T_C", label: "T_C: Canal C", tree: { id: "T_C", type: "event", label: "T_C: Canal C", gate: "OR", reason: "FCC C en serie con Bus 1553 C.", children: [
+            { id: "fccc", type: "basic", label: "FCC C", reason: "Flight Control Computer C." },
+            { id: "busc", type: "basic", label: "Bus 1553 C", reason: "Bus MIL-STD-1553 C." }
+          ]}},
+          { id: "T_D", label: "T_D: Canal D", tree: { id: "T_D", type: "event", label: "T_D: Canal D", gate: "OR", reason: "FCC D en serie con Bus 1553 D.", children: [
+            { id: "fccd", type: "basic", label: "FCC D", reason: "Flight Control Computer D." },
+            { id: "busd", type: "basic", label: "Bus 1553 D", reason: "Bus MIL-STD-1553 D." }
+          ]}}
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // ESTADO DE LA INTERFAZ POR EJERCICIO
+    // =========================================================================
+    const uiState = {
+      viewMode: 'single', // 'single' | 'all'
+      activeExId: 1,
+      exercises: {}
+    };
+
+    EXERCISES.forEach(ex => {
+      uiState.exercises[ex.id] = {
+        activeStep: 0,
+        showAllSteps: false,
+        simMode: false,
+        zoom: 1,
+        selectedNodeId: ex.tree.id,
+        faultedBasics: new Set()
+      };
+    });
+
+    // =========================================================================
+    // UTILIDADES DEL ÁRBOL Y EVALUADOR BOOLEANO
+    // =========================================================================
+    function findNodeById(root, id) {
+      if (!root) return null;
+      if (root.id === id) return root;
+      if (root.children) {
+        for (const ch of root.children) {
+          const found = findNodeById(ch, id);
+          if (found) return found;
+        }
+      }
+      return null;
+    }
+
+    function findAnyNode(ex, id) {
+      let found = findNodeById(ex.tree, id);
+      if (found) return found;
+      for (const tr of ex.transfers) {
+        found = findNodeById(tr.tree, id);
+        if (found) return found;
+      }
+      return null;
+    }
+
+    function evaluateExerciseFaults(ex) {
+      const faultSet = uiState.exercises[ex.id].faultedBasics;
+      const transferStates = {};
+      const nodeStates = {};
+
+      function evalNode(node) {
+        if (node.type === 'basic') {
+          const f = faultSet.has(node.id);
+          nodeStates[node.id] = f;
+          return f;
+        }
+        if (node.type === 'transfer') {
+          const f = Boolean(transferStates[node.ref]);
+          nodeStates[node.id] = f;
+          return f;
+        }
+        const childRes = (node.children || []).map(evalNode);
+        let f = false;
+        if (node.gate === 'OR') {
+          f = childRes.some(Boolean);
+        } else if (node.gate === 'AND') {
+          f = childRes.length > 0 && childRes.every(Boolean);
+        } else if (node.gate === 'VOTE_3_4') {
+          const count = childRes.filter(Boolean).length;
+          f = count >= 3;
+        }
+        nodeStates[node.id] = f;
+        return f;
+      }
+
+      // First evaluate all transfer subtrees
+      ex.transfers.forEach(tr => {
+        transferStates[tr.id] = evalNode(tr.tree);
+      });
+      // Then evaluate main tree
+      const topFaulted = evalNode(ex.tree);
+      return { topFaulted, nodeStates, transferStates };
+    }
+
+    // =========================================================================
+    // MOTOR DE LAYOUT Y RENDERIZADO SVG IEC 61025 (SIN SOLAPAMIENTOS)
+    // =========================================================================
+    function layoutTree(root, originX, originY) {
+      const LEAF_SLOT = 114;
+      const LEVEL_H = 128;
+
+      function measureLeaves(node) {
+        if (!node.children || node.children.length === 0) {
+          node._leaves = 1;
+          return 1;
+        }
+        let sum = 0;
+        node.children.forEach(ch => { sum += measureLeaves(ch); });
+        node._leaves = Math.max(1, sum);
+        return node._leaves;
+      }
+
+      measureLeaves(root);
+      const positioned = [];
+      const edges = [];
+
+      function assignPos(node, leftX, depth) {
+        const w = node._leaves * LEAF_SLOT;
+        const cx = originX + leftX + w / 2;
+        const cy = originY + depth * LEVEL_H;
+        const isGate = Boolean(node.children && node.children.length > 0);
+        const info = { node, x: cx, y: cy, isGate };
+        positioned.push(info);
+
+        if (isGate) {
+          let cursor = leftX;
+          node.children.forEach(ch => {
+            const cw = ch._leaves * LEAF_SLOT;
+            const childInfo = assignPos(ch, cursor, depth + 1);
+            edges.push({
+              fromId: node.id,
+              toId: ch.id,
+              x1: cx,
+              y1: cy + 50,
+              x2: childInfo.x,
+              y2: childInfo.y - 22
+            });
+            cursor += cw;
+          });
+        }
+        return info;
+      }
+
+      assignPos(root, 0, 0);
+
+      let maxDepth = 0;
+      positioned.forEach(p => {
+        const d = Math.round((p.y - originY) / LEVEL_H);
+        if (d > maxDepth) maxDepth = d;
+      });
+
+      return {
+        width: root._leaves * LEAF_SLOT,
+        height: (maxDepth + 1) * LEVEL_H + 10,
+        positioned,
+        edges
+      };
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderMultilineText(x, yStart, text, lineHeight, fontSize, fill, weight) {
+      const lines = String(text).split('\n');
+      return lines.map((line, i) =>
+        `<text x="${x}" y="${yStart + i * lineHeight}" text-anchor="middle" fill="${fill}" font-size="${fontSize}" font-weight="${weight || 500}" font-family="Plus Jakarta Sans, sans-serif">${escapeHtml(line)}</text>`
+      ).join('');
+    }
+
+    function renderGateShape(x, y, gate, isHighlighted, isFaulted) {
+      let stroke = 'var(--amber)';
+      let fill = 'var(--amber-soft)';
+      let label = 'OR';
+      if (gate === 'AND') {
+        stroke = 'var(--green)';
+        fill = 'var(--green-soft)';
+        label = 'AND';
+      } else if (gate === 'VOTE_3_4') {
+        stroke = 'var(--purple)';
+        fill = 'var(--purple-soft)';
+        label = '3/4';
+      }
+      if (isFaulted) {
+        stroke = 'var(--red)';
+        fill = 'var(--red-soft)';
+      }
+
+      const gy = y + 20;
+      const shapePath = gate === 'AND'
+        ? `M ${x - 15} ${gy + 28} L ${x + 15} ${gy + 28} L ${x + 15} ${gy + 12} A 15 15 0 0 0 ${x - 15} ${gy + 12} Z`
+        : `M ${x - 15} ${gy + 28} Q ${x} ${gy + 19} ${x + 15} ${gy + 28} L ${x + 15} ${gy + 13} Q ${x + 15} ${gy - 1} ${x} ${gy - 3} Q ${x - 15} ${gy - 1} ${x - 15} ${gy + 13} Z`;
+
+      return `
+        <line x1="${x}" y1="${y + 15}" x2="${x}" y2="${gy}" stroke="${isFaulted ? 'var(--red)' : 'var(--svg-wire)'}" stroke-width="1.6" />
+        <path class="node-shape" d="${shapePath}" fill="${fill}" stroke="${stroke}" stroke-width="1.8" />
+        <text x="${x}" y="${gy + 16}" text-anchor="middle" fill="${stroke}" font-size="9" font-weight="700" font-family="JetBrains Mono, monospace">${label}</text>
+      `;
+    }
+
+    function renderNodeSvg(item, state, faultInfo, highlightSet) {
+      const { node, x, y, isGate } = item;
+      const isSelected = state.selectedNodeId === node.id;
+      const isHighlighted = highlightSet.has(node.id);
+      const isFaulted = Boolean(faultInfo.nodeStates[node.id]);
+
+      const cls = ['ft-node'];
+      if (isSelected) cls.push('is-selected');
+      if (isHighlighted) cls.push('is-highlighted');
+      if (isFaulted) cls.push('is-faulted');
+
+      let body = '';
+      if (node.type === 'basic') {
+        const stroke = node.spf ? 'var(--red)' : 'var(--accent)';
+        body = `
+          <circle class="node-shape" cx="${x}" cy="${y + 10}" r="23" fill="var(--svg-node-fill)" stroke="${stroke}" stroke-width="1.8" />
+          ${node.spf ? `<rect x="${x - 15}" y="${y - 20}" width="30" height="13" rx="3" fill="var(--red)" /><text x="${x}" y="${y - 11}" text-anchor="middle" fill="#fff" font-size="7.5" font-weight="700" font-family="JetBrains Mono, monospace">SPF</text>` : ''}
+          ${renderMultilineText(x, y + 46, node.label, 12, 9.5, 'var(--text)', 600)}
+        `;
+      } else if (node.type === 'transfer') {
+        body = `
+          <polygon class="node-shape" points="${x},${y - 14} ${x + 22},${y + 24} ${x - 22},${y + 24}" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.8" />
+          <text x="${x}" y="${y + 18}" text-anchor="middle" fill="var(--accent)" font-size="9" font-weight="700" font-family="JetBrains Mono, monospace">${escapeHtml(node.ref)}</text>
+          ${renderMultilineText(x, y + 38, node.label, 12, 9, 'var(--text-muted)', 600)}
+        `;
+      } else {
+        const isRoot = node.id === 'top';
+        const rectStroke = isRoot ? 'var(--red)' : 'var(--svg-node-stroke)';
+        body = `
+          <rect class="node-shape" x="${x - 51}" y="${y - 21}" width="102" height="36" rx="5" fill="var(--svg-node-fill)" stroke="${rectStroke}" stroke-width="${isRoot ? 2.1 : 1.5}" />
+          ${renderMultilineText(x, y - 6, node.label, 12, 9.2, 'var(--text)', 600)}
+          ${isGate ? renderGateShape(x, y, node.gate, isHighlighted, isFaulted) : ''}
+        `;
+      }
+
+      return `<g class="${cls.join(' ')}" data-ex="${state.exId}" data-node="${escapeHtml(node.id)}" onclick="handleNodeClick(${state.exId}, '${escapeHtml(node.id)}')">${body}</g>`;
+    }
+
+    function renderExerciseTreeSvg(ex) {
+      const state = uiState.exercises[ex.id];
+      state.exId = ex.id;
+      const step = ex.steps[state.activeStep] || { highlightIds: [] };
+      const highlightSet = new Set(step.highlightIds || []);
+      const faultInfo = evaluateExerciseFaults(ex);
+
+      const mainLayout = layoutTree(ex.tree, 28, 42);
+      let totalWidth = Math.max(mainLayout.width + 56, 760);
+      let totalHeight = mainLayout.height + 36;
+
+      // Layout transfer subtrees horizontally in a band below main tree
+      const transferLayouts = [];
+      if (ex.transfers && ex.transfers.length > 0) {
+        const transferBandY = mainLayout.height + 52;
+        let curX = 28;
+        let maxTrH = 0;
+        ex.transfers.forEach(tr => {
+          const tl = layoutTree(tr.tree, curX, transferBandY + 24);
+          transferLayouts.push({ tr, layout: tl, x: curX, y: transferBandY });
+          curX += tl.width + 36;
+          if (tl.height > maxTrH) maxTrH = tl.height;
+        });
+        totalWidth = Math.max(totalWidth, curX + 20);
+        totalHeight = transferBandY + maxTrH + 54;
+      }
+
+      // Center main tree if transfers band is wider
+      const mainOffsetX = Math.max(0, (totalWidth - (mainLayout.width + 56)) / 2);
+
+      const wiresSvg = [];
+      mainLayout.edges.forEach(e => {
+        const fFault = faultInfo.nodeStates[e.fromId] && faultInfo.nodeStates[e.toId];
+        const fHigh = highlightSet.has(e.fromId) && highlightSet.has(e.toId);
+        const midY = (e.y1 + e.y2) / 2;
+        const cls = ['ft-wire'];
+        if (fFault) cls.push('is-faulted');
+        else if (fHigh) cls.push('is-highlighted');
+        wiresSvg.push(`<path class="${cls.join(' ')}" d="M ${e.x1 + mainOffsetX} ${e.y1} V ${midY} H ${e.x2 + mainOffsetX} V ${e.y2}" fill="none" stroke="var(--svg-wire)" stroke-width="1.5" />`);
+      });
+
+      const nodesSvg = mainLayout.positioned.map(item =>
+        renderNodeSvg({ ...item, x: item.x + mainOffsetX }, state, faultInfo, highlightSet)
+      );
+
+      let transferSectionSvg = '';
+      if (transferLayouts.length > 0) {
+        const bandY = transferLayouts[0].y;
+        transferSectionSvg += `
+          <line x1="20" y1="${bandY - 18}" x2="${totalWidth - 20}" y2="${bandY - 18}" stroke="var(--border)" stroke-dasharray="6 5" />
+          <text x="28" y="${bandY}" fill="var(--accent)" font-size="11" font-weight="600" font-family="JetBrains Mono, monospace">SUBÁRBOLES DE TRANSFERENCIA (CAUSAS COMUNES COMPARTIDAS)</text>
+        `;
+        transferLayouts.forEach(({ layout }) => {
+          layout.edges.forEach(e => {
+            const fFault = faultInfo.nodeStates[e.fromId] && faultInfo.nodeStates[e.toId];
+            const fHigh = highlightSet.has(e.fromId) && highlightSet.has(e.toId);
+            const midY = (e.y1 + e.y2) / 2;
+            const cls = ['ft-wire'];
+            if (fFault) cls.push('is-faulted');
+            else if (fHigh) cls.push('is-highlighted');
+            transferSectionSvg += `<path class="${cls.join(' ')}" d="M ${e.x1} ${e.y1} V ${midY} H ${e.x2} V ${e.y2}" fill="none" stroke="var(--svg-wire)" stroke-width="1.5" />`;
+          });
+          layout.positioned.forEach(item => {
+            transferSectionSvg += renderNodeSvg(item, state, faultInfo, highlightSet);
+          });
+        });
+      }
+
+      const scaledW = Math.round(totalWidth * state.zoom);
+      const scaledH = Math.round(totalHeight * state.zoom);
+
+      return {
+        faultInfo,
+        svgHtml: `
+          <svg class="tree-svg" width="${scaledW}" height="${scaledH}" viewBox="0 0 ${totalWidth} ${totalHeight}">
+            ${wiresSvg.join('')}
+            ${nodesSvg.join('')}
+            ${transferSectionSvg}
+          </svg>
+        `
+      };
+    }
+
+    // =========================================================================
+    // RENDERIZADO DE LA PÁGINA Y EVENTOS
+    // =========================================================================
+    function renderNav() {
+      const strip = document.getElementById('nav-strip');
+      const pills = [
+        `<button class="nav-pill" onclick="scrollToSection('sec-guia')">Guía IEC 61025</button>`,
+        ...EXERCISES.map(ex => {
+          const active = uiState.viewMode === 'single' && uiState.activeExId === ex.id;
+          return `<button class="nav-pill ${active ? 'is-active' : ''}" onclick="selectExercise(${ex.id})">Ej. ${ex.id}</button>`;
+        })
+      ];
+      strip.innerHTML = pills.join('');
+    }
+
+    function renderInspectorHtml(ex) {
+      const state = uiState.exercises[ex.id];
+      const node = findAnyNode(ex, state.selectedNodeId) || ex.tree;
+      const faultInfo = evaluateExerciseFaults(ex);
+      const isFaulted = Boolean(faultInfo.nodeStates[node.id]);
+
+      let typeBadge = '<span class="badge badge--muted">Evento</span>';
+      if (node.type === 'basic') {
+        typeBadge = node.spf
+          ? '<span class="badge badge--red">Evento Básico · SPF</span>'
+          : '<span class="badge badge--accent">Evento Básico</span>';
+      } else if (node.type === 'transfer') {
+        typeBadge = `<span class="badge badge--accent">Transferencia ${escapeHtml(node.ref)}</span>`;
+      } else if (node.gate) {
+        const gLabel = node.gate === 'VOTE_3_4' ? 'Puerta 3/4' : `Puerta ${node.gate}`;
+        const gCls = node.gate === 'AND' ? 'badge--green' : (node.gate === 'VOTE_3_4' ? 'badge--purple' : 'badge--amber');
+        typeBadge = `<span class="badge ${gCls}">${gLabel}</span>`;
+      }
+
+      const simAction = node.type === 'basic'
+        ? `<button class="btn btn--danger ${state.faultedBasics.has(node.id) ? 'is-active' : ''}" onclick="toggleBasicFault(${ex.id}, '${escapeHtml(node.id)}')">${state.faultedBasics.has(node.id) ? '⚡ Quitar fallo en este nodo' : '⚡ Inyectar fallo en este nodo'}</button>`
+        : '';
+
+      return `
+        <div class="node-inspector-main">
+          <div class="node-inspector-title">
+            <span>${escapeHtml(node.label.replace(/\n/g, ' '))}</span>
+            ${typeBadge}
+            ${isFaulted ? '<span class="badge badge--red">ESTADO: FALLADO</span>' : '<span class="badge badge--green">ESTADO: OPERATIVO</span>'}
+          </div>
+          <p class="node-inspector-desc">${escapeHtml(node.reason || '')}</p>
+        </div>
+        <div>${simAction}</div>
+      `;
+    }
+
+    function renderExerciseHtml(ex) {
+      const state = uiState.exercises[ex.id];
+      const { faultInfo, svgHtml } = renderExerciseTreeSvg(ex);
+
+      const corrRows = ex.correspondence.map(row => `
+        <tr class="${row.badge === 'Excluido' ? 'row-excluded' : ''}">
+          <td><span class="sys-name">${escapeHtml(row.system)}</span></td>
+          <td>${escapeHtml(row.diagramRole)}</td>
+          <td><span class="badge ${row.badgeClass}">${escapeHtml(row.badge)}</span><div style="margin-top:0.35rem;font-family:var(--font-mono);font-size:0.76rem;">${escapeHtml(row.treeElement)}</div></td>
+          <td>${escapeHtml(row.why)}</td>
+        </tr>
+      `).join('');
+
+      const stepsHtml = ex.steps.map((st, idx) => {
+        const visible = state.showAllSteps || idx === state.activeStep;
+        return `
+          <div class="step-card ${idx === state.activeStep ? 'is-active' : ''} ${visible ? '' : 'hidden'}" onclick="setStep(${ex.id}, ${idx})">
+            <div class="step-card-head">
+              <span class="step-card-title">${escapeHtml(st.title)}</span>
+              <span class="step-card-tag">${escapeHtml(st.tag)}</span>
+            </div>
+            <p class="step-card-body">${escapeHtml(st.text)}</p>
+            <div class="step-card-formula">${escapeHtml(st.formula)}</div>
+          </div>
+        `;
+      }).join('');
+
+      const dotsHtml = ex.steps.map((_, idx) =>
+        `<button class="step-dot ${idx === state.activeStep ? 'is-active' : ''}" onclick="setStep(${ex.id}, ${idx})">${idx + 1}</button>`
+      ).join('');
+
+      const isHidden = uiState.viewMode === 'single' && uiState.activeExId !== ex.id;
+
+      return `
+        <article class="exercise-section ${isHidden ? 'hidden' : ''}" id="ex-${ex.id}">
+          <div class="exercise-header">
+            <div class="ex-badges">
+              <span class="badge badge--accent">${escapeHtml(ex.pageLabel)}</span>
+              <span class="badge badge--muted">${escapeHtml(ex.archTag)}</span>
+            </div>
+            <h2>${escapeHtml(ex.title)}</h2>
+            <p class="exercise-subtitle">${escapeHtml(ex.subtitle)}</p>
+            <div class="top-event-banner">
+              <strong>Evento Cima (TOP):</strong>
+              <span>${escapeHtml(ex.topEventSummary)}</span>
+            </div>
+          </div>
+
+          <!-- A: TABLA DE CORRESPONDENCIA -->
+          <div class="subblock">
+            <h3 class="subblock-title">
+              <span><span class="subblock-num">01</span> Correspondencia exacta: Esquema del PDF → Elemento del Árbol</span>
+            </h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th style="width:20%;">Sistema en el PDF</th>
+                    <th style="width:25%;">Función y Conexiones</th>
+                    <th style="width:23%;">Elemento en el Árbol</th>
+                    <th style="width:32%;">Por qué corresponde a ese elemento</th>
+                  </tr>
+                </thead>
+                <tbody>${corrRows}</tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- B: CONSTRUCCIÓN PASO A PASO -->
+          <div class="subblock">
+            <h3 class="subblock-title">
+              <span><span class="subblock-num">02</span> Construcción paso a paso (haz clic en un paso para iluminarlo en el árbol)</span>
+            </h3>
+            <div class="stepper-bar">
+              <div class="stepper-dots">
+                <button class="btn" onclick="prevStep(${ex.id})" ${state.activeStep === 0 ? 'disabled' : ''}>← Anterior</button>
+                ${dotsHtml}
+                <button class="btn" onclick="nextStep(${ex.id})" ${state.activeStep === ex.steps.length - 1 ? 'disabled' : ''}>Siguiente →</button>
+              </div>
+              <button class="btn ${state.showAllSteps ? 'is-active' : ''}" onclick="toggleAllSteps(${ex.id})">${state.showAllSteps ? 'Mostrar paso activo' : 'Ver todos los pasos'}</button>
+            </div>
+            <div class="steps-list">${stepsHtml}</div>
+          </div>
+
+          <!-- C: ÁRBOL FINAL INTERACTIVO -->
+          <div class="subblock">
+            <h3 class="subblock-title">
+              <span><span class="subblock-num">03</span> Árbol de Fallos Final (IEC 61025)</span>
+              <span class="top-status-pill ${faultInfo.topFaulted ? 'is-faulted' : ''}" id="top-pill-${ex.id}">
+                ${faultInfo.topFaulted ? '⚠ EVENTO CIMA: FALLO CATASTRÓFICO' : '● EVENTO CIMA: SISTEMA OPERATIVO'}
+              </span>
+            </h3>
+            <div class="tree-toolbar">
+              <div class="tree-toolbar-group">
+                <button class="btn ${!state.simMode ? 'is-active' : ''}" onclick="setSimMode(${ex.id}, false)">🔍 Inspeccionar nodo</button>
+                <button class="btn btn--danger ${state.simMode ? 'is-active' : ''}" onclick="setSimMode(${ex.id}, true)">⚡ Simular fallos (clic en círculos)</button>
+                <button class="btn" onclick="clearFaults(${ex.id})" ${state.faultedBasics.size === 0 ? 'disabled' : ''}>Limpiar fallos (${state.faultedBasics.size})</button>
+              </div>
+              <div class="tree-toolbar-group">
+                <button class="btn" onclick="changeZoom(${ex.id}, -0.15)">−</button>
+                <span style="font-family:var(--font-mono);font-size:0.75rem;color:var(--text-muted);">${Math.round(state.zoom * 100)}%</span>
+                <button class="btn" onclick="changeZoom(${ex.id}, 0.15)">+</button>
+                <button class="btn" onclick="resetZoom(${ex.id})">Ajustar</button>
+              </div>
+            </div>
+            <div class="tree-canvas-wrap" id="canvas-${ex.id}">${svgHtml}</div>
+            <div class="node-inspector" id="inspector-${ex.id}">${renderInspectorHtml(ex)}</div>
+          </div>
+
+          <!-- D: ECUACIONES, MCS Y CLAVE DE EXAMEN -->
+          <div class="subblock">
+            <h3 class="subblock-title">
+              <span><span class="subblock-num">04</span> Ecuación Booleana, Cortes Mínimos (MCS) y Clave de Examen</span>
+            </h3>
+            <div class="summary-grid">
+              <div class="summary-box">
+                <h4>Expresión Booleana y Probabilidad</h4>
+                <pre>${escapeHtml(ex.boolEq)}\n\n${escapeHtml(ex.probEq)}</pre>
+              </div>
+              <div class="summary-box">
+                <h4>Cortes Mínimos Dominantes (MCS)</h4>
+                <ul>${ex.mcsList.map(m => `<li>${escapeHtml(m)}</li>`).join('')}</ul>
+              </div>
+            </div>
+            <div class="exam-callout">
+              <strong>Clave de Examen</strong>
+              <span>${escapeHtml(ex.examKey)}</span>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderAll() {
+      renderNav();
+      const root = document.getElementById('exercises-root');
+      root.innerHTML = EXERCISES.map(renderExerciseHtml).join('');
+      const viewBtn = document.getElementById('btn-view-mode');
+      viewBtn.textContent = uiState.viewMode === 'single' ? 'Ver los 8 ejercicios' : 'Modo Enfoque (1 ejercicio)';
+      viewBtn.classList.toggle('is-active', uiState.viewMode === 'all');
+    }
+
+    function refreshExercise(exId) {
+      const ex = EXERCISES.find(e => e.id === exId);
+      const el = document.getElementById(`ex-${exId}`);
+      if (!ex || !el) return;
+      const scrollTop = document.getElementById(`canvas-${exId}`)?.scrollTop || 0;
+      const scrollLeft = document.getElementById(`canvas-${exId}`)?.scrollLeft || 0;
+      el.outerHTML = renderExerciseHtml(ex);
+      const newCanvas = document.getElementById(`canvas-${exId}`);
+      if (newCanvas) {
+        newCanvas.scrollTop = scrollTop;
+        newCanvas.scrollLeft = scrollLeft;
+      }
+    }
+
+    // Acciones interactivas
+    function selectExercise(id) {
+      uiState.activeExId = id;
+      renderAll();
+      scrollToSection(`ex-${id}`);
+    }
+
+    function scrollToSection(domId) {
+      const el = document.getElementById(domId);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function toggleViewMode() {
+      uiState.viewMode = uiState.viewMode === 'single' ? 'all' : 'single';
+      renderAll();
+    }
+
+    function toggleTheme() {
+      const html = document.documentElement;
+      const isLight = html.getAttribute('data-theme') === 'light';
+      html.setAttribute('data-theme', isLight ? 'dark' : 'light');
+      document.getElementById('btn-theme').textContent = isLight ? 'Modo Claro' : 'Modo Oscuro';
+    }
+
+    function setStep(exId, idx) {
+      uiState.exercises[exId].activeStep = idx;
+      refreshExercise(exId);
+    }
+    function prevStep(exId) {
+      const st = uiState.exercises[exId];
+      if (st.activeStep > 0) {
+        st.activeStep -= 1;
+        refreshExercise(exId);
+      }
+    }
+    function nextStep(exId) {
+      const ex = EXERCISES.find(e => e.id === exId);
+      const st = uiState.exercises[exId];
+      if (ex && st.activeStep < ex.steps.length - 1) {
+        st.activeStep += 1;
+        refreshExercise(exId);
+      }
+    }
+    function toggleAllSteps(exId) {
+      uiState.exercises[exId].showAllSteps = !uiState.exercises[exId].showAllSteps;
+      refreshExercise(exId);
+    }
+
+    function setSimMode(exId, sim) {
+      uiState.exercises[exId].simMode = sim;
+      refreshExercise(exId);
+    }
+
+    function toggleBasicFault(exId, nodeId) {
+      const set = uiState.exercises[exId].faultedBasics;
+      if (set.has(nodeId)) set.delete(nodeId);
+      else set.add(nodeId);
+      refreshExercise(exId);
+    }
+
+    function clearFaults(exId) {
+      uiState.exercises[exId].faultedBasics.clear();
+      refreshExercise(exId);
+    }
+
+    function handleNodeClick(exId, nodeId) {
+      const ex = EXERCISES.find(e => e.id === exId);
+      const st = uiState.exercises[exId];
+      const node = findAnyNode(ex, nodeId);
+      if (!node) return;
+      st.selectedNodeId = nodeId;
+      if (st.simMode && node.type === 'basic') {
+        if (st.faultedBasics.has(nodeId)) st.faultedBasics.delete(nodeId);
+        else st.faultedBasics.add(nodeId);
+      }
+      refreshExercise(exId);
+    }
+
+    function changeZoom(exId, delta) {
+      const st = uiState.exercises[exId];
+      st.zoom = Math.min(1.8, Math.max(0.45, +(st.zoom + delta).toFixed(2)));
+      refreshExercise(exId);
+    }
+    function resetZoom(exId) {
+      uiState.exercises[exId].zoom = 1;
+      refreshExercise(exId);
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>

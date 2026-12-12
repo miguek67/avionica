@@ -283,10 +283,20 @@
   <script>
     // =========================================================================
     // PARA AÑADIR UNA PÁGINA NUEVA: copia un bloque { ... } y pon la ruta
-    // relativa exacta del archivo .html en "file" (ej. 'fta/mi_modulo.html').
+    // relativa exacta del archivo .html en "file" (ej. 'web/fta/mi_modulo.html').
     // =========================================================================
     const PAGES = [
       // --- BLOQUE 1: ÁRBOLES DE FALLOS (FTA) ---
+      {
+        category: 'fta',
+        categoryName: 'Árboles de Fallos (FTA) y Fiabilidad',
+        tag: 'Boletín Resuelto',
+        tagClass: 'tag--fta',
+        title: 'Resolución Paso a Paso: 8 Ejercicios de Árbol de Fallos (PDF)',
+        desc: 'Resolución guiada de los 8 esquemas del boletín ETSI Sevilla: tabla de correspondencia elemento a elemento, construcción progresiva, árbol IEC 61025 interactivo y simulador de fallos.',
+        meta: '8 Esquemas PDF · IEC 61025 · Paso a Paso · Simulador',
+        file: 'web/fta/resolucion_paso_a_paso_boletin_fta.html'
+      },
       {
         category: 'fta',
         categoryName: 'Árboles de Fallos (FTA) y Fiabilidad',
@@ -295,7 +305,7 @@
         title: 'De Esquemas Funcionales a Árboles de Fallos',
         desc: 'Método en 4 pasos para traducir bloques serie/paralelo y SPOF a puertas OR/AND, caso eléctrico con RAT y taller para los 8 esquemas del boletín.',
         meta: 'Puertas OR/AND · SPOF · CS-25.1309',
-        file: 'fta/de_esquemas_a_arboles_de_fallos.html'
+        file: 'web/fta/de_esquemas_a_arboles_de_fallos.html'
       },
       {
         category: 'fta',
@@ -305,7 +315,7 @@
         title: 'Problemas de Árbol de Fallos (Ejemplos de Examen)',
         desc: 'Álgebra booleana, simulador del sistema eléctrico con RAT, arquitecturas ADIRU/FCC/APU y estación interactiva para resolver los 8 esquemas del PDF.',
         meta: 'ADIRU · 4×FCC · APU ECB · Estación PDF',
-        file: 'fta/problemas_arbol_de_fallos_examen.html'
+        file: 'web/fta/problemas_arbol_de_fallos_examen.html'
       },
       {
         category: 'fta',
@@ -315,7 +325,7 @@
         title: 'Visor y Calculadora FTA (ETSI Sevilla)',
         desc: 'Análisis de arquitectura del esquema, cortes mínimos dominantes (MCS), expresión booleana del evento cima y aproximación probabilística (IEC 61025 / NASA).',
         meta: 'MCS · Álgebra Booleana · Sucesos Raros',
-        file: 'fta/visor_y_calculadora_fta.html'
+        file: 'web/fta/visor_y_calculadora_fta.html'
       },
 
       // --- BLOQUE 2: ARQUITECTURAS FUNCIONALES ---
@@ -327,7 +337,7 @@
         title: 'Esquema Interactivo FCS / Fly-by-Wire (B777 y Eurofighter)',
         desc: 'Lámina interactiva de sistemas de control de vuelo Fly-by-Wire, 6 ejes obligatorios de examen, comparativa B777 vs. Eurofighter y ficha del bus ARINC 629.',
         meta: 'FCS · Fly-by-Wire · B777 · Eurofighter · ARINC 629',
-        file: 'arquitecturas/analisis_esquema_fcs_fbw.html'
+        file: 'web/arquitecturas/analisis_esquema_fcs_fbw.html'
       },
       {
         category: 'arch',
@@ -337,7 +347,7 @@
         title: 'Buses de Datos Avanzados: ARINC 629 y AFDX (ARINC 664)',
         desc: 'Comparativa entre bus lineal compartido con acopladores (ARINC 629) y conmutación full-duplex determinista (AFDX), LRU, CSMA/CA, BAG, Virtual Links y Manchester II.',
         meta: 'ARINC 629 · AFDX · ARINC 664 · Virtual Links',
-        file: 'arquitecturas/buses_arinc_629_y_afdx.html'
+        file: 'web/arquitecturas/buses_arinc_629_y_afdx.html'
       },
       {
         category: 'arch',
@@ -347,7 +357,7 @@
         title: 'Simulador SRG y Bus Aeronáutico 270 VDC',
         desc: 'Arquitectura eléctrica aeronáutica avanzada con generación por reluctancia conmutada (SRG) y regulación activa de bus de corriente continua a 270 VDC.',
         meta: 'SRG · Bus 270 VDC · Arquitectura Eléctrica',
-        file: 'arquitecturas/simulador_srg_y_bus_270vdc.html'
+        file: 'web/arquitecturas/simulador_srg_y_bus_270vdc.html'
       },
 
       // --- BLOQUE 3: RADIONAVEGACIÓN Y ANTENAS ---
@@ -359,7 +369,7 @@
         title: 'Guía y Visualizador del Sistema de Aterrizaje Instrumental (ILS)',
         desc: 'Simulador de agujas cruzadas CDI, modulación 90/150 Hz (DDM), radiobalizas 75 MHz, calculadoras de ángulo de senda y altura de mástil GP.',
         meta: 'LOC VHF · GP UHF · Radiobalizas · Test',
-        file: 'radionavegacion/sistema_aterrizaje_instrumental_ils.html'
+        file: 'web/radionavegacion/sistema_aterrizaje_instrumental_ils.html'
       },
       {
         category: 'radio',
@@ -369,7 +379,7 @@
         title: 'Comparativa VOR Convencional vs. VOR Doppler (D-VOR)',
         desc: 'Cardioide giratorio a 30 rps frente a corona de 56 antenas conmutadas a 840 Hz, calculadora de radio a ≈ 6,7 m, receptor único y test de examen.',
         meta: 'C-VOR · D-VOR · Espectro · OBS/CDI',
-        file: 'radionavegacion/comparativa_vor_convencional_vs_doppler.html'
+        file: 'web/radionavegacion/comparativa_vor_convencional_vs_doppler.html'
       },
       {
         category: 'radio',
@@ -379,7 +389,7 @@
         title: 'Visualizador de Antenas, Teoría de Imágenes y Arrays',
         desc: 'Teoría de imágenes sobre plano conductor (monopolo λ/4), formación del cardioide ADF con desfasador 90° e interferencia en arrays de 2 dipolos λ/2.',
         meta: 'Imágenes σ=∞ · Cardioide ADF · Array λ/2',
-        file: 'radionavegacion/visualizador_antenas_imagenes_y_arrays.html'
+        file: 'web/radionavegacion/visualizador_antenas_imagenes_y_arrays.html'
       }
     ];
 
