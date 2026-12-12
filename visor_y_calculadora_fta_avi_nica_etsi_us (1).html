@@ -1,0 +1,1695 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Árboles de Fallos (FTA) — Aviónica | ETSI Sevilla</title>
+  <style>
+    :root {
+      --bg-app: #f1f5f9;
+      --bg-panel: #ffffff;
+      --bg-subtle: #f8fafc;
+      --bg-canvas: #f8fafc;
+      --dot-color: #cbd5e1;
+      --border: #cbd5e1;
+      --border-light: #e2e8f0;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --primary: #0284c7;
+      --primary-dark: #0369a1;
+      --primary-soft: #e0f2fe;
+      --ok: #15803d;
+      --ok-bg: #dcfce7;
+      --ok-border: #86efac;
+      --fail: #b91c1c;
+      --fail-bg: #fee2e2;
+      --fail-border: #fca5a5;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.1);
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: "JetBrains Mono", "Fira Code", Consolas, monospace;
+      --svg-line: #475569;
+      --svg-node-bg: #ffffff;
+      --svg-node-stroke: #334155;
+      --svg-node-text: #0f172a;
+    }
+
+    [data-theme="dark"] {
+      --bg-app: #0b1120;
+      --bg-panel: #111827;
+      --bg-subtle: #1e293b;
+      --bg-canvas: #0f172a;
+      --dot-color: #334155;
+      --border: #334155;
+      --border-light: #1e293b;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --primary: #38bdf8;
+      --primary-dark: #0284c7;
+      --primary-soft: rgba(56, 189, 248, 0.16);
+      --ok: #4ade80;
+      --ok-bg: rgba(21, 128, 61, 0.22);
+      --ok-border: #166534;
+      --fail: #f87171;
+      --fail-bg: rgba(185, 28, 28, 0.25);
+      --fail-border: #991b1b;
+      --warn: #fbbf24;
+      --warn-bg: rgba(180, 83, 9, 0.22);
+      --svg-line: #94a3b8;
+      --svg-node-bg: #1e293b;
+      --svg-node-stroke: #64748b;
+      --svg-node-text: #f8fafc;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg-app);
+      color: var(--text-main);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Header */
+    header {
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 2px solid #0284c7;
+      flex-shrink: 0;
+      z-index: 20;
+    }
+
+    .brand { display: flex; align-items: center; gap: 11px; min-width: 0; }
+    .brand-icon {
+      width: 34px; height: 34px; border-radius: 8px;
+      background: linear-gradient(135deg, #0284c7, #38bdf8);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 13px; color: #fff; flex-shrink: 0;
+    }
+    .brand h1 { font-size: 14.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand p { font-size: 11.2px; color: #94a3b8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .header-actions { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
+
+    .btn {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 6px 11px; border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--bg-panel); color: var(--text-main);
+      font-size: 12px; font-weight: 600; cursor: pointer;
+      transition: all 0.15s ease; white-space: nowrap;
+    }
+    .btn:hover { filter: brightness(0.95); }
+    .btn-primary { background: #0284c7; color: #fff; border-color: #0284c7; }
+    .btn-primary:hover { background: #0369a1; }
+    .btn-dark { background: #1e293b; color: #e2e8f0; border-color: #334155; }
+    .btn-dark:hover { background: #334155; }
+    .btn-icon { padding: 6px 9px; }
+
+    /* Workspace */
+    .workspace { display: flex; flex: 1; min-height: 0; overflow: hidden; position: relative; }
+
+    /* Sidebar */
+    aside.sidebar {
+      width: 280px; background: var(--bg-panel);
+      border-right: 1px solid var(--border-light);
+      display: flex; flex-direction: column; flex-shrink: 0;
+      overflow-y: auto; transition: transform 0.2s ease; z-index: 15;
+    }
+    .sidebar-header {
+      padding: 11px 14px; font-size: 11px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.7px;
+      color: var(--text-muted); border-bottom: 1px solid var(--border-light);
+      background: var(--bg-subtle);
+    }
+    .scheme-list { list-style: none; padding: 8px; display: flex; flex-direction: column; gap: 6px; }
+    .scheme-item {
+      padding: 9px 11px; border-radius: 8px; border: 1px solid transparent;
+      cursor: pointer; transition: all 0.15s ease;
+      display: flex; flex-direction: column; gap: 3px;
+    }
+    .scheme-item:hover { background: var(--bg-subtle); border-color: var(--border-light); }
+    .scheme-item.active { background: var(--primary-soft); border-color: var(--primary); }
+    .scheme-item-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .scheme-num { font-size: 10.5px; font-weight: 800; color: var(--primary); }
+    .scheme-title { font-size: 12.2px; font-weight: 600; color: var(--text-main); line-height: 1.3; }
+    .scheme-tag { font-size: 10.8px; color: var(--text-muted); }
+
+    .badge {
+      font-size: 10px; font-weight: 700; padding: 2px 6px;
+      border-radius: 999px; font-family: var(--font-mono);
+    }
+    .badge-ok { background: var(--ok-bg); color: var(--ok); }
+    .badge-fail { background: var(--fail-bg); color: var(--fail); }
+
+    /* Center Canvas */
+    .canvas-section {
+      flex: 1; display: flex; flex-direction: column;
+      min-width: 0; position: relative; background: var(--bg-canvas);
+    }
+    .toolbar {
+      background: var(--bg-panel); border-bottom: 1px solid var(--border-light);
+      padding: 7px 14px; display: flex; align-items: center;
+      justify-content: space-between; flex-wrap: wrap; gap: 8px; flex-shrink: 0;
+    }
+    .toolbar-title {
+      font-size: 13.5px; font-weight: 700; color: var(--text-main);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .toolbar-controls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .zoom-display {
+      font-family: var(--font-mono); font-size: 11.5px;
+      color: var(--text-muted); min-width: 42px; text-align: center;
+    }
+
+    .svg-viewport {
+      flex: 1; position: relative; overflow: hidden; cursor: grab;
+      background-image: radial-gradient(var(--dot-color) 1px, transparent 1px);
+      background-size: 20px 20px; user-select: none;
+    }
+    .svg-viewport:active { cursor: grabbing; }
+    #fta-svg { width: 100%; height: 100%; display: block; }
+
+    /* Interactive node cursor */
+    .fta-clickable { cursor: pointer; }
+    .fta-clickable:hover { filter: brightness(0.96); }
+
+    /* Floating Node Inspector */
+    .node-inspector {
+      position: absolute; top: 12px; left: 12px;
+      max-width: 340px; background: var(--bg-panel);
+      border: 1px solid var(--primary); border-radius: 9px;
+      padding: 10px 12px; box-shadow: var(--shadow-md);
+      z-index: 10; display: none;
+    }
+    .node-inspector.visible { display: block; }
+    .ni-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 5px; }
+    .ni-type { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; color: var(--primary); }
+    .ni-close { background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 14px; font-weight: 700; }
+    .ni-title { font-size: 12.5px; font-weight: 700; color: var(--text-main); margin-bottom: 4px; }
+    .ni-prob { font-family: var(--font-mono); font-size: 13px; font-weight: 800; color: var(--primary); margin-bottom: 4px; }
+    .ni-eq {
+      font-family: var(--font-mono); font-size: 11px; color: var(--text-muted);
+      background: var(--bg-subtle); padding: 6px 8px; border-radius: 6px;
+      border: 1px solid var(--border-light); word-break: break-word;
+    }
+
+    /* Legend */
+    .legend-bar {
+      position: absolute; bottom: 12px; left: 12px;
+      background: var(--bg-panel); border: 1px solid var(--border);
+      border-radius: 8px; padding: 6px 11px;
+      display: flex; align-items: center; gap: 12px;
+      font-size: 11px; color: var(--text-muted);
+      box-shadow: var(--shadow-sm); pointer-events: none; flex-wrap: wrap;
+      opacity: 0.95;
+    }
+    .legend-item { display: flex; align-items: center; gap: 5px; font-weight: 600; }
+
+    /* Right Analysis Panel */
+    .analysis-panel {
+      width: 390px; background: var(--bg-panel);
+      border-left: 1px solid var(--border-light);
+      display: flex; flex-direction: column; flex-shrink: 0;
+      overflow: hidden; transition: width 0.2s ease;
+    }
+    .analysis-panel.collapsed { width: 0; border-left: none; }
+
+    .panel-tabs {
+      display: flex; border-bottom: 1px solid var(--border-light);
+      background: var(--bg-subtle); flex-shrink: 0;
+    }
+    .panel-tab {
+      flex: 1; padding: 10px 6px; font-size: 12px; font-weight: 600;
+      color: var(--text-muted); background: transparent;
+      border: none; border-bottom: 2px solid transparent; cursor: pointer;
+    }
+    .panel-tab.active { color: var(--primary); border-bottom-color: var(--primary); background: var(--bg-panel); }
+
+    .panel-content { flex: 1; overflow-y: auto; padding: 14px; font-size: 12.8px; line-height: 1.55; }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    .status-card {
+      padding: 11px 13px; border-radius: 9px; border: 1px solid var(--border-light);
+      margin-bottom: 14px; display: flex; flex-direction: column; gap: 3px;
+    }
+    .status-card.ok { background: var(--ok-bg); border-color: var(--ok-border); color: var(--ok); }
+    .status-card.fail { background: var(--fail-bg); border-color: var(--fail-border); color: var(--fail); }
+    .status-card-label { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+    .status-card-val { font-family: var(--font-mono); font-size: 18px; font-weight: 800; }
+    .status-card-sub { font-size: 11.2px; font-weight: 600; }
+
+    .info-block { margin-bottom: 14px; }
+    .info-block h3 {
+      font-size: 12px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.4px; color: var(--primary); margin-bottom: 6px;
+    }
+    .info-block p, .info-block li { font-size: 12.5px; color: var(--text-main); margin-bottom: 5px; }
+    .info-block ul { padding-left: 18px; }
+
+    .formula-box {
+      background: #0f172a; color: #e2e8f0; font-family: var(--font-mono);
+      font-size: 11.5px; padding: 11px; border-radius: 8px;
+      overflow-x: auto; line-height: 1.55; margin-bottom: 12px; white-space: pre-wrap;
+    }
+
+    .audit-note {
+      background: var(--warn-bg); border-left: 3px solid var(--warn);
+      padding: 9px 11px; border-radius: 6px; font-size: 12px;
+      color: var(--text-main); margin-bottom: 14px;
+    }
+
+    .calc-actions { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
+    .calc-list { display: flex; flex-direction: column; gap: 7px; }
+    .calc-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 6px 9px; background: var(--bg-subtle);
+      border: 1px solid var(--border-light); border-radius: 7px;
+    }
+    .calc-row.spf-row { border-left: 3px solid #dc2626; }
+    .calc-row label { font-size: 11.8px; font-weight: 500; color: var(--text-main); flex: 1; line-height: 1.25; }
+    .spf-pill {
+      font-size: 9.5px; font-weight: 800; background: #fee2e2; color: #b91c1c;
+      padding: 1px 5px; border-radius: 4px; margin-left: 4px;
+    }
+    .calc-row input {
+      width: 92px; padding: 4px 6px; border: 1px solid var(--border);
+      border-radius: 5px; font-family: var(--font-mono); font-size: 11.8px;
+      text-align: right; background: var(--bg-panel); color: var(--text-main);
+    }
+    .calc-row input:focus { outline: none; border-color: var(--primary); }
+
+    .mobile-menu-btn { display: none; }
+
+    @media (max-width: 1080px) { .analysis-panel { width: 325px; } }
+    @media (max-width: 860px) {
+      .mobile-menu-btn { display: inline-flex; }
+      aside.sidebar {
+        position: absolute; top: 0; left: 0; bottom: 0;
+        transform: translateX(-100%); box-shadow: var(--shadow-md);
+      }
+      aside.sidebar.open { transform: translateX(0); }
+      .analysis-panel {
+        position: absolute; top: 0; right: 0; bottom: 0;
+        width: 90vw; max-width: 380px; box-shadow: var(--shadow-md); z-index: 16;
+      }
+      .analysis-panel.collapsed { transform: translateX(100%); width: 0; }
+      .legend-bar { display: none; }
+    }
+
+    @media print {
+      header, aside.sidebar, .toolbar-controls, .legend-bar, .panel-tabs, .calc-actions, .node-inspector { display: none !important; }
+      body { height: auto; overflow: visible; background: #fff !important; color: #000 !important; }
+      .workspace { display: block; overflow: visible; }
+      .svg-viewport { height: 65vh; border: 1px solid #cbd5e1; background: #fff !important; }
+      .analysis-panel { width: 100% !important; border-left: none; border-top: 1px solid #cbd5e1; }
+      .tab-pane { display: block !important; margin-bottom: 14px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <button class="btn btn-dark mobile-menu-btn" id="btn-toggle-sidebar" title="Menú de esquemas">☰</button>
+    <div class="brand-icon">FTA</div>
+    <div>
+      <h1>Árboles de Fallos (FTA) — Aviónica</h1>
+      <p>4º Ingeniería Aeroespacial · ETSI Universidad de Sevilla · Auditado IEC 61025 / NASA</p>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button class="btn btn-dark" id="btn-theme" title="Cambiar tema claro/oscuro">🌓 Tema</button>
+    <button class="btn btn-dark" id="btn-download-svg" title="Exportar diagrama actual en SVG">⬇ SVG</button>
+    <button class="btn btn-dark" id="btn-print" title="Imprimir informe actual">🖨 Imprimir</button>
+    <button class="btn btn-primary" id="btn-toggle-panel" title="Mostrar u ocultar panel">📊 Panel</button>
+  </div>
+</header>
+
+<div class="workspace">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">8 Esquemas Auditados</div>
+    <ul class="scheme-list" id="scheme-list"></ul>
+  </aside>
+
+  <main class="canvas-section">
+    <div class="toolbar">
+      <span class="toolbar-title" id="current-scheme-title">Cargando...</span>
+      <div class="toolbar-controls">
+        <button class="btn btn-icon" id="btn-zoom-out" title="Alejar">−</button>
+        <span class="zoom-display" id="zoom-display">100%</span>
+        <button class="btn btn-icon" id="btn-zoom-in" title="Acercar">+</button>
+        <button class="btn" id="btn-zoom-fit" title="Ajustar a pantalla">⊡ Ajustar</button>
+      </div>
+    </div>
+
+    <div class="svg-viewport" id="svg-viewport">
+      <svg id="fta-svg" xmlns="http://www.w3.org/2000/svg">
+        <g id="fta-root-group"></g>
+      </svg>
+
+      <!-- Inspector de nodo al hacer clic -->
+      <div class="node-inspector" id="node-inspector">
+        <div class="ni-head">
+          <span class="ni-type" id="ni-type">NODO</span>
+          <button class="ni-close" id="ni-close" title="Cerrar">✕</button>
+        </div>
+        <div class="ni-title" id="ni-title"></div>
+        <div class="ni-prob" id="ni-prob"></div>
+        <div class="ni-eq" id="ni-eq"></div>
+      </div>
+
+      <!-- Leyenda IEC 61025 -->
+      <div class="legend-bar">
+        <span class="legend-item">
+          <svg width="14" height="14"><path d="M2,13 Q7,9 12,13 Q12,5 7,1 Q2,5 2,13 Z" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.5"/></svg>
+          OR
+        </span>
+        <span class="legend-item">
+          <svg width="14" height="14"><path d="M2,13 L2,7 A5,6 0 0,1 12,7 L12,13 Z" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/></svg>
+          AND
+        </span>
+        <span class="legend-item">
+          <svg width="14" height="14"><path d="M2,13 L2,6 L7,1 L12,6 L12,13 Z" fill="#f3e8ff" stroke="#7e22ce" stroke-width="1.5"/></svg>
+          Vot. ≥3/4
+        </span>
+        <span class="legend-item">
+          <svg width="14" height="14"><circle cx="7" cy="7" r="5.5" fill="#f1f5f9" stroke="#475569" stroke-width="1.5"/></svg>
+          Básico
+        </span>
+        <span class="legend-item">
+          <svg width="14" height="14"><circle cx="7" cy="7" r="5.5" fill="#fee2e2" stroke="#dc2626" stroke-width="1.6"/></svg>
+          SPF (Crítico)
+        </span>
+        <span class="legend-item">
+          <svg width="14" height="14"><polygon points="7,1 13,13 1,13" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/></svg>
+          Transferencia
+        </span>
+      </div>
+    </div>
+  </main>
+
+  <aside class="analysis-panel" id="analysis-panel">
+    <div class="panel-tabs">
+      <button class="panel-tab active" data-tab="tab-calc">Calculadora</button>
+      <button class="panel-tab" data-tab="tab-info">Análisis / MCS</button>
+      <button class="panel-tab" data-tab="tab-bool">Ecuaciones</button>
+    </div>
+
+    <div class="panel-content">
+      <div class="status-card ok" id="top-status-card">
+        <div class="status-card-label">Probabilidad Evento Cima (por hora de vuelo)</div>
+        <div class="status-card-val" id="top-prob-val">0.00e+0 / h</div>
+        <div class="status-card-sub" id="top-prob-msg">Evaluando requisito (&lt; 10⁻⁹/h)...</div>
+      </div>
+
+      <!-- Tab 1: Calculadora -->
+      <div class="tab-pane active" id="tab-calc">
+        <div class="calc-actions">
+          <button class="btn" id="btn-reset-probs">↺ Por defecto</button>
+          <button class="btn" id="btn-set-1e4">Todos 1e-4</button>
+          <button class="btn" id="btn-set-1e3">Todos 1e-3</button>
+        </div>
+        <p style="font-size:11.5px; color:var(--text-muted); margin-bottom:9px;">
+          Edita las tasas de fallo por hora (ej. <code>1e-4</code>) o haz clic en cualquier nodo del diagrama para inspeccionar su ecuación.
+        </p>
+        <div class="calc-list" id="calc-list"></div>
+      </div>
+
+      <!-- Tab 2: Análisis Técnico -->
+      <div class="tab-pane" id="tab-info">
+        <div class="info-block">
+          <h3>Arquitectura del Esquema</h3>
+          <p id="info-desc"></p>
+        </div>
+        <div class="audit-note" id="info-audit"></div>
+        <div class="info-block">
+          <h3>Cortes Mínimos Dominantes (MCS)</h3>
+          <p id="info-mcs"></p>
+        </div>
+      </div>
+
+      <!-- Tab 3: Ecuaciones -->
+      <div class="tab-pane" id="tab-bool">
+        <div class="info-block">
+          <h3>Expresión Booleana del Evento Cima</h3>
+          <div class="formula-box" id="bool-eq"></div>
+        </div>
+        <div class="info-block">
+          <h3>Aproximación Probabilística (Sucesos Raros)</h3>
+          <div class="formula-box" id="prob-eq"></div>
+        </div>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<script>
+/**
+ * ============================================================================
+ * 8 ESQUEMAS AUDITADOS Y CORREGIDOS DE ÁRBOLES DE FALLOS (FTA)
+ * ============================================================================
+ */
+const SCHEMES = [
+  // 1. ESQUEMA 1 (CORREGIDO: 4+4 ELEVONES, 2 RUDDER, 4 BARRAS T1-T4)
+  {
+    id: 1,
+    shortTitle: "Elevones (4+4) y Timón (2) · 4 Barras AC",
+    tag: "Pág. 1 · 4 Barras AC (T1–T4)",
+    fullTitle: "Esquema 1 (Corregido): Elevones (4+4) y Timón (2) con 4 Barras AC",
+    desc: "Sistema de alimentación eléctrica AC cuádruple (Gen 1–4 y Busbars AC1–AC4) que alimenta 10 actuadores de superficies: 4 Elevones Izquierdos (1–4), 2 canales de Timón/Rudder (Izq. y Der.) y 4 Elevones Derechos (5–8). Cada ala de elevones está alimentada por las 4 barras distintas.",
+    audit: "🔎 Nota de Auditoría y Causa Común: Las barras centrales AC2 (T2) y AC3 (T3) alimentan 3 salidas cada una (elevones + timón), mientras que AC1 (T1) y AC4 (T4) alimentan 2. El fallo simultáneo de AC2 y AC3 anula ambas ramas del Timón.",
+    mcs: "Corte mínimo dominante de orden 2 en el Timón: {T2, T3} (fallo simultáneo de Gen 2/AC2 y Gen 3/AC3), además de {Act_Tim_Izq, Act_Tim_Der}, {Act_Tim_Izq, T3} y {Act_Tim_Der, T2}. Perder un ala completa de elevones requiere un corte de orden 4.",
+    boolEq: "TOP = Left_Elevons + Rudder + Right_Elevons\n\nLeft_Elevons  = (Act1+T1)·(Act2+T4)·(Act3+T2)·(Act4+T3)\nRudder        = (Act_TI+T2)·(Act_TD+T3)\nRight_Elevons = (Act5+T3)·(Act6+T2)·(Act7+T4)·(Act8+T1)\n\nT1 = Gen1 + AC1_Bus | T2 = Gen2 + AC2_Bus\nT3 = Gen3 + AC3_Bus | T4 = Gen4 + AC4_Bus",
+    probEq: "P(TOP) ≈ P(Rudder) + P(Left_Elevons) + P(Right_Elevons)\nDominado por el Timón (orden 2):\nP(TOP) ≈ (P_ActTI + P_T2)·(P_ActTD + P_T3)",
+    tree: {
+      type: "event", label: "Fallo Catastrófico\nControl de Superficies", gate: "OR",
+      children: [
+        {
+          type: "event", label: "Pérdida Total\nLeft Elevons (4)", gate: "AND",
+          children: [
+            {
+              type: "event", label: "Elevón 1", gate: "OR",
+              children: [
+                { type: "basic", basicId: "act1", label: "Actuador 1", defaultP: 1e-4 },
+                { type: "transfer", ref: "T1", label: "Barra AC1" }
+              ]
+            },
+            {
+              type: "event", label: "Elevón 2", gate: "OR",
+              children: [
+                { type: "basic", basicId: "act2", label: "Actuador 2", defaultP: 1e-4 },
+                { type: "transfer", ref: "T4", label: "Barra AC4" }
+              ]
+            },
+            {
+              type: "event", label: "Elevón 3", gate: "OR",
+              children: [
+                { type: "basic", basicId: "act3", label: "Actuador 3", defaultP: 1e-4 },
+                { type: "transfer", ref: "T2", label: "Barra AC2" }
+              ]
+            },
+            {
+              type: "event", label: "Elevón 4", gate: "OR",
+              children: [
+                { type: "basic", basicId: "act4", label: "Actuador 4", defaultP: 1e-4 },
+                { type: "transfer", ref: "T3", label: "Barra AC3" }
+              ]
+            }
+          ]
+        },
+        {
+          type: "event", label: "Pérdida Total\nRudder (2 canales)", gate: "AND",
+          children: [
+            {
+              type: "event", label: "Timón Rama Izq.", gate: "OR",
+              children: [
+                { type: "basic", basicId: "act_ti", label: "Act. Timón Izq.", defaultP: 1e-4 },
+                { type: "transfer", ref: "T2", label: "AC2 / Gen 2" }
+              ]
+            },
+            {
+              type: "event", label: "Timón Rama Der.", gate: "OR",
+              children: [
+                { type: "basic", basicId: "act_td", label: "Act. Timón Der.", defaultP: 1e-4 },
+                { type: "transfer", ref: "T3", label: "AC3 / Gen 3" }
+              ]
+            }
+          ]
+        },
+        {
+          type: "event", label: "Pérdida Total\nRight Elevons (4)", gate: "AND",
+          children: [
+            {
+              type: "event", label: "Elevón 5", gate: "OR",
+              children: [
+                { type: "basic", basicId: "act5", label: "Actuador 5", defaultP: 1e-4 },
+                { type: "transfer", ref: "T3", label: "Barra AC3" }
+              ]
+            },
+            {
+              type: "event", label: "Elevón 6", gate: "OR",
+              children: [
+                { type: "basic", basicId: "act6", label: "Actuador 6", defaultP: 1e-4 },
+                { type: "transfer", ref: "T2", label: "Barra AC2" }
+              ]
+            },
+            {
+              type: "event", label: "Elevón 7", gate: "OR",
+              children: [
+                { type: "basic", basicId: "act7", label: "Actuador 7", defaultP: 1e-4 },
+                { type: "transfer", ref: "T4", label: "Barra AC4" }
+              ]
+            },
+            {
+              type: "event", label: "Elevón 8", gate: "OR",
+              children: [
+                { type: "basic", basicId: "act8", label: "Actuador 8", defaultP: 1e-4 },
+                { type: "transfer", ref: "T1", label: "Barra AC1" }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    transfers: [
+      {
+        id: "T1",
+        tree: {
+          type: "event", label: "T1: Fallo Barra AC1", gate: "OR",
+          children: [
+            { type: "basic", basicId: "gen1", label: "Gen 1", defaultP: 1e-4 },
+            { type: "basic", basicId: "bus1", label: "AC1 Busbar", defaultP: 1e-5 }
+          ]
+        }
+      },
+      {
+        id: "T2",
+        tree: {
+          type: "event", label: "T2: Fallo Barra AC2", gate: "OR",
+          children: [
+            { type: "basic", basicId: "gen2", label: "Gen 2", defaultP: 1e-4 },
+            { type: "basic", basicId: "bus2", label: "AC2 Busbar", defaultP: 1e-5 }
+          ]
+        }
+      },
+      {
+        id: "T3",
+        tree: {
+          type: "event", label: "T3: Fallo Barra AC3", gate: "OR",
+          children: [
+            { type: "basic", basicId: "gen3", label: "Gen 3", defaultP: 1e-4 },
+            { type: "basic", basicId: "bus3", label: "AC3 Busbar", defaultP: 1e-5 }
+          ]
+        }
+      },
+      {
+        id: "T4",
+        tree: {
+          type: "event", label: "T4: Fallo Barra AC4", gate: "OR",
+          children: [
+            { type: "basic", basicId: "gen4", label: "Gen 4", defaultP: 1e-4 },
+            { type: "basic", basicId: "bus4", label: "AC4 Busbar", defaultP: 1e-5 }
+          ]
+        }
+      }
+    ]
+  },
+
+  // 2. ESQUEMA 2
+  {
+    id: 2,
+    shortTitle: "Control de Vuelo Dual (FCC #1 y #2)",
+    tag: "Pág. 2 Sup. · Dual Helicóptero",
+    fullTitle: "Esquema 2: Control de Vuelo Dual de Helicóptero (FCC #1 y FCC #2)",
+    desc: "Sistema de control de vuelo dual con dos computadores FCC #1 y FCC #2. Ambos envían los 4 ejes (P, R, Y, C) a sus carriles de actuadores en serie (Lane 1 y Lane 2), mientras FCC #1 envía P, R en paralelo y FCC #2 envía Y, C en paralelo hacia la unidad de reversión.",
+    audit: "⚠️ Puntos Únicos de Fallo (SPF): El hardware de la 'Parallel Actuator Reversion Unit' y los 'Mandos de Piloto (Pilots Control)' actúan como SPF directos (orden 1). Power 1 y Power 2 son fuentes comunes compartidas.",
+    mcs: "Orden 1 (SPF críticos): {HW_Reversion_Unit}, {Pilots_Control}. Orden 2: {Power 1, Power 2}, {FCC #1, FCC #2}, {Act_Serie_1, Act_Serie_2} y combinaciones cruzadas entre Canal 1 y Canal 2.",
+    boolEq: "TOP = Perdida_Serie + Fallo_Reversion + Pilots_Control\n\nPerdida_Serie   = (FCC1+Pwr1+Sens1+ActS1)·(FCC2+Pwr2+Sens2+ActS2)\nFallo_Reversion = HW_Rev_Unit + (Pwr1·Pwr2)",
+    probEq: "P(TOP) ≈ P(HW_Rev_Unit) + P(Pilots_Control)\n         + P(Canal1)·P(Canal2) + P(Pwr1)·P(Pwr2)",
+    tree: {
+      type: "event", label: "Pérdida Catastrófica\nControl de Vuelo", gate: "OR",
+      children: [
+        {
+          type: "event", label: "Pérdida Total Act.\nSerie (Lane 1 y 2)", gate: "AND",
+          children: [
+            {
+              type: "event", label: "Fallo Canal 1", gate: "OR",
+              children: [
+                { type: "basic", basicId: "fcc1", label: "FCC #1", defaultP: 1e-4 },
+                { type: "transfer", ref: "T1", label: "Power 1" },
+                { type: "basic", basicId: "sens1", label: "Sensores /\nDiscretas 1", defaultP: 1e-4 },
+                { type: "basic", basicId: "acts1", label: "Actuador Serie\nLane 1", defaultP: 1e-4 }
+              ]
+            },
+            {
+              type: "event", label: "Fallo Canal 2", gate: "OR",
+              children: [
+                { type: "basic", basicId: "fcc2", label: "FCC #2", defaultP: 1e-4 },
+                { type: "transfer", ref: "T2", label: "Power 2" },
+                { type: "basic", basicId: "sens2", label: "Sensores /\nDiscretas 2", defaultP: 1e-4 },
+                { type: "basic", basicId: "acts2", label: "Actuador Serie\nLane 2", defaultP: 1e-4 }
+              ]
+            }
+          ]
+        },
+        {
+          type: "event", label: "Fallo Unidad Reversión\nActuador Paralelo", gate: "OR",
+          children: [
+            { type: "basic", basicId: "hw_rev", label: "HW Parallel Act.\nReversion Unit", defaultP: 1e-6, spf: true },
+            {
+              type: "event", label: "Pérdida Doble\nAlimentación", gate: "AND",
+              children: [
+                { type: "transfer", ref: "T1", label: "Power 1" },
+                { type: "transfer", ref: "T2", label: "Power 2" }
+              ]
+            }
+          ]
+        },
+        { type: "basic", basicId: "pilots", label: "Mandos de Piloto\n(Pilots Control)", defaultP: 1e-7, spf: true }
+      ]
+    },
+    transfers: [
+      { id: "T1", tree: { type: "basic", basicId: "pwr1", label: "T1: Power 1", defaultP: 1e-4 } },
+      { id: "T2", tree: { type: "basic", basicId: "pwr2", label: "T2: Power 2", defaultP: 1e-4 } }
+    ]
+  },
+
+  // 3. ESQUEMA 3
+  {
+    id: 3,
+    shortTitle: "Computador Combustible (Prime/Standby)",
+    tag: "Pág. 2 Inf. · Prime / Standby",
+    fullTitle: "Esquema 3: Computador de Medición y Control de Combustible (Prime/Standby)",
+    desc: "Computador de gestión de combustible con doble microprocesador (Prime y Standby), sus respectivos drivers de salida y buses ARINC, supervisados por una lógica común de conmutación Control/BITE.",
+    audit: "⚠️ Puntos Únicos de Fallo (SPF): Aunque el procesamiento es redundante (Prime + Standby), las Sondas de Combustible, el Acondicionamiento de Señal Analógica y la lógica Control/BITE son SPF que dominan la probabilidad e impiden alcanzar < 10⁻⁹/h por sí solos.",
+    mcs: "Orden 1 (SPF): {Fuel_Probes}, {Analogue_Signal_Cond}, {Control_BITE}. Orden 2: combinaciones de un fallo en Canal Prime y un fallo en Canal Standby.",
+    boolEq: "TOP = Fuel_Probes + Analogue_Cond + (Prime · Standby) + Control_BITE\n\nPrime   = Prime_uP + Drivers_Prime + ARINC_Prime\nStandby = Standby_uP + Drivers_Standby + ARINC_Standby",
+    probEq: "P(TOP) ≈ P(Probes) + P(Analogue) + P(BITE)\n         + P(Canal_Prime)·P(Canal_Standby)",
+    tree: {
+      type: "event", label: "Pérdida Total Gestión /\nMedición Combustible", gate: "OR",
+      children: [
+        { type: "basic", basicId: "probes", label: "Sondas y Sensores\n(Fuel Probes)", defaultP: 1e-5, spf: true },
+        { type: "basic", basicId: "analog", label: "Acondicionamiento\nSeñal Analógica", defaultP: 1e-5, spf: true },
+        {
+          type: "event", label: "Pérdida Total Proces.\n(Prime y Standby)", gate: "AND",
+          children: [
+            {
+              type: "event", label: "Fallo Canal Prime", gate: "OR",
+              children: [
+                { type: "basic", basicId: "up_p", label: "Prime\nMicroprocessor", defaultP: 1e-4 },
+                { type: "basic", basicId: "drv_p", label: "Output Drivers\nPrime", defaultP: 1e-4 },
+                { type: "basic", basicId: "arinc_p", label: "Bus ARINC\nPrime", defaultP: 1e-4 }
+              ]
+            },
+            {
+              type: "event", label: "Fallo Canal Standby", gate: "OR",
+              children: [
+                { type: "basic", basicId: "up_s", label: "Standby\nMicroprocessor", defaultP: 1e-4 },
+                { type: "basic", basicId: "drv_s", label: "Output Drivers\nStandby", defaultP: 1e-4 },
+                { type: "basic", basicId: "arinc_s", label: "Bus ARINC\nStandby", defaultP: 1e-4 }
+              ]
+            }
+          ]
+        },
+        { type: "basic", basicId: "bite", label: "Lógica Común\nControl / BITE", defaultP: 1e-6, spf: true }
+      ]
+    },
+    transfers: []
+  },
+
+  // 4. ESQUEMA 4
+  {
+    id: 4,
+    shortTitle: "Actuador PCU Left Inboard / L1 ACE",
+    tag: "Pág. 3 Sup. · Estilo B777",
+    fullTitle: "Esquema 4: Actuador de Control de Vuelo PCU Left Inboard / L1 ACE (estilo B777)",
+    desc: "Unidad de control de potencia hidráulica (Left Inboard PCU) comandada por la electrónica L1 ACE, alimentada por 3 buses digitales ARINC 629 (L, C, R), doble alimentación 28 VDC, doble válvula solenoide (SV1, SV2) y sistema hidráulico izquierdo.",
+    audit: "🔎 Alcance del Esquema: Muestra un único actuador (Left Inboard PCU). A nivel de superficie individual, L1 ACE, Hidráulico Left y el fallo mecánico PCU son SPF; la tolerancia catastrófica del avión completo (< 10⁻⁹/h) se logra combinando múltiples superficies y sistemas hidráulicos (L, C, R).",
+    mcs: "Orden 1 (SPF del actuador): {L1_ACE}, {Hydraulic_Left}, {PCU_Mec}. Orden 2: {28VDC_1, 28VDC_2}, {SV1, SV2}. Orden 3: {A629_L, A629_C, A629_R}.",
+    boolEq: "TOP = (A629_L·A629_C·A629_R) + (VDC1·VDC2) + L1_ACE\n    + Hyd_Left + (SV1·SV2) + PCU_Mec",
+    probEq: "P(TOP) ≈ P(L1_ACE) + P(Hyd_Left) + P(PCU_Mec)\n         + P(VDC1)·P(VDC2) + P(SV1)·P(SV2) + P(A629)³",
+    tree: {
+      type: "event", label: "Pérdida del Actuador\nPCU Left Inboard", gate: "OR",
+      children: [
+        {
+          type: "event", label: "Pérdida Total\nBuses ARINC 629", gate: "AND",
+          children: [
+            { type: "basic", basicId: "a629_l", label: "Bus A629 L", defaultP: 1e-4 },
+            { type: "basic", basicId: "a629_c", label: "Bus A629 C", defaultP: 1e-4 },
+            { type: "basic", basicId: "a629_r", label: "Bus A629 R", defaultP: 1e-4 }
+          ]
+        },
+        {
+          type: "event", label: "Pérdida Total\nAlim. 28 VDC", gate: "AND",
+          children: [
+            { type: "basic", basicId: "vdc1", label: "28 VDC Power 1", defaultP: 1e-4 },
+            { type: "basic", basicId: "vdc2", label: "28 VDC Power 2", defaultP: 1e-4 }
+          ]
+        },
+        { type: "basic", basicId: "l1_ace", label: "Electrónica\nL1 ACE", defaultP: 1e-5, spf: true },
+        { type: "basic", basicId: "hyd_l", label: "Sistema Hidráulico\nIzquierdo (Left)", defaultP: 1e-5, spf: true },
+        {
+          type: "event", label: "Fallo Conjunto\nHidromecánico PCU", gate: "OR",
+          children: [
+            {
+              type: "event", label: "Fallo Doble\nSolenoide (SV)", gate: "AND",
+              children: [
+                { type: "basic", basicId: "sv1", label: "Solenoid Valve 1", defaultP: 1e-4 },
+                { type: "basic", basicId: "sv2", label: "Solenoid Valve 2", defaultP: 1e-4 }
+              ]
+            },
+            { type: "basic", basicId: "pcu_mec", label: "Fallo Mecánico\nPCU", defaultP: 1e-6, spf: true }
+          ]
+        }
+      ]
+    },
+    transfers: []
+  },
+
+  // 5. ESQUEMA 5
+  {
+    id: 5,
+    shortTitle: "Distribución Eléctrica (270/115/28V)",
+    tag: "Pág. 3 Inf. · Dual Sin Cross-Tie",
+    fullTitle: "Esquema 5: Sistema de Distribución Eléctrica (270 VDC / 115 VAC / 28 VDC)",
+    desc: "Arquitectura dual simétrica e independiente (sin barra de enlace / cross-tie) con dos generadores principales G1 y G2 de 270 VDC que alimentan las barras No 1 y No 2 (T1 y T2), conversores DC/AC (115 VAC), DC/DC (28 VDC) y sus PDCs.",
+    audit: "⚠️ Fallo de Causa Común (T1 y T2): Al no existir enlace entre canales, el fallo simultáneo de ambos generadores G1 y G2 (o de las barras 270 VDC No 1 y No 2) provoca la pérdida total de los tres niveles de tensión.",
+    mcs: "Todos los cortes mínimos son de orden 2: {T1, T2}, {DC/AC 1, DC/AC 2}, {DC/DC 1, DC/DC 2}, {PDC 1, PDC 2} y sus combinaciones cruzadas entre Canal 1 y Canal 2.",
+    boolEq: "TOP = Perdida_270VDC + Perdida_115VAC + Perdida_28VDC\n\nPerdida_270VDC = T1 · T2\nPerdida_115VAC = (T1+DCAC1+Bus115_1+PDC115_1)·(T2+DCAC2+Bus115_2+PDC115_2)\nPerdida_28VDC  = (T1+DCDC1+Bus28_1+PDC28_1)·(T2+DCDC2+Bus28_2+PDC28_2)",
+    probEq: "P(TOP) ≈ P(T1)·P(T2) + P(C1_115)·P(C2_115) + P(C1_28)·P(C2_28)",
+    tree: {
+      type: "event", label: "Pérdida Total Distribución\nEléctrica Crítica", gate: "OR",
+      children: [
+        {
+          type: "event", label: "Pérdida Total\n270 VDC", gate: "AND",
+          children: [
+            { type: "transfer", ref: "T1", label: "Bus Nº1 270V" },
+            { type: "transfer", ref: "T2", label: "Bus Nº2 270V" }
+          ]
+        },
+        {
+          type: "event", label: "Pérdida Total\n115 VAC", gate: "AND",
+          children: [
+            {
+              type: "event", label: "Canal 115 VAC 1", gate: "OR",
+              children: [
+                { type: "transfer", ref: "T1", label: "Bus 1 270V" },
+                { type: "basic", basicId: "dcac1", label: "DC/AC Conv 1", defaultP: 1e-4 },
+                { type: "basic", basicId: "b115_1", label: "Bus 115 VAC 1", defaultP: 1e-5 },
+                { type: "basic", basicId: "pdc115_1", label: "PDCs 115 VAC 1", defaultP: 5e-5 }
+              ]
+            },
+            {
+              type: "event", label: "Canal 115 VAC 2", gate: "OR",
+              children: [
+                { type: "transfer", ref: "T2", label: "Bus 2 270V" },
+                { type: "basic", basicId: "dcac2", label: "DC/AC Conv 2", defaultP: 1e-4 },
+                { type: "basic", basicId: "b115_2", label: "Bus 115 VAC 2", defaultP: 1e-5 },
+                { type: "basic", basicId: "pdc115_2", label: "PDCs 115 VAC 2", defaultP: 5e-5 }
+              ]
+            }
+          ]
+        },
+        {
+          type: "event", label: "Pérdida Total\n28 VDC", gate: "AND",
+          children: [
+            {
+              type: "event", label: "Canal 28 VDC 1", gate: "OR",
+              children: [
+                { type: "transfer", ref: "T1", label: "Bus 1 270V" },
+                { type: "basic", basicId: "dcdc1", label: "DC/DC Conv 1", defaultP: 1e-4 },
+                { type: "basic", basicId: "b28_1", label: "Bus 28 VDC 1", defaultP: 1e-5 },
+                { type: "basic", basicId: "pdc28_1", label: "PDCs 270/28 1", defaultP: 5e-5 }
+              ]
+            },
+            {
+              type: "event", label: "Canal 28 VDC 2", gate: "OR",
+              children: [
+                { type: "transfer", ref: "T2", label: "Bus 2 270V" },
+                { type: "basic", basicId: "dcdc2", label: "DC/DC Conv 2", defaultP: 1e-4 },
+                { type: "basic", basicId: "b28_2", label: "Bus 28 VDC 2", defaultP: 1e-5 },
+                { type: "basic", basicId: "pdc28_2", label: "PDCs 270/28 2", defaultP: 5e-5 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    transfers: [
+      {
+        id: "T1",
+        tree: {
+          type: "event", label: "T1: Bus Nº1 270 VDC", gate: "OR",
+          children: [
+            { type: "basic", basicId: "g1", label: "Gen G1 270V", defaultP: 1e-4 },
+            { type: "basic", basicId: "b270_1", label: "No 1 270V Bus", defaultP: 1e-5 }
+          ]
+        }
+      },
+      {
+        id: "T2",
+        tree: {
+          type: "event", label: "T2: Bus Nº2 270 VDC", gate: "OR",
+          children: [
+            { type: "basic", basicId: "g2", label: "Gen G2 270V", defaultP: 1e-4 },
+            { type: "basic", basicId: "b270_2", label: "No 2 270V Bus", defaultP: 1e-5 }
+          ]
+        }
+      }
+    ]
+  },
+
+  // 6. ESQUEMA 6
+  {
+    id: 6,
+    shortTitle: "FCS Cuadruplex + Empuje Vectorial",
+    tag: "Pág. 4 Sup. · FO/FO (4 FCCs)",
+    fullTitle: "Esquema 6: FCS Cuadruplex con Empuje Vectorial (4 FCCs + Tomas y Toberas)",
+    desc: "Arquitectura Fail-Operational / Fail-Operational (FO/FO) con 4 canales de cómputo (FCC 1–4 + Power Supply 1–4) en votación 3/4, sensores primarios (Rate Gyros, IMU, Acelerómetros, SSICA, Stick & Pedal) y superficies/toberas vectoriales LH y RH.",
+    audit: "🔎 Análisis FO/FO: La rama de cómputo alcanza < 10⁻⁹/h (probabilidad ≈ 4·p³). Sin embargo, el bloque 'Stick & Pedal' debe ser internamente redundante para no actuar como SPF limitante del árbol completo.",
+    mcs: "Orden 1 (si no es redundante): {Stick_Pedal}. Orden 2: {Gyros, IMU}, {Accel, SSICA}, {LH_Stab, RH_Stab}, {LH_Flap, RH_Flap}, {LH_Nozzle, RH_Nozzle}. Orden 3: combinaciones 3 de 4 en Canales FCC 1–4.",
+    boolEq: "TOP = Vot_3_4(Ch1..Ch4) + Sensores_Crit + Sup_Empuje\n\nCh_i = FCC_i + Power_Supply_i\nSensores_Crit = (Gyros·IMU) + (Accel·SSICA) + Stick_Pedal\nSup_Empuje = (LH_Stab·RH_Stab) + (LH_Flap·RH_Flap) + (LH_Noz·RH_Noz)",
+    probEq: "P(TOP) ≈ 4·P(Ch)³ + P(Gyros)·P(IMU) + P(Accel)·P(SSICA)\n         + P(Stick) + P(Stab)² + P(Flap)² + P(Noz)²",
+    tree: {
+      type: "event", label: "Pérdida Catastrófica\nFCS Cuadruplex", gate: "OR",
+      children: [
+        {
+          type: "event", label: "Pérdida Computadores\n(3 de 4 FCCs)", gate: "VOTE_3_4",
+          children: [
+            {
+              type: "event", label: "Canal FCC 1", gate: "OR",
+              children: [
+                { type: "basic", basicId: "fcc1", label: "FCC 1", defaultP: 1e-4 },
+                { type: "basic", basicId: "ps1", label: "Power Supply 1", defaultP: 5e-5 }
+              ]
+            },
+            {
+              type: "event", label: "Canal FCC 2", gate: "OR",
+              children: [
+                { type: "basic", basicId: "fcc2", label: "FCC 2", defaultP: 1e-4 },
+                { type: "basic", basicId: "ps2", label: "Power Supply 2", defaultP: 5e-5 }
+              ]
+            },
+            {
+              type: "event", label: "Canal FCC 3", gate: "OR",
+              children: [
+                { type: "basic", basicId: "fcc3", label: "FCC 3", defaultP: 1e-4 },
+                { type: "basic", basicId: "ps3", label: "Power Supply 3", defaultP: 5e-5 }
+              ]
+            },
+            {
+              type: "event", label: "Canal FCC 4", gate: "OR",
+              children: [
+                { type: "basic", basicId: "fcc4", label: "FCC 4", defaultP: 1e-4 },
+                { type: "basic", basicId: "ps4", label: "Power Supply 4", defaultP: 5e-5 }
+              ]
+            }
+          ]
+        },
+        {
+          type: "event", label: "Pérdida Sensores\nPrimarios Críticos", gate: "OR",
+          children: [
+            {
+              type: "event", label: "Pérdida Gyros / IMU", gate: "AND",
+              children: [
+                { type: "basic", basicId: "gyros", label: "Rate Gyros P/R/Y", defaultP: 1e-5 },
+                { type: "basic", basicId: "imu", label: "IMU", defaultP: 1e-5 }
+              ]
+            },
+            {
+              type: "event", label: "Pérdida Acel. / Aire", gate: "AND",
+              children: [
+                { type: "basic", basicId: "accel", label: "Accel Ny / Nz", defaultP: 1e-5 },
+                { type: "basic", basicId: "ssica", label: "SSICA", defaultP: 1e-5 }
+              ]
+            },
+            { type: "basic", basicId: "stick", label: "Stick & Pedal", defaultP: 1e-10, spf: true }
+          ]
+        },
+        {
+          type: "event", label: "Pérdida Superficies /\nEmpuje Críticos", gate: "OR",
+          children: [
+            {
+              type: "event", label: "Ambos Stabilators", gate: "AND",
+              children: [
+                { type: "basic", basicId: "lh_stab", label: "LH Stabilator", defaultP: 1e-5 },
+                { type: "basic", basicId: "rh_stab", label: "RH Stabilator", defaultP: 1e-5 }
+              ]
+            },
+            {
+              type: "event", label: "Ambos Flaperons", gate: "AND",
+              children: [
+                { type: "basic", basicId: "lh_flap", label: "LH Flaperon", defaultP: 1e-5 },
+                { type: "basic", basicId: "rh_flap", label: "RH Flaperon", defaultP: 1e-5 }
+              ]
+            },
+            {
+              type: "event", label: "Control Toberas", gate: "AND",
+              children: [
+                { type: "basic", basicId: "lh_noz", label: "LH Nozzle Ctrl", defaultP: 1e-5 },
+                { type: "basic", basicId: "rh_noz", label: "RH Nozzle Ctrl", defaultP: 1e-5 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    transfers: []
+  },
+
+  // 7. ESQUEMA 7
+  {
+    id: 7,
+    shortTitle: "FCS Eurofighter Typhoon (EF2000)",
+    tag: "Pág. 4 Inf. · Quadruplex EF2000",
+    fullTitle: "Esquema 7: Arquitectura FCS Cuadruplex Eurofighter Typhoon (EF2000)",
+    desc: "Sistema de control de vuelo cuádruple de aeronave intrínsecamente inestable: núcleo de 4 FCCs (Quadruplex Q), 4 carriles de FCS Bus (1–4), pares de superficies primarias (Foreplanes, Flaperons IB/OB) y enlaces ópticos a las DECU L y R.",
+    audit: "🔎 Clave de Diseño EF2000: La pérdida del núcleo cuadruplex (FCCs o FCS Bus en 3/4) es catastrófica por inestabilidad estática. Los buses de cabina/aviónica/UCS son dúplex y no críticos para estabilidad inmediata; Slats (2/4), Airbrake (1/3) y Air Intakes (L 1/3, R 2/4) se reparten por pares.",
+    mcs: "Orden 2: {L/H Foreplane, R/H Foreplane}, {L/H OB Flap, L/H IB Flap}, {R/H OB Flap, R/H IB Flap}, {Canal Motor Izq., Canal Motor Der.}. Orden 3: combinaciones 3/4 en FCCs y en FCS Bus 1–4.",
+    boolEq: "TOP = Vot_3_4(FCC1..4) + Vot_3_4(FCSBus1..4)\n    + Sup_Primarias + (Motor_L · Motor_R)\n\nSup_Primarias = (Fore_L·Fore_R) + (Flap_LOB·Flap_LIB) + (Flap_ROB·Flap_RIB)\nMotor_L = Fibre_L + DECU_L  |  Motor_R = Fibre_R + DECU_R",
+    probEq: "P(TOP) ≈ 4·p_FCC³ + 4·p_Bus³ + P(Fore)² + 2·P(Flap)² + P(MotL)·P(MotR)",
+    tree: {
+      type: "event", label: "Pérdida Catastrófica\nFCS (EF2000)", gate: "OR",
+      children: [
+        {
+          type: "event", label: "Pérdida Núcleo FCCs\n(Quadruplex Q)", gate: "VOTE_3_4",
+          children: [
+            { type: "basic", basicId: "ef_fcc1", label: "FCC 1", defaultP: 1e-4 },
+            { type: "basic", basicId: "ef_fcc2", label: "FCC 2", defaultP: 1e-4 },
+            { type: "basic", basicId: "ef_fcc3", label: "FCC 3", defaultP: 1e-4 },
+            { type: "basic", basicId: "ef_fcc4", label: "FCC 4", defaultP: 1e-4 }
+          ]
+        },
+        {
+          type: "event", label: "Pérdida FCS Bus\n(4 carriles 1–4)", gate: "VOTE_3_4",
+          children: [
+            { type: "basic", basicId: "fcs_b1", label: "FCS Bus 1", defaultP: 1e-4 },
+            { type: "basic", basicId: "fcs_b2", label: "FCS Bus 2", defaultP: 1e-4 },
+            { type: "basic", basicId: "fcs_b3", label: "FCS Bus 3", defaultP: 1e-4 },
+            { type: "basic", basicId: "fcs_b4", label: "FCS Bus 4", defaultP: 1e-4 }
+          ]
+        },
+        {
+          type: "event", label: "Pérdida Par de\nSuperficies Primarias", gate: "OR",
+          children: [
+            {
+              type: "event", label: "Pérdida Foreplanes", gate: "AND",
+              children: [
+                { type: "basic", basicId: "fore_l", label: "L/H Foreplane Act.", defaultP: 1e-5 },
+                { type: "basic", basicId: "fore_r", label: "R/H Foreplane Act.", defaultP: 1e-5 }
+              ]
+            },
+            {
+              type: "event", label: "Pérdida Flaperons Izq.", gate: "AND",
+              children: [
+                { type: "basic", basicId: "flap_lob", label: "L/H OB Flaperon", defaultP: 1e-5 },
+                { type: "basic", basicId: "flap_lib", label: "L/H IB Flaperon", defaultP: 1e-5 }
+              ]
+            },
+            {
+              type: "event", label: "Pérdida Flaperons Der.", gate: "AND",
+              children: [
+                { type: "basic", basicId: "flap_rob", label: "R/H OB Flaperon", defaultP: 1e-5 },
+                { type: "basic", basicId: "flap_rib", label: "R/H IB Flaperon", defaultP: 1e-5 }
+              ]
+            }
+          ]
+        },
+        {
+          type: "event", label: "Pérdida Enlaces\nPropulsión (DECU)", gate: "AND",
+          children: [
+            {
+              type: "event", label: "Canal Motor Izq.", gate: "OR",
+              children: [
+                { type: "basic", basicId: "fib_l", label: "Fibre Optic L", defaultP: 1e-5 },
+                { type: "basic", basicId: "decu_l", label: "DECU L", defaultP: 1e-5 }
+              ]
+            },
+            {
+              type: "event", label: "Canal Motor Der.", gate: "OR",
+              children: [
+                { type: "basic", basicId: "fib_r", label: "Fibre Optic R", defaultP: 1e-5 },
+                { type: "basic", basicId: "decu_r", label: "DECU R", defaultP: 1e-5 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    transfers: []
+  },
+
+  // 8. ESQUEMA 8
+  {
+    id: 8,
+    shortTitle: "FCS Cuadruplex 1553 + ART + Hidr. (A–D)",
+    tag: "Pág. 5 · Ala Volante (4 Canales)",
+    fullTitle: "Esquema 8: FCS Cuadruplex con Buses 1553, ART e Hidráulica A–D (Ala Volante)",
+    desc: "Cuádruple redundancia integrada de extremo a extremo en 4 canales independientes (A, B, C, D), donde cada canal agrupa Bus MIL-STD-1553, FCC, Actuator Remote Terminal (ART) y Potencia Hidráulica, más sensores de datos de aire/actitud y superficies (Elevons y Split Rudders).",
+    audit: "✅ Alta Tolerancia a Fallos: Al exigir el fallo simultáneo de 3 de los 4 canales independientes A–D (votación 3/4), cumple sobradamente el requisito catastrófico (< 10⁻⁹/h) siempre que el conjunto de Datos de Aire/Actitud y las superficies tengan redundancia adecuada.",
+    mcs: "Orden 3 en canales integrados: {Ch A, Ch B, Ch C}, {Ch A, Ch B, Ch D}, {Ch A, Ch C, Ch D}, {Ch B, Ch C, Ch D}. Orden 2 en superficies: {Elevons L, Elevons R}, {Left S Rudder, Right S Rudder}.",
+    boolEq: "TOP = Vot_3_4(Ch_A, Ch_B, Ch_C, Ch_D) + AirData_Attitude + Sup_Eje\n\nCh_i = Bus1553_i + FCC_i + ART_i + Hyd_i\nSup_Eje = (Elevons_L · Elevons_R) + (SRudder_L · SRudder_R)",
+    probEq: "P(TOP) ≈ 4·P(Ch)³ + P(AirData_Att) + P(ElevL)·P(ElevR) + P(SRudL)·P(SRudR)",
+    tree: {
+      type: "event", label: "Pérdida Catastrófica\nControl (4 Canales A–D)", gate: "OR",
+      children: [
+        {
+          type: "event", label: "Pérdida 3 de 4 Canales\nIndependientes (A–D)", gate: "VOTE_3_4",
+          children: [
+            {
+              type: "event", label: "Canal A", gate: "OR",
+              children: [
+                { type: "basic", basicId: "b1553_a", label: "Bus 1553 A", defaultP: 1e-4 },
+                { type: "basic", basicId: "fcc_a", label: "FCC A", defaultP: 1e-4 },
+                { type: "basic", basicId: "art_a", label: "ART A", defaultP: 1e-4 },
+                { type: "basic", basicId: "hyd_a", label: "Hydraulic A", defaultP: 1e-4 }
+              ]
+            },
+            {
+              type: "event", label: "Canal B", gate: "OR",
+              children: [
+                { type: "basic", basicId: "b1553_b", label: "Bus 1553 B", defaultP: 1e-4 },
+                { type: "basic", basicId: "fcc_b", label: "FCC B", defaultP: 1e-4 },
+                { type: "basic", basicId: "art_b", label: "ART B", defaultP: 1e-4 },
+                { type: "basic", basicId: "hyd_b", label: "Hydraulic B", defaultP: 1e-4 }
+              ]
+            },
+            {
+              type: "event", label: "Canal C", gate: "OR",
+              children: [
+                { type: "basic", basicId: "b1553_c", label: "Bus 1553 C", defaultP: 1e-4 },
+                { type: "basic", basicId: "fcc_c", label: "FCC C", defaultP: 1e-4 },
+                { type: "basic", basicId: "art_c", label: "ART C", defaultP: 1e-4 },
+                { type: "basic", basicId: "hyd_c", label: "Hydraulic C", defaultP: 1e-4 }
+              ]
+            },
+            {
+              type: "event", label: "Canal D", gate: "OR",
+              children: [
+                { type: "basic", basicId: "b1553_d", label: "Bus 1553 D", defaultP: 1e-4 },
+                { type: "basic", basicId: "fcc_d", label: "FCC D", defaultP: 1e-4 },
+                { type: "basic", basicId: "art_d", label: "ART D", defaultP: 1e-4 },
+                { type: "basic", basicId: "hyd_d", label: "Hydraulic D", defaultP: 1e-4 }
+              ]
+            }
+          ]
+        },
+        { type: "basic", basicId: "airdata", label: "Datos Aire / Actitud\n(Air Data / Rates)", defaultP: 1e-10 },
+        {
+          type: "event", label: "Pérdida Superficies\nde un Eje", gate: "OR",
+          children: [
+            {
+              type: "event", label: "Elevones Izq. y Der.", gate: "AND",
+              children: [
+                { type: "basic", basicId: "elev_l", label: "Elevons Left", defaultP: 1e-5 },
+                { type: "basic", basicId: "elev_r", label: "Elevons Right", defaultP: 1e-5 }
+              ]
+            },
+            {
+              type: "event", label: "Split Rudders", gate: "AND",
+              children: [
+                { type: "basic", basicId: "srud_l", label: "Left S Rudder", defaultP: 1e-5 },
+                { type: "basic", basicId: "srud_r", label: "Right S Rudder", defaultP: 1e-5 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    transfers: []
+  }
+];
+
+/**
+ * ============================================================================
+ * ESTADO Y MOTOR DE CÁLCULO
+ * ============================================================================
+ */
+let currentSchemeIndex = 0;
+let selectedNodeRef = null;
+const probsByScheme = {};
+let viewState = { x: 0, y: 0, scale: 1 };
+let isDragging = false;
+let dragStart = { x: 0, y: 0 };
+let lastContentBounds = { width: 1000, height: 600 };
+
+function initProbabilities() {
+  SCHEMES.forEach(scheme => {
+    probsByScheme[scheme.id] = {};
+    const collect = (node) => {
+      if (node.type === "basic") probsByScheme[scheme.id][node.basicId] = node.defaultP;
+      if (node.children) node.children.forEach(collect);
+    };
+    collect(scheme.tree);
+    if (scheme.transfers) scheme.transfers.forEach(t => collect(t.tree));
+  });
+}
+
+function evalNodeProbability(node, probMap, transferProbs) {
+  if (node.type === "basic") {
+    node._prob = Math.max(0, Math.min(1, probMap[node.basicId] ?? node.defaultP ?? 1e-4));
+    return node._prob;
+  }
+  if (node.type === "transfer") {
+    node._prob = transferProbs[node.ref] ?? 0;
+    return node._prob;
+  }
+  const childProbs = (node.children || []).map(c => evalNodeProbability(c, probMap, transferProbs));
+  let p = 0;
+  if (node.gate === "OR") {
+    let prodNot = 1;
+    for (const cp of childProbs) prodNot *= (1 - cp);
+    p = 1 - prodNot;
+  } else if (node.gate === "AND") {
+    p = childProbs.reduce((acc, cp) => acc * cp, 1);
+  } else if (node.gate === "VOTE_3_4") {
+    const [p1, p2, p3, p4] = childProbs;
+    const q1 = 1 - p1, q2 = 1 - p2, q3 = 1 - p3, q4 = 1 - p4;
+    p = (p1*p2*p3*p4) + (q1*p2*p3*p4) + (p1*q2*p3*p4) + (p1*p2*q3*p4) + (p1*p2*p3*q4);
+  }
+  node._prob = Math.max(0, Math.min(1, p));
+  return node._prob;
+}
+
+function evaluateScheme(scheme) {
+  const probMap = probsByScheme[scheme.id];
+  const transferProbs = {};
+  if (scheme.transfers) {
+    scheme.transfers.forEach(t => {
+      transferProbs[t.id] = evalNodeProbability(t.tree, probMap, transferProbs);
+    });
+  }
+  return evalNodeProbability(scheme.tree, probMap, transferProbs);
+}
+
+function formatProb(p) {
+  if (p === 0) return "0.00e+0";
+  if (p < 1e-18) return "< 1e-18";
+  return p.toExponential(2);
+}
+
+function getNodeFormulaText(node) {
+  const clean = (s) => s.replace(/\n/g, " ");
+  if (node.type === "basic") {
+    return node.spf
+      ? `Evento Básico (SPF — Punto Único de Fallo): P = ${formatProb(node._prob)} / h`
+      : `Evento Básico independiente: P = ${formatProb(node._prob)} / h`;
+  }
+  if (node.type === "transfer") {
+    return `Transferencia ${node.ref} (Causa Común): hereda P(${node.ref}) = ${formatProb(node._prob)} / h`;
+  }
+  const names = (node.children || []).map(c => c.type === "transfer" ? c.ref : clean(c.label));
+  if (node.gate === "OR") return `Puerta OR (1 - Π(1 - Pᵢ)): ${names.join(" + ")}`;
+  if (node.gate === "AND") return `Puerta AND (Π Pᵢ): ${names.join(" · ")}`;
+  if (node.gate === "VOTE_3_4") return `Votación ≥3/4: fallo de al menos 3 de [${names.join(", ")}]`;
+  return "";
+}
+
+/**
+ * ============================================================================
+ * LAYOUT RECURSIVO SIN SOLAPAMIENTOS Y RENDERIZADO SVG (IEC 61025 / NASA)
+ * ============================================================================
+ */
+const LAYOUT = {
+  NODE_W: 142,
+  NODE_H: 50,
+  GATE_W: 44,
+  GATE_H: 40,
+  BASIC_R: 34,
+  H_GAP: 20,
+  V_GAP: 34,
+  GATE_OFFSET: 16
+};
+
+function computeLayout(node) {
+  if (!node.children || node.children.length === 0) {
+    node._subW = (node.type === "basic") ? Math.max(LAYOUT.BASIC_R * 2 + 12, 92) : 96;
+    node._subH = (node.type === "basic") ? (LAYOUT.BASIC_R * 2 + 14) : 78;
+    return;
+  }
+  let totalW = 0;
+  let maxChildH = 0;
+  node.children.forEach((c, idx) => {
+    computeLayout(c);
+    totalW += c._subW;
+    if (idx > 0) totalW += LAYOUT.H_GAP;
+    if (c._subH > maxChildH) maxChildH = c._subH;
+  });
+  node._subW = Math.max(LAYOUT.NODE_W, totalW);
+  node._subH = LAYOUT.NODE_H + LAYOUT.GATE_OFFSET + LAYOUT.GATE_H + LAYOUT.V_GAP + maxChildH;
+}
+
+function assignCoords(node, leftX, topY) {
+  node._cx = leftX + node._subW / 2;
+  node._y = topY;
+  if (!node.children || node.children.length === 0) return;
+
+  const childrenTotalW = node.children.reduce((s, c) => s + c._subW, 0) + (node.children.length - 1) * LAYOUT.H_GAP;
+  let curX = node._cx - childrenTotalW / 2;
+  const childTopY = topY + LAYOUT.NODE_H + LAYOUT.GATE_OFFSET + LAYOUT.GATE_H + LAYOUT.V_GAP;
+
+  node.children.forEach(c => {
+    assignCoords(c, curX, childTopY);
+    curX += c._subW + LAYOUT.H_GAP;
+  });
+}
+
+function svgEl(tag, attrs = {}, textContent = null) {
+  const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+  if (textContent !== null) el.textContent = textContent;
+  return el;
+}
+
+function drawMultilineText(group, x, y, text, fontSize = 11, fill = "#0f172a", fontWeight = "600") {
+  const lines = text.split("\n");
+  const lh = fontSize * 1.24;
+  const startY = y - ((lines.length - 1) * lh) / 2;
+  const t = svgEl("text", {
+    x, y: startY, "text-anchor": "middle", "dominant-baseline": "central",
+    "font-size": fontSize, "font-weight": fontWeight, fill,
+    "font-family": "Inter, system-ui, sans-serif"
+  });
+  lines.forEach((line, i) => {
+    t.appendChild(svgEl("tspan", { x, dy: i === 0 ? 0 : lh }, line));
+  });
+  group.appendChild(t);
+}
+
+// Colores solicitados: OR azul, AND ámbar/naranja, 3/4 púrpura
+function drawGate(group, cx, topY, gateType) {
+  const w = LAYOUT.GATE_W, h = LAYOUT.GATE_H;
+  const x0 = cx - w / 2, x1 = cx + w / 2, y0 = topY, y1 = topY + h;
+
+  if (gateType === "OR") {
+    const d = `M ${x0},${y1} Q ${cx},${y1 - 10} ${x1},${y1} Q ${x1},${y0 + 13} ${cx},${y0} Q ${x0},${y0 + 13} ${x0},${y1} Z`;
+    group.appendChild(svgEl("path", { d, fill: "#dbeafe", stroke: "#1d4ed8", "stroke-width": 2 }));
+    drawMultilineText(group, cx, y0 + h * 0.54, "OR", 10.5, "#1e3a8a", "800");
+  } else if (gateType === "AND") {
+    const r = w / 2;
+    const d = `M ${x0},${y1} L ${x0},${y0 + r} A ${r},${r} 0 0,1 ${x1},${y0 + r} L ${x1},${y1} Z`;
+    group.appendChild(svgEl("path", { d, fill: "#ffedd5", stroke: "#c2410c", "stroke-width": 2 }));
+    drawMultilineText(group, cx, y0 + h * 0.6, "AND", 10.5, "#7c2d12", "800");
+  } else if (gateType === "VOTE_3_4") {
+    const d = `M ${x0},${y1} L ${x0},${y0 + 14} L ${cx},${y0} L ${x1},${y0 + 14} L ${x1},${y1} Z`;
+    group.appendChild(svgEl("path", { d, fill: "#f3e8ff", stroke: "#7e22ce", "stroke-width": 2 }));
+    group.appendChild(svgEl("line", { x1: x0 + 4, y1: y1 - 7, x2: x1 - 4, y2: y1 - 7, stroke: "#7e22ce", "stroke-width": 1.2 }));
+    drawMultilineText(group, cx, y0 + h * 0.46, "≥3/4", 10.2, "#581c87", "800");
+  }
+}
+
+function showNodeInspector(node) {
+  selectedNodeRef = node;
+  const box = document.getElementById("node-inspector");
+  const typeLabel = node.type === "basic"
+    ? (node.spf ? "EVENTO BÁSICO (SPF)" : "EVENTO BÁSICO")
+    : (node.type === "transfer" ? `TRANSFERENCIA ${node.ref}` : `EVENTO (${node.gate === "VOTE_3_4" ? "VOTACIÓN ≥3/4" : "PUERTA " + node.gate})`);
+
+  document.getElementById("ni-type").textContent = typeLabel;
+  document.getElementById("ni-title").textContent = node.label.replace(/\n/g, " ");
+  document.getElementById("ni-prob").textContent = `P = ${formatProb(node._prob)} / h`;
+  document.getElementById("ni-eq").textContent = getNodeFormulaText(node);
+  box.classList.add("visible");
+  renderCurrentSVG(false);
+}
+
+function renderTreeNodes(group, node, isTop = false) {
+  const cx = node._cx, y = node._y;
+  const isSelected = (selectedNodeRef === node);
+  const cs = getComputedStyle(document.documentElement);
+  const lineCol = cs.getPropertyValue("--svg-line").trim() || "#475569";
+  const nodeBg = cs.getPropertyValue("--svg-node-bg").trim() || "#ffffff";
+  const nodeStroke = cs.getPropertyValue("--svg-node-stroke").trim() || "#334155";
+  const nodeText = cs.getPropertyValue("--svg-node-text").trim() || "#0f172a";
+
+  const nodeG = svgEl("g", { class: "fta-clickable" });
+  nodeG.addEventListener("click", (e) => {
+    e.stopPropagation();
+    showNodeInspector(node);
+  });
+
+  if (node.type === "event") {
+    const rx = cx - LAYOUT.NODE_W / 2;
+    const isOk = node._prob < 1e-9;
+    const fill = isTop ? (isOk ? "#f0fdf4" : "#fef2f2") : nodeBg;
+    const stroke = isSelected ? "#0284c7" : (isTop ? (isOk ? "#15803d" : "#b91c1c") : nodeStroke);
+    const sw = isSelected ? 3.2 : (isTop ? 2.4 : 1.5);
+    const txtFill = isTop ? "#0f172a" : nodeText;
+
+    nodeG.appendChild(svgEl("rect", {
+      x: rx, y, width: LAYOUT.NODE_W, height: LAYOUT.NODE_H,
+      rx: 6, fill, stroke, "stroke-width": sw
+    }));
+    drawMultilineText(nodeG, cx, y + LAYOUT.NODE_H / 2 - 5, node.label, 10.6, txtFill, isTop ? "700" : "600");
+    nodeG.appendChild(svgEl("text", {
+      x: cx, y: y + LAYOUT.NODE_H - 6, "text-anchor": "middle",
+      "font-size": 9.2, "font-family": "Consolas, monospace", "font-weight": "700",
+      fill: isTop ? (isOk ? "#15803d" : "#b91c1c") : "#0284c7"
+    }, `P = ${formatProb(node._prob)}`));
+
+    group.appendChild(nodeG);
+
+    const gateTopY = y + LAYOUT.NODE_H + LAYOUT.GATE_OFFSET;
+    group.appendChild(svgEl("line", { x1: cx, y1: y + LAYOUT.NODE_H, x2: cx, y2: gateTopY, stroke: lineCol, "stroke-width": 1.6 }));
+    drawGate(group, cx, gateTopY, node.gate);
+
+    if (node.children && node.children.length > 0) {
+      const gateBottomY = gateTopY + LAYOUT.GATE_H - (node.gate === "OR" ? 4 : 0);
+      const busY = gateTopY + LAYOUT.GATE_H + LAYOUT.V_GAP / 2;
+      group.appendChild(svgEl("line", { x1: cx, y1: gateBottomY, x2: cx, y2: busY, stroke: lineCol, "stroke-width": 1.6 }));
+
+      if (node.children.length > 1) {
+        group.appendChild(svgEl("line", {
+          x1: node.children[0]._cx, y1: busY,
+          x2: node.children[node.children.length - 1]._cx, y2: busY,
+          stroke: lineCol, "stroke-width": 1.6
+        }));
+      }
+      node.children.forEach(c => {
+        group.appendChild(svgEl("line", { x1: c._cx, y1: busY, x2: c._cx, y2: c._y, stroke: lineCol, "stroke-width": 1.6 }));
+        renderTreeNodes(group, c, false);
+      });
+    }
+  } else if (node.type === "basic") {
+    const r = LAYOUT.BASIC_R;
+    const cy = y + r;
+    const fill = node.spf ? "#fee2e2" : "#f1f5f9";
+    const stroke = isSelected ? "#0284c7" : (node.spf ? "#dc2626" : "#475569");
+    const txtFill = node.spf ? "#7f1d1d" : "#0f172a";
+
+    nodeG.appendChild(svgEl("circle", { cx, cy, r, fill, stroke, "stroke-width": isSelected ? 3.2 : 1.8 }));
+    drawMultilineText(nodeG, cx, cy - 4, node.label, 9.2, txtFill, "600");
+    nodeG.appendChild(svgEl("text", {
+      x: cx, y: cy + r - 9, "text-anchor": "middle",
+      "font-size": 8.4, "font-family": "Consolas, monospace", "font-weight": "700",
+      fill: node.spf ? "#b91c1c" : "#0369a1"
+    }, formatProb(node._prob)));
+
+    if (node.spf) {
+      nodeG.appendChild(svgEl("rect", { x: cx - 15, y: y - 9, width: 30, height: 13, rx: 4, fill: "#dc2626" }));
+      drawMultilineText(nodeG, cx, y - 2.5, "SPF", 8, "#ffffff", "800");
+    }
+    group.appendChild(nodeG);
+  } else if (node.type === "transfer") {
+    // Transferencias en verde/teal
+    const triW = 46, triH = 38;
+    const pts = `${cx},${y} ${cx + triW / 2},${y + triH} ${cx - triW / 2},${y + triH}`;
+    nodeG.appendChild(svgEl("polygon", {
+      points: pts, fill: "#ccfbf1",
+      stroke: isSelected ? "#0284c7" : "#0f766e", "stroke-width": isSelected ? 3.2 : 1.8
+    }));
+    drawMultilineText(nodeG, cx, y + triH * 0.66, node.ref, 11.5, "#115e59", "800");
+    drawMultilineText(nodeG, cx, y + triH + 13, node.label, 9.6, nodeText, "600");
+    nodeG.appendChild(svgEl("text", {
+      x: cx, y: y + triH + 26, "text-anchor": "middle",
+      "font-size": 8.8, "font-family": "Consolas, monospace", "font-weight": "700", fill: "#0f766e"
+    }, `P = ${formatProb(node._prob)}`));
+    group.appendChild(nodeG);
+  }
+}
+
+function renderCurrentSVG(autoFit = false) {
+  const scheme = SCHEMES[currentSchemeIndex];
+  evaluateScheme(scheme);
+
+  const rootG = document.getElementById("fta-root-group");
+  rootG.innerHTML = "";
+
+  const pad = 40;
+  computeLayout(scheme.tree);
+  assignCoords(scheme.tree, pad, pad);
+
+  let totalW = scheme.tree._subW + pad * 2;
+  let totalH = scheme.tree._subH + pad * 2;
+
+  renderTreeNodes(rootG, scheme.tree, true);
+
+  // Subárboles de transferencia en fila inferior (limpio para T1–T4)
+  if (scheme.transfers && scheme.transfers.length > 0) {
+    const transTopY = totalH + 10;
+    let rowW = 0, maxH = 0;
+    scheme.transfers.forEach((t, i) => {
+      computeLayout(t.tree);
+      rowW += t.tree._subW + (i > 0 ? 28 : 0);
+      if (t.tree._subH > maxH) maxH = t.tree._subH;
+    });
+
+    const boxW = Math.max(rowW + 50, 340);
+    const boxH = maxH + 54;
+    const boxX = Math.max(pad, (totalW - boxW) / 2);
+
+    rootG.appendChild(svgEl("rect", {
+      x: boxX, y: transTopY, width: boxW, height: boxH, rx: 10,
+      fill: "rgba(204, 251, 241, 0.28)", stroke: "#0f766e", "stroke-width": 1.5, "stroke-dasharray": "6,4"
+    }));
+    rootG.appendChild(svgEl("text", {
+      x: boxX + boxW / 2, y: transTopY + 19, "text-anchor": "middle",
+      "font-size": 11.5, "font-weight": "700", fill: "#0f766e", "font-family": "Inter, system-ui, sans-serif"
+    }, "Subárboles de Transferencia (Fallos de Causa Común)"));
+
+    let curX = boxX + (boxW - rowW) / 2;
+    scheme.transfers.forEach(t => {
+      assignCoords(t.tree, curX, transTopY + 34);
+      renderTreeNodes(rootG, t.tree, false);
+      curX += t.tree._subW + 28;
+    });
+
+    totalW = Math.max(totalW, boxX + boxW + pad);
+    totalH = transTopY + boxH + pad;
+  }
+
+  lastContentBounds = { width: totalW, height: totalH };
+  if (autoFit) fitToScreen();
+  else applyTransform();
+}
+
+/**
+ * ============================================================================
+ * ZOOM, PAN E INTERFAZ
+ * ============================================================================
+ */
+function applyTransform() {
+  document.getElementById("fta-root-group").setAttribute(
+    "transform", `translate(${viewState.x}, ${viewState.y}) scale(${viewState.scale})`
+  );
+  document.getElementById("zoom-display").textContent = `${Math.round(viewState.scale * 100)}%`;
+}
+
+function fitToScreen() {
+  const rect = document.getElementById("svg-viewport").getBoundingClientRect();
+  if (!rect.width || !rect.height) return;
+  const scale = Math.max(0.16, Math.min(1.1, Math.min((rect.width - 30) / lastContentBounds.width, (rect.height - 52) / lastContentBounds.height)));
+  viewState.scale = scale;
+  viewState.x = (rect.width - lastContentBounds.width * scale) / 2;
+  viewState.y = Math.max(12, (rect.height - lastContentBounds.height * scale) / 2 - 8);
+  applyTransform();
+}
+
+function zoomBy(factor) {
+  const rect = document.getElementById("svg-viewport").getBoundingClientRect();
+  const cx = rect.width / 2, cy = rect.height / 2;
+  const newScale = Math.max(0.15, Math.min(2.6, viewState.scale * factor));
+  const ratio = newScale / viewState.scale;
+  viewState.x = cx - (cx - viewState.x) * ratio;
+  viewState.y = cy - (cy - viewState.y) * ratio;
+  viewState.scale = newScale;
+  applyTransform();
+}
+
+function renderSidebar() {
+  const list = document.getElementById("scheme-list");
+  list.innerHTML = "";
+  SCHEMES.forEach((scheme, idx) => {
+    const pTop = evaluateScheme(scheme);
+    const isOk = pTop < 1e-9;
+    const li = document.createElement("li");
+    li.className = `scheme-item ${idx === currentSchemeIndex ? "active" : ""}`;
+    li.innerHTML = `
+      <div class="scheme-item-top">
+        <span class="scheme-num">ESQUEMA ${scheme.id}</span>
+        <span class="badge ${isOk ? "badge-ok" : "badge-fail"}">${isOk ? "<10⁻⁹ ✓" : "≥10⁻⁹"}</span>
+      </div>
+      <div class="scheme-title">${scheme.shortTitle}</div>
+      <div class="scheme-tag">${scheme.tag}</div>
+    `;
+    li.addEventListener("click", () => {
+      selectScheme(idx);
+      document.getElementById("sidebar").classList.remove("open");
+    });
+    list.appendChild(li);
+  });
+}
+
+function updateTopStatusCard() {
+  const pTop = evaluateScheme(SCHEMES[currentSchemeIndex]);
+  const isOk = pTop < 1e-9;
+  document.getElementById("top-status-card").className = `status-card ${isOk ? "ok" : "fail"}`;
+  document.getElementById("top-prob-val").textContent = `${formatProb(pTop)} / h`;
+  document.getElementById("top-prob-msg").textContent = isOk
+    ? "✓ CUMPLE requisito catastrófico aeronáutico (< 10⁻⁹ / h)"
+    : "✗ SUPERA límite catastrófico aeronáutico (≥ 10⁻⁹ / h)";
+}
+
+function renderCalculatorInputs() {
+  const scheme = SCHEMES[currentSchemeIndex];
+  const probMap = probsByScheme[scheme.id];
+  const container = document.getElementById("calc-list");
+  container.innerHTML = "";
+
+  const seen = new Set();
+  const basics = [];
+  const collect = (node) => {
+    if (node.type === "basic" && !seen.has(node.basicId)) {
+      seen.add(node.basicId);
+      basics.push(node);
+    }
+    if (node.children) node.children.forEach(collect);
+  };
+  collect(scheme.tree);
+  if (scheme.transfers) scheme.transfers.forEach(t => collect(t.tree));
+
+  basics.forEach(b => {
+    const row = document.createElement("div");
+    row.className = `calc-row ${b.spf ? "spf-row" : ""}`;
+    const label = document.createElement("label");
+    label.innerHTML = b.label.replace(/\n/g, " ") + (b.spf ? `<span class="spf-pill">SPF</span>` : "");
+
+    const input = document.createElement("input");
+    input.type = "text";
+    input.value = probMap[b.basicId].toExponential(1).replace("e-0", "e-");
+    input.addEventListener("change", () => {
+      const parsed = parseFloat(input.value);
+      if (!isNaN(parsed) && parsed >= 0 && parsed <= 1) {
+        probMap[b.basicId] = parsed;
+        renderCurrentSVG(false);
+        updateTopStatusCard();
+        renderSidebar();
+        if (selectedNodeRef) showNodeInspector(selectedNodeRef);
+      } else {
+        input.value = probMap[b.basicId].toExponential(1);
+      }
+    });
+
+    row.appendChild(label);
+    row.appendChild(input);
+    container.appendChild(row);
+  });
+}
+
+function renderInfoPanel() {
+  const s = SCHEMES[currentSchemeIndex];
+  document.getElementById("current-scheme-title").textContent = s.fullTitle;
+  document.getElementById("info-desc").textContent = s.desc;
+  document.getElementById("info-audit").textContent = s.audit;
+  document.getElementById("info-mcs").textContent = s.mcs;
+  document.getElementById("bool-eq").textContent = s.boolEq;
+  document.getElementById("prob-eq").textContent = s.probEq;
+}
+
+function selectScheme(index) {
+  currentSchemeIndex = index;
+  selectedNodeRef = null;
+  document.getElementById("node-inspector").classList.remove("visible");
+  renderSidebar();
+  renderInfoPanel();
+  renderCalculatorInputs();
+  renderCurrentSVG(true);
+  updateTopStatusCard();
+}
+
+function downloadCurrentSVG() {
+  const s = SCHEMES[currentSchemeIndex];
+  const cloneG = document.getElementById("fta-root-group").cloneNode(true);
+  cloneG.removeAttribute("transform");
+  const w = Math.ceil(lastContentBounds.width), h = Math.ceil(lastContentBounds.height);
+  const svgStr = `<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" style="background:#ffffff;">${cloneG.outerHTML}</svg>`;
+  const blob = new Blob([svgStr], { type: "image/svg+xml;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = `FTA_Esquema_${s.id}_Auditado.svg`;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  initProbabilities();
+  selectScheme(0);
+
+  document.getElementById("btn-zoom-in").addEventListener("click", () => zoomBy(1.2));
+  document.getElementById("btn-zoom-out").addEventListener("click", () => zoomBy(0.83));
+  document.getElementById("btn-zoom-fit").addEventListener("click", fitToScreen);
+  document.getElementById("ni-close").addEventListener("click", () => {
+    selectedNodeRef = null;
+    document.getElementById("node-inspector").classList.remove("visible");
+    renderCurrentSVG(false);
+  });
+
+  const vp = document.getElementById("svg-viewport");
+  vp.addEventListener("mousedown", (e) => {
+    isDragging = true;
+    dragStart = { x: e.clientX - viewState.x, y: e.clientY - viewState.y };
+  });
+  window.addEventListener("mousemove", (e) => {
+    if (!isDragging) return;
+    viewState.x = e.clientX - dragStart.x;
+    viewState.y = e.clientY - dragStart.y;
+    applyTransform();
+  });
+  window.addEventListener("mouseup", () => { isDragging = false; });
+  vp.addEventListener("wheel", (e) => {
+    e.preventDefault();
+    zoomBy(e.deltaY < 0 ? 1.1 : 0.9);
+  }, { passive: false });
+
+  // Touch pan
+  vp.addEventListener("touchstart", (e) => {
+    if (e.touches.length === 1) {
+      isDragging = true;
+      dragStart = { x: e.touches[0].clientX - viewState.x, y: e.touches[0].clientY - viewState.y };
+    }
+  });
+  vp.addEventListener("touchmove", (e) => {
+    if (!isDragging || e.touches.length !== 1) return;
+    viewState.x = e.touches[0].clientX - dragStart.x;
+    viewState.y = e.touches[0].clientY - viewState.y;
+    applyTransform();
+  });
+  vp.addEventListener("touchend", () => { isDragging = false; });
+
+  document.querySelectorAll(".panel-tab").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".panel-tab").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".tab-pane").forEach(p => p.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById(btn.dataset.tab).classList.add("active");
+    });
+  });
+
+  document.getElementById("btn-reset-probs").addEventListener("click", () => {
+    initProbabilities();
+    selectScheme(currentSchemeIndex);
+  });
+  const setAll = (val) => {
+    const s = SCHEMES[currentSchemeIndex];
+    Object.keys(probsByScheme[s.id]).forEach(k => probsByScheme[s.id][k] = val);
+    renderCalculatorInputs();
+    renderCurrentSVG(false);
+    updateTopStatusCard();
+    renderSidebar();
+  };
+  document.getElementById("btn-set-1e4").addEventListener("click", () => setAll(1e-4));
+  document.getElementById("btn-set-1e3").addEventListener("click", () => setAll(1e-3));
+
+  document.getElementById("btn-theme").addEventListener("click", () => {
+    const html = document.documentElement;
+    html.setAttribute("data-theme", html.getAttribute("data-theme") === "dark" ? "light" : "dark");
+    renderCurrentSVG(false);
+  });
+
+  document.getElementById("btn-toggle-panel").addEventListener("click", () => {
+    document.getElementById("analysis-panel").classList.toggle("collapsed");
+    setTimeout(fitToScreen, 220);
+  });
+  document.getElementById("btn-toggle-sidebar").addEventListener("click", () => {
+    document.getElementById("sidebar").classList.toggle("open");
+  });
+
+  document.getElementById("btn-download-svg").addEventListener("click", downloadCurrentSVG);
+  document.getElementById("btn-print").addEventListener("click", () => window.print());
+  window.addEventListener("resize", fitToScreen);
+});
+</script>
+</body>
+</html>
