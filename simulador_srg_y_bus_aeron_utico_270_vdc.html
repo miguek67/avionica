@@ -1,0 +1,1701 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulador Aeroespacial: Reluctancia Conmutada (SRG) y Bus 270 VDC</title>
+  <style>
+    :root {
+      --bg-primary: #0b111e;
+      --bg-card: #131c31;
+      --bg-card-alt: #0f172a;
+      --border-subtle: #1e293b;
+      --border-accent: #334155;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent-cyan: #38bdf8;
+      --accent-emerald: #10b981;
+      --accent-amber: #f59e0b;
+      --accent-rose: #f43f5e;
+      --accent-purple: #a855f7;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      background-color: var(--bg-primary);
+      color: var(--text-main);
+      line-height: 1.5;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Header & Navigation */
+    header {
+      background: linear-gradient(180deg, #0f172a 0%, #0b111e 100%);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 1rem 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .brand-badge {
+      background: rgba(56, 189, 248, 0.15);
+      border: 1px solid var(--accent-cyan);
+      color: var(--accent-cyan);
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-weight: 700;
+      font-size: 0.8rem;
+      padding: 0.25rem 0.6rem;
+      border-radius: 6px;
+      letter-spacing: 0.05em;
+    }
+
+    .brand h1 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand p {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .tabs {
+      display: flex;
+      gap: 0.5rem;
+      background: var(--bg-card-alt);
+      padding: 0.35rem;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 0.55rem 1.1rem;
+      border-radius: 7px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .tab-btn.active {
+      background: var(--accent-cyan);
+      color: #06121e;
+      box-shadow: 0 0 15px rgba(56, 189, 248, 0.35);
+    }
+
+    /* Main Container */
+    main {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 1.25rem;
+    }
+
+    .tab-panel {
+      display: none;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Grid Layouts */
+    .sim-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 1.25rem;
+    }
+
+    @media (max-width: 1024px) {
+      .sim-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 1.15rem;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.4);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.85rem;
+      padding-bottom: 0.6rem;
+      border-bottom: 1px solid var(--border-subtle);
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .card-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .dot-cyan { background: var(--accent-cyan); box-shadow: 0 0 8px var(--accent-cyan); }
+    .dot-emerald { background: var(--accent-emerald); box-shadow: 0 0 8px var(--accent-emerald); }
+    .dot-amber { background: var(--accent-amber); box-shadow: 0 0 8px var(--accent-amber); }
+
+    /* Canvas Containers */
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      background: #080d17;
+      border: 1px solid var(--border-accent);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+    }
+
+    /* Controls & Sliders */
+    .controls-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .control-group {
+      background: var(--bg-card-alt);
+      border: 1px solid var(--border-subtle);
+      border-radius: 9px;
+      padding: 0.85rem;
+    }
+
+    .control-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.45rem;
+      font-size: 0.85rem;
+    }
+
+    .control-label {
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .control-val {
+      font-family: 'Consolas', monospace;
+      font-weight: 700;
+      color: var(--accent-cyan);
+      background: rgba(56, 189, 248, 0.12);
+      padding: 0.15rem 0.5rem;
+      border-radius: 5px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent-cyan);
+      cursor: pointer;
+      height: 6px;
+      background: #1e293b;
+      border-radius: 4px;
+    }
+
+    /* Buttons */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .btn {
+      background: #1e293b;
+      color: var(--text-main);
+      border: 1px solid var(--border-accent);
+      padding: 0.5rem 0.85rem;
+      border-radius: 7px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      flex: 1;
+      text-align: center;
+      min-width: 90px;
+    }
+
+    .btn:hover {
+      background: #283548;
+      border-color: var(--accent-cyan);
+    }
+
+    .btn.active-mode {
+      background: rgba(16, 185, 129, 0.18);
+      border-color: var(--accent-emerald);
+      color: var(--accent-emerald);
+    }
+
+    .btn.active-motor {
+      background: rgba(245, 158, 11, 0.18);
+      border-color: var(--accent-amber);
+      color: var(--accent-amber);
+    }
+
+    .btn.active-preset {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: var(--accent-cyan);
+      color: var(--accent-cyan);
+    }
+
+    .btn.danger-active {
+      background: rgba(244, 63, 94, 0.2);
+      border-color: var(--accent-rose);
+      color: #fda4af;
+    }
+
+    /* Telemetry Readouts */
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.6rem;
+    }
+
+    @media (max-width: 600px) {
+      .telemetry-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .telem-box {
+      background: #080d17;
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 0.6rem 0.75rem;
+    }
+
+    .telem-title {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .telem-num {
+      font-family: 'Consolas', monospace;
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-top: 0.15rem;
+    }
+
+    /* Formula & Physics Explanation Box */
+    .physics-box {
+      background: rgba(15, 23, 42, 0.9);
+      border-left: 3px solid var(--accent-cyan);
+      padding: 0.8rem 1rem;
+      border-radius: 0 8px 8px 0;
+      font-size: 0.84rem;
+      color: #cbd5e1;
+    }
+
+    .physics-box strong {
+      color: var(--text-main);
+    }
+
+    .formula {
+      font-family: 'Consolas', monospace;
+      background: #080d17;
+      border: 1px solid var(--border-subtle);
+      padding: 0.35rem 0.6rem;
+      border-radius: 5px;
+      display: inline-block;
+      margin: 0.35rem 0;
+      color: var(--accent-amber);
+      font-size: 0.85rem;
+    }
+
+    .legend-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 0.6rem;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <span class="brand-badge">MEA / 270 VDC</span>
+      <div>
+        <h1>Arquitectura Eléctrica Aeronáutica Avanzada</h1>
+        <p>Generación por Reluctancia Conmutada (SRG) y Regulación Activa de Bus CC</p>
+      </div>
+    </div>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" id="tab-btn-srg" onclick="switchTab('srg')">
+        <span>1. Máquina de Reluctancia Conmutada (SRG 6/4)</span>
+      </button>
+      <button class="tab-btn" id="tab-btn-bus" onclick="switchTab('bus')">
+        <span>2. Regulación de Bus a 270 VDC (GCU + PWM)</span>
+      </button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- =====================================================================
+         SECCIÓN 1: GENERADOR / MOTOR DE RELUCTANCIA CONMUTADA (SRG 6/4)
+         ===================================================================== -->
+    <section id="panel-srg" class="tab-panel active">
+      <div class="sim-grid">
+        <!-- Columna Izquierda: Corte Transversal Electromagnético -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">
+              <span class="dot dot-cyan"></span>
+              Corte Transversal SRG 6/4 (Estator 3 Fases / Rotor Pasivo Acero)
+            </div>
+            <span id="srg-state-badge" class="brand-badge" style="border-color: var(--accent-emerald); color: var(--accent-emerald); background: rgba(16,185,129,0.12);">
+              MODO GENERADOR (270 VDC)
+            </span>
+          </div>
+
+          <div class="canvas-wrap">
+            <canvas id="canvas-srg-rotor" height="440"></canvas>
+          </div>
+
+          <div class="legend-bar">
+            <div class="legend-item">
+              <span class="swatch" style="background: #f59e0b;"></span>
+              <span>Bobina estator excitada (Corriente I<sub>fase</sub>)</span>
+            </div>
+            <div class="legend-item">
+              <span class="swatch" style="background: #38bdf8;"></span>
+              <span>Flujo magnético Φ (camino de mínima reluctancia)</span>
+            </div>
+            <div class="legend-item">
+              <span class="swatch" style="background: #475569;"></span>
+              <span>Rotor de acero laminado (sin imanes ni cobre)</span>
+            </div>
+            <div class="legend-item">
+              <span class="swatch" style="background: #10b981;"></span>
+              <span>Potencia entregada al bus 270 VDC</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Columna Derecha: Curvas L(θ), R(θ), Corriente y Controles -->
+        <div class="controls-panel">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">
+                <span class="dot dot-amber"></span>
+                Perfil de Inductancia L(θ), Reluctancia ℛ(θ) y Conmutación
+              </div>
+            </div>
+
+            <div class="canvas-wrap">
+              <canvas id="canvas-srg-waves" height="225"></canvas>
+            </div>
+
+            <div class="telemetry-grid" style="margin-top: 0.85rem;">
+              <div class="telem-box">
+                <div class="telem-title">Ángulo Rotor θ</div>
+                <div class="telem-num" id="srg-angle-val" style="color: var(--accent-cyan);">0.0°</div>
+              </div>
+              <div class="telem-box">
+                <div class="telem-title">Fase Activa</div>
+                <div class="telem-num" id="srg-phase-val" style="color: var(--accent-amber);">FASE A</div>
+              </div>
+              <div class="telem-box">
+                <div class="telem-title">Potencia Eléctrica</div>
+                <div class="telem-num" id="srg-power-val" style="color: var(--accent-emerald);">+112 kW</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Controles de Operación e Inspección</div>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+              <!-- Selector Modo Generador vs Motor -->
+              <div class="control-group">
+                <div class="control-label-row">
+                  <span class="control-label">Régimen de Conmutación Electrónica</span>
+                </div>
+                <div class="btn-row">
+                  <button id="btn-mode-gen" class="btn active-mode" onclick="setSrgMode('generator')">
+                    ⚡ Modo Generador (dL/dθ &lt; 0)
+                  </button>
+                  <button id="btn-mode-mot" class="btn" onclick="setSrgMode('motor')">
+                    ⚙️ Modo Motor / Arranque (dL/dθ &gt; 0)
+                  </button>
+                </div>
+              </div>
+
+              <!-- Slider RPM -->
+              <div class="control-group">
+                <div class="control-label-row">
+                  <span class="control-label">Velocidad del Eje (Turbina)</span>
+                  <span class="control-val" id="srg-rpm-display">18,000 RPM</span>
+                </div>
+                <input type="range" id="srg-rpm-slider" min="5000" max="30000" step="500" value="18000" oninput="updateSrgParams()" />
+              </div>
+
+              <!-- Slider Corriente / Carga -->
+              <div class="control-group">
+                <div class="control-label-row">
+                  <span class="control-label">Corriente de Excitación / Carga Bus</span>
+                  <span class="control-val" id="srg-load-display">75 %</span>
+                </div>
+                <input type="range" id="srg-load-slider" min="20" max="100" step="5" value="75" oninput="updateSrgParams()" />
+              </div>
+
+              <!-- Pausa y Paso a Paso -->
+              <div class="btn-row">
+                <button id="btn-srg-pause" class="btn" onclick="toggleSrgPause()">⏸ Pausar</button>
+                <button class="btn" onclick="stepSrgAngle(-2.5)">◀ Paso -2.5°</button>
+                <button class="btn" onclick="stepSrgAngle(2.5)">Paso +2.5° ▶</button>
+              </div>
+
+              <div class="physics-box" id="srg-physics-explanation">
+                <strong>Principio de Generación (dL/dθ &lt; 0):</strong> La GCU excita la fase justo cuando el diente del rotor <em>abandona</em> la alineación. Al separarse, aumenta el entrehierro (sube la reluctancia ℛ y cae la inductancia L). El motor del avión vence la atracción magnética y convierte ese trabajo mecánico directamente en corriente hacia el bus de <strong>270 VDC</strong>:
+                <br /><span class="formula">P_elec = ½ · i² · (dL/dθ) · ω</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SECCIÓN 2: REGULACIÓN DEL BUS A 270 VDC ANTE VARIACIÓN DE RPM
+         ===================================================================== -->
+    <section id="panel-bus" class="tab-panel">
+      <div class="controls-panel">
+        <!-- Diagrama de Bloques Animado -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">
+              <span class="dot dot-emerald"></span>
+              Arquitectura de Generación de Frecuencia Variable a Bus Fijo 270 VDC (Sin Caja IDG)
+            </div>
+            <span id="bus-status-badge" class="brand-badge" style="border-color: var(--accent-emerald); color: var(--accent-emerald); background: rgba(16,185,129,0.12);">
+              BUS ESTABLE: 270.0 VDC
+            </span>
+          </div>
+
+          <div class="canvas-wrap">
+            <canvas id="canvas-bus-diagram" height="175"></canvas>
+          </div>
+        </div>
+
+        <!-- Osciloscopio + Panel de Control -->
+        <div class="sim-grid">
+          <!-- Osciloscopio 3 Canales -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">
+                <span class="dot dot-cyan"></span>
+                Osciloscopio en Tiempo Real (Entrada AC vs Conmutación PWM vs Bus 270 VDC)
+              </div>
+              <button id="btn-zoom-ripple" class="btn" style="flex: 0 0 auto; padding: 0.3rem 0.7rem;" onclick="toggleRippleZoom()">
+                🔍 Zoom Rizado Bus (265-275V)
+              </button>
+            </div>
+
+            <div class="canvas-wrap">
+              <canvas id="canvas-bus-scope" height="390"></canvas>
+            </div>
+
+            <div class="legend-bar">
+              <div class="legend-item">
+                <span class="swatch" style="background: #38bdf8;"></span>
+                <span>CH1: Tensión AC Trifásica Cruda (V_pico y f suben con RPM)</span>
+              </div>
+              <div class="legend-item">
+                <span class="swatch" style="background: #f59e0b;"></span>
+                <span>CH2: Pulsos Rectificador Activo PWM (Duty Cycle D controlado por GCU)</span>
+              </div>
+              <div class="legend-item">
+                <span class="swatch" style="background: #10b981;"></span>
+                <span>CH3: Bus Principal CC Filtrado (Clavado en 270 VDC)</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Controles de Régimen del Motor y Cargas -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Control de Empuje Motor y Escalones de Carga</div>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 0.85rem;">
+              <!-- Presets de Vuelo -->
+              <div class="control-group">
+                <div class="control-label-row">
+                  <span class="control-label">Condición de Vuelo / Régimen Turbina</span>
+                </div>
+                <div class="btn-row">
+                  <button id="preset-idle" class="btn" onclick="setFlightPreset('idle')">
+                    Ralentí (30%)
+                  </button>
+                  <button id="preset-cruise" class="btn active-preset" onclick="setFlightPreset('cruise')">
+                    Crucero (65%)
+                  </button>
+                  <button id="preset-ab" class="btn" onclick="setFlightPreset('ab')">
+                    🔥 Postcombustión (100%)
+                  </button>
+                </div>
+              </div>
+
+              <!-- Slider Continuo RPM -->
+              <div class="control-group">
+                <div class="control-label-row">
+                  <span class="control-label">Régimen Motor N2 (RPM Generador)</span>
+                  <span class="control-val" id="bus-rpm-display">19,500 RPM (65%)</span>
+                </div>
+                <input type="range" id="bus-rpm-slider" min="25" max="100" step="1" value="65" oninput="onBusSliderChange()" />
+              </div>
+
+              <!-- Escalón de Carga (Actuadores EHA + Radar AESA) -->
+              <div class="control-group">
+                <div class="control-label-row">
+                  <span class="control-label">Demanda de Potencia en el Avión</span>
+                  <span class="control-val" id="bus-load-display">95 kW (Normal)</span>
+                </div>
+                <div class="btn-row">
+                  <button id="btn-eha-pulse" class="btn" onclick="triggerLoadStep()">
+                    ⚡ Simular Escalón Maniobra EHA + Radar (+110 kW)
+                  </button>
+                </div>
+              </div>
+
+              <!-- Telemetría Numérica -->
+              <div class="telemetry-grid">
+                <div class="telem-box">
+                  <div class="telem-title">Frecuencia AC</div>
+                  <div class="telem-num" id="telem-freq" style="color: var(--accent-cyan);">650 Hz</div>
+                </div>
+                <div class="telem-box">
+                  <div class="telem-title">Tensión AC Pico</div>
+                  <div class="telem-num" id="telem-vac" style="color: var(--accent-cyan);">416 V</div>
+                </div>
+                <div class="telem-box">
+                  <div class="telem-title">Duty Cycle GCU</div>
+                  <div class="telem-num" id="telem-duty" style="color: var(--accent-amber);">64.9 %</div>
+                </div>
+                <div class="telem-box">
+                  <div class="telem-title">Frec. Rizado (6·f)</div>
+                  <div class="telem-num" id="telem-ripple-f" style="color: var(--accent-purple);">3,900 Hz</div>
+                </div>
+                <div class="telem-box">
+                  <div class="telem-title">Rizado ΔV_pp</div>
+                  <div class="telem-num" id="telem-ripple-v" style="color: var(--text-main);">0.85 V</div>
+                </div>
+                <div class="telem-box">
+                  <div class="telem-title">Bus Salida CC</div>
+                  <div class="telem-num" id="telem-vdc" style="color: var(--accent-emerald);">270.0 V</div>
+                </div>
+              </div>
+
+              <div class="physics-box">
+                <strong>¿Por qué no sube de 270 VDC al meter postcombustión?</strong><br />
+                Al subir las RPM, la tensión alterna generada crece linealmente (<em>E = k·Φ·ω</em>). Un simple puente de diodos elevaría el bus a &gt;500 VDC. En su lugar, la <strong>GCU</strong> mide el bus en tiempo real y <strong>reduce el ciclo de trabajo (Duty Cycle)</strong> de los transistores IGBT del rectificador activo:
+                <br /><span class="formula">V_DC = D(ω) · V_rect(ω) ≈ 270.0 VDC = cte</span>
+                <br />Además, a mayores RPM el rizado sube a <strong>6·f</strong> (hasta 6 kHz), filtrándose con condensadores muy ligeros.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    /* =========================================================================
+       ESTADO GLOBAL Y UTILIDADES DE NAVEGACIÓN / CANVAS DPI
+       ========================================================================= */
+    let activeTab = 'srg';
+
+    function switchTab(tab) {
+      activeTab = tab;
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('panel-' + tab).classList.add('active');
+      document.getElementById('tab-btn-' + tab).classList.add('active');
+      resizeAllCanvases();
+    }
+
+    function setupCanvasDPI(canvas) {
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width === 0) return null;
+      const targetW = Math.round(rect.width * dpr);
+      const targetH = Math.round(rect.height * dpr);
+      if (canvas.width !== targetW || canvas.height !== targetH) {
+        canvas.width = targetW;
+        canvas.height = targetH;
+      }
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { ctx, w: rect.width, h: rect.height };
+    }
+
+    function resizeAllCanvases() {
+      const ids = ['canvas-srg-rotor', 'canvas-srg-waves', 'canvas-bus-diagram', 'canvas-bus-scope'];
+      ids.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) setupCanvasDPI(el);
+      });
+    }
+
+    window.addEventListener('resize', resizeAllCanvases);
+
+    /* =========================================================================
+       SIMULACIÓN 1: GENERADOR / MOTOR DE RELUCTANCIA CONMUTADA (SRG 6/4)
+       ========================================================================= */
+    const srgState = {
+      mode: 'generator', // 'generator' | 'motor'
+      rpm: 18000,
+      loadPct: 75,
+      paused: false,
+      rotorAngleDeg: 12, // 0 a 360 grados mecánicos
+      history: [] // historial para gráfica L(θ), R(θ), i(θ)
+    };
+
+    function setSrgMode(mode) {
+      srgState.mode = mode;
+      const btnGen = document.getElementById('btn-mode-gen');
+      const btnMot = document.getElementById('btn-mode-mot');
+      const badge = document.getElementById('srg-state-badge');
+      const exp = document.getElementById('srg-physics-explanation');
+
+      if (mode === 'generator') {
+        btnGen.className = 'btn active-mode';
+        btnMot.className = 'btn';
+        badge.textContent = 'MODO GENERADOR (270 VDC)';
+        badge.style.borderColor = 'var(--accent-emerald)';
+        badge.style.color = 'var(--accent-emerald)';
+        badge.style.background = 'rgba(16,185,129,0.12)';
+        exp.innerHTML = `
+          <strong>Principio de Generación (dL/dθ &lt; 0):</strong> La GCU excita la fase justo cuando el diente del rotor <em>abandona</em> la alineación. Al separarse, aumenta el entrehierro (sube la reluctancia ℛ y cae la inductancia L). El motor del avión vence la atracción magnética y convierte ese trabajo mecánico directamente en corriente hacia el bus de <strong>270 VDC</strong>:
+          <br /><span class="formula">P_elec = ½ · i² · (dL/dθ) · ω  (Generando hacia Bus CC)</span>
+        `;
+      } else {
+        btnGen.className = 'btn';
+        btnMot.className = 'btn active-motor';
+        badge.textContent = 'MODO MOTOR / ARRANQUE';
+        badge.style.borderColor = 'var(--accent-amber)';
+        badge.style.color = 'var(--accent-amber)';
+        badge.style.background = 'rgba(245,158,11,0.12)';
+        exp.innerHTML = `
+          <strong>Principio de Motor (dL/dθ &gt; 0):</strong> Para arrancar la turbina del caza, el inversor excita la fase cuando el diente del rotor <em>se acerca</em> al polo del estator. El sistema busca minimizar la reluctancia magnética ℛ (aumentando L), generando par magnético de atracción:
+          <br /><span class="formula">T_mag = ½ · i² · (dL/dθ) &gt; 0  (Acelerando Turbina)</span>
+        `;
+      }
+    }
+
+    function updateSrgParams() {
+      srgState.rpm = Number(document.getElementById('srg-rpm-slider').value);
+      srgState.loadPct = Number(document.getElementById('srg-load-slider').value);
+      document.getElementById('srg-rpm-display').textContent = srgState.rpm.toLocaleString('es-ES') + ' RPM';
+      document.getElementById('srg-load-display').textContent = srgState.loadPct + ' %';
+    }
+
+    function toggleSrgPause() {
+      srgState.paused = !srgState.paused;
+      const btn = document.getElementById('btn-srg-pause');
+      btn.textContent = srgState.paused ? '▶ Reanudar' : '⏸ Pausar';
+      btn.classList.toggle('active-preset', srgState.paused);
+    }
+
+    function stepSrgAngle(deltaDeg) {
+      if (!srgState.paused) toggleSrgPause();
+      srgState.rotorAngleDeg = (srgState.rotorAngleDeg + deltaDeg + 360) % 360;
+    }
+
+    // Cálculo electromagnético por fase (Fases A=0°, B=60°, C=120° en estator 6 polos; rotor 4 dientes cada 90°)
+    function evaluateSrgPhases(thetaDeg) {
+      const phaseDefs = [
+        { name: 'FASE A', short: 'A', statorDeg: 0, color: '#38bdf8' },
+        { name: 'FASE B', short: 'B', statorDeg: 60, color: '#a855f7' },
+        { name: 'FASE C', short: 'C', statorDeg: 120, color: '#f59e0b' }
+      ];
+
+      return phaseDefs.map(p => {
+        // Diferencia angular respecto al diente del rotor más cercano (periodicidad 90° en rotor de 4 dientes)
+        // relDeg en [-45°, +45°]:
+        // relDeg < 0: diente acercándose al polo del estator (dL/dθ > 0 -> zona MOTOR)
+        // relDeg = 0: diente totalmente alineado con el polo (L máxima, Reluctancia mínima)
+        // relDeg > 0: diente alejándose del polo del estator (dL/dθ < 0 -> zona GENERADOR)
+        let diff = (thetaDeg - p.statorDeg) % 90;
+        if (diff < 0) diff += 90;
+        if (diff > 45) diff -= 90; // ahora diff está en [-45, +45]
+
+        // Perfil normalizado de inductancia L(θ) en [0.18, 1.0] (máximo en diff=0, mínimo en ±45°)
+        const normAlign = 0.5 * (1 + Math.cos((diff / 45) * Math.PI));
+        const L_norm = 0.18 + 0.82 * normAlign;
+        // Reluctancia R(θ) inversamente proporcional a L(θ)
+        const R_norm = 0.18 / L_norm; // en [0.18, 1.0]
+
+        // Ventana de excitación electrónica según modo
+        let active = false;
+        let currentNorm = 0;
+        if (srgState.mode === 'generator') {
+          // Excitar justo alrededor de la alineación y mantener corriente mientras el diente se aleja (diff de -3° a +30°)
+          if (diff >= -3 && diff <= 30) {
+            active = true;
+            // Rampa rápida de magnetización y mantenimiento/caída al entregar energía al bus 270V
+            const progress = (diff + 3) / 33;
+            const envelope = progress < 0.2 ? (progress / 0.2) : (1 - 0.35 * ((progress - 0.2) / 0.8));
+            currentNorm = envelope * (srgState.loadPct / 100);
+          }
+        } else {
+          // Modo motor: excitar mientras el diente se acerca (diff de -32° a -1°)
+          if (diff >= -32 && diff <= -1) {
+            active = true;
+            const progress = (diff + 32) / 31;
+            const envelope = progress < 0.25 ? (progress / 0.25) : (progress > 0.85 ? (1 - progress) / 0.15 : 1);
+            currentNorm = envelope * (srgState.loadPct / 100);
+          }
+        }
+
+        return {
+          ...p,
+          relDeg: diff,
+          L_norm,
+          R_norm,
+          active,
+          currentNorm
+        };
+      });
+    }
+
+    function drawSrgRotorCanvas(phases) {
+      const setup = setupCanvasDPI(document.getElementById('canvas-srg-rotor'));
+      if (!setup) return;
+      const { ctx, w, h } = setup;
+
+      ctx.clearRect(0, 0, w, h);
+
+      const cx = w * 0.5;
+      const cy = h * 0.52;
+      const maxR = Math.min(w, h) * 0.43;
+
+      const statorOuterR = maxR;
+      const statorYokeInnerR = maxR * 0.80;
+      const statorPoleInnerR = maxR * 0.53;
+      const airGap = maxR * 0.022;
+      const rotorOuterR = statorPoleInnerR - airGap;
+      const rotorCoreR = maxR * 0.31;
+      const shaftR = maxR * 0.11;
+
+      // 1. Fondo técnico sutil (retícula polar)
+      ctx.save();
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.06)';
+      ctx.lineWidth = 1;
+      for (let r = maxR * 0.25; r <= maxR * 1.1; r += maxR * 0.25) {
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // 2. Cuerpo del Estator (Acero laminado oscuro)
+      ctx.save();
+      ctx.fillStyle = '#1e293b';
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(cx, cy, statorOuterR, 0, Math.PI * 2);
+      ctx.arc(cx, cy, statorYokeInnerR, 0, Math.PI * 2, true);
+      ctx.fill();
+      ctx.stroke();
+
+      // 6 Polos salientes del estator (a 0°, 60°, 120°, 180°, 240°, 300°)
+      const poleSpanRad = (24 * Math.PI) / 180;
+      for (let i = 0; i < 6; i++) {
+        const ang = (i * 60 * Math.PI) / 180;
+        const phaseIdx = i % 3;
+        const phase = phases[phaseIdx];
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(ang);
+
+        // Polo de acero del estator
+        ctx.fillStyle = phase.active ? '#2b3b55' : '#1e293b';
+        ctx.strokeStyle = phase.active ? phase.color : '#475569';
+        ctx.lineWidth = phase.active ? 2 : 1.5;
+
+        ctx.beginPath();
+        ctx.arc(0, 0, statorYokeInnerR + 2, -poleSpanRad / 2, poleSpanRad / 2);
+        ctx.arc(0, 0, statorPoleInnerR, poleSpanRad / 2, -poleSpanRad / 2, true);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Bobinados de cobre alrededor del polo (2 bloques laterales)
+        const coilInner = statorPoleInnerR + (statorYokeInnerR - statorPoleInnerR) * 0.16;
+        const coilOuter = statorYokeInnerR - (statorYokeInnerR - statorPoleInnerR) * 0.14;
+        const coilThick = maxR * 0.055;
+        const halfPoleY = Math.sin(poleSpanRad / 2) * statorPoleInnerR;
+
+        // Color del cobre (brilla en ámbar/naranja cuando conduce corriente)
+        const coilFill = phase.active
+          ? `rgba(245, 158, 11, ${0.45 + 0.55 * phase.currentNorm})`
+          : '#78350f';
+        const coilStroke = phase.active ? '#fbbf24' : '#92400e';
+
+        ctx.fillStyle = coilFill;
+        ctx.strokeStyle = coilStroke;
+        ctx.lineWidth = 1.5;
+
+        // Bobina superior del polo
+        ctx.beginPath();
+        ctx.roundRect(coilInner, -halfPoleY - coilThick, coilOuter - coilInner, coilThick, 4);
+        ctx.fill();
+        ctx.stroke();
+
+        // Bobina inferior del polo
+        ctx.beginPath();
+        ctx.roundRect(coilInner, halfPoleY, coilOuter - coilInner, coilThick, 4);
+        ctx.fill();
+        ctx.stroke();
+
+        // Etiqueta de Fase (A, B, C, A', B', C')
+        const labelR = statorOuterR - (statorOuterR - statorYokeInnerR) * 0.5;
+        ctx.rotate(-ang); // mantener texto horizontal
+        const lx = Math.cos(ang) * labelR;
+        const ly = Math.sin(ang) * labelR;
+        ctx.fillStyle = phase.active ? '#ffffff' : '#94a3b8';
+        ctx.font = 'bold 12px Consolas, monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        const labelTxt = i < 3 ? phase.short : phase.short + "'";
+        ctx.fillText(labelTxt, lx, ly);
+
+        ctx.restore();
+      }
+      ctx.restore();
+
+      // 3. Rotor de 4 Dientes Salientes (100% acero laminado pasivo, sin imanes ni cobre)
+      const rotorRad = (srgState.rotorAngleDeg * Math.PI) / 180;
+      const toothSpanRad = (26 * Math.PI) / 180;
+
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(rotorRad);
+
+      // Núcleo central del rotor
+      ctx.fillStyle = '#334155';
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(0, 0, rotorCoreR, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // 4 Dientes salientes cada 90°
+      for (let t = 0; t < 4; t++) {
+        const tAng = (t * 90 * Math.PI) / 180;
+        ctx.save();
+        ctx.rotate(tAng);
+        ctx.fillStyle = '#475569';
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.arc(0, 0, rotorCoreR - 2, -toothSpanRad / 2, toothSpanRad / 2);
+        ctx.arc(0, 0, rotorOuterR, toothSpanRad / 2, -toothSpanRad / 2, true);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Marca visual de referencia en diente #1
+        if (t === 0) {
+          ctx.fillStyle = '#38bdf8';
+          ctx.beginPath();
+          ctx.arc(rotorOuterR - 10, 0, 3.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      // Eje mecánico central
+      ctx.fillStyle = '#0f172a';
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(0, 0, shaftR, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Chaveta en el eje para percibir rotación claramente
+      ctx.fillStyle = '#38bdf8';
+      ctx.fillRect(shaftR * 0.3, -2.5, shaftR * 0.65, 5);
+
+      ctx.restore();
+
+      // 4. Líneas de Flujo Magnético Φ cuando una fase está excitada
+      phases.forEach((phase, idx) => {
+        if (!phase.active || phase.currentNorm <= 0.05) return;
+
+        const baseAng = (idx * 60 * Math.PI) / 180;
+        const oppAng = baseAng + Math.PI;
+        // Diente alineado / cercano respecto al polo baseAng
+        const toothWorldAng = baseAng + (phase.relDeg * Math.PI) / 180;
+        const toothOppWorldAng = toothWorldAng + Math.PI;
+
+        ctx.save();
+        ctx.strokeStyle = `rgba(56, 189, 248, ${0.45 + 0.5 * phase.currentNorm})`;
+        ctx.lineWidth = 2 + 1.5 * phase.currentNorm;
+        ctx.setLineDash([6, 4]);
+        ctx.lineDashOffset = -(performance.now() * 0.04) % 20;
+
+        // Dos lazos simétricos de flujo cerrándose por la corona del estator, entrehierro y rotor
+        [-1, 1].forEach(side => {
+          const offset = side * 0.11;
+          const p1x = cx + Math.cos(baseAng + offset) * statorPoleInnerR;
+          const p1y = cy + Math.sin(baseAng + offset) * statorPoleInnerR;
+
+          const t1x = cx + Math.cos(toothWorldAng + offset * 0.7) * rotorOuterR;
+          const t1y = cy + Math.sin(toothWorldAng + offset * 0.7) * rotorOuterR;
+
+          const midRx = cx + Math.cos(baseAng + side * 0.85) * (rotorCoreR * 0.55);
+          const midRy = cy + Math.sin(baseAng + side * 0.85) * (rotorCoreR * 0.55);
+
+          const t2x = cx + Math.cos(toothOppWorldAng - offset * 0.7) * rotorOuterR;
+          const t2y = cy + Math.sin(toothOppWorldAng - offset * 0.7) * rotorOuterR;
+
+          const p2x = cx + Math.cos(oppAng - offset) * statorPoleInnerR;
+          const p2y = cy + Math.sin(oppAng - offset) * statorPoleInnerR;
+
+          const yokeX = cx + Math.cos(baseAng + side * (Math.PI / 2)) * ((statorOuterR + statorYokeInnerR) * 0.5);
+          const yokeY = cy + Math.sin(baseAng + side * (Math.PI / 2)) * ((statorOuterR + statorYokeInnerR) * 0.5);
+
+          ctx.beginPath();
+          ctx.moveTo(p1x, p1y);
+          ctx.lineTo(t1x, t1y);
+          ctx.quadraticCurveTo(midRx, midRy, t2x, t2y);
+          ctx.lineTo(p2x, p2y);
+          ctx.quadraticCurveTo(yokeX, yokeY, p1x, p1y);
+          ctx.stroke();
+        });
+
+        ctx.restore();
+      });
+
+      // 5. Flecha indicadora de sentido de giro y flujo de energía
+      ctx.save();
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 1.5;
+      const arcR = rotorCoreR * 0.62;
+      ctx.beginPath();
+      ctx.arc(cx, cy, arcR, -0.7, 0.7);
+      ctx.stroke();
+      // Punta de flecha horaria
+      const tipX = cx + Math.cos(0.7) * arcR;
+      const tipY = cy + Math.sin(0.7) * arcR;
+      ctx.fillStyle = '#94a3b8';
+      ctx.beginPath();
+      ctx.moveTo(tipX, tipY);
+      ctx.lineTo(tipX - 6, tipY - 5);
+      ctx.lineTo(tipX + 2, tipY - 7);
+      ctx.closePath();
+      ctx.fill();
+
+      // Etiqueta superior informativa en el canvas
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = '600 12px Segoe UI, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText('Rotor: 100% Acero Laminado (Sin Imanes)', 14, 22);
+
+      const flowTxt = srgState.mode === 'generator'
+        ? 'Flujo Energía: Turbina (Mecánica) ➔ Bus 270 VDC'
+        : 'Flujo Energía: Bus 270 VDC ➔ Turbina (Arranque)';
+      ctx.fillStyle = srgState.mode === 'generator' ? '#10b981' : '#f59e0b';
+      ctx.textAlign = 'right';
+      ctx.fillText(flowTxt, w - 14, 22);
+      ctx.restore();
+    }
+
+    function drawSrgWavesCanvas(phases) {
+      const setup = setupCanvasDPI(document.getElementById('canvas-srg-waves'));
+      if (!setup) return;
+      const { ctx, w, h } = setup;
+
+      ctx.clearRect(0, 0, w, h);
+
+      const padL = 44;
+      const padR = 16;
+      const padT = 22;
+      const padB = 26;
+      const plotW = w - padL - padR;
+      const plotH = h - padT - padB;
+
+      // Ejes y cuadrícula
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 1;
+      for (let i = 0; i <= 4; i++) {
+        const y = padT + (plotH * i) / 4;
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(padL + plotW, y);
+        ctx.stroke();
+      }
+
+      // Dibujamos un ciclo eléctrico completo de la Fase A (-45° a +45° respecto al polo A)
+      const phaseA = phases[0];
+      const currentRel = phaseA.relDeg; // [-45, +45]
+
+      // Zona sombreada de operación (Motor: -32° a -1°, Generador: -3° a +30°)
+      const xStartGen = padL + ((-3 + 45) / 90) * plotW;
+      const xEndGen = padL + ((30 + 45) / 90) * plotW;
+      const xStartMot = padL + ((-32 + 45) / 90) * plotW;
+      const xEndMot = padL + ((-1 + 45) / 90) * plotW;
+
+      if (srgState.mode === 'generator') {
+        ctx.fillStyle = 'rgba(16, 185, 129, 0.13)';
+        ctx.fillRect(xStartGen, padT, xEndGen - xStartGen, plotH);
+      } else {
+        ctx.fillStyle = 'rgba(245, 158, 11, 0.13)';
+        ctx.fillRect(xStartMot, padT, xEndMot - xStartMot, plotH);
+      }
+
+      // Línea vertical de alineación máxima (θ = 0°)
+      const xAlign = padL + 0.5 * plotW;
+      ctx.strokeStyle = '#475569';
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(xAlign, padT);
+      ctx.lineTo(xAlign, padT + plotH);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Curva 1: Inductancia L(θ) (Cian)
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      for (let px = 0; px <= plotW; px += 2) {
+        const deg = -45 + (px / plotW) * 90;
+        const lVal = 0.18 + 0.82 * 0.5 * (1 + Math.cos((deg / 45) * Math.PI));
+        const y = padT + plotH * (1 - lVal);
+        if (px === 0) ctx.moveTo(padL + px, y);
+        else ctx.lineTo(padL + px, y);
+      }
+      ctx.stroke();
+
+      // Curva 2: Reluctancia magnética R(θ) (Púrpura punteada)
+      ctx.strokeStyle = '#a855f7';
+      ctx.lineWidth = 1.8;
+      ctx.setLineDash([5, 3]);
+      ctx.beginPath();
+      for (let px = 0; px <= plotW; px += 2) {
+        const deg = -45 + (px / plotW) * 90;
+        const lVal = 0.18 + 0.82 * 0.5 * (1 + Math.cos((deg / 45) * Math.PI));
+        const rVal = 0.18 / lVal;
+        const y = padT + plotH * (1 - rVal);
+        if (px === 0) ctx.moveTo(padL + px, y);
+        else ctx.lineTo(padL + px, y);
+      }
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Curva 3: Pulso de Corriente Fase A i_A(θ) (Ámbar)
+      ctx.strokeStyle = '#f59e0b';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      for (let px = 0; px <= plotW; px += 2) {
+        const deg = -45 + (px / plotW) * 90;
+        let cur = 0;
+        if (srgState.mode === 'generator' && deg >= -3 && deg <= 30) {
+          const prog = (deg + 3) / 33;
+          cur = (prog < 0.2 ? prog / 0.2 : 1 - 0.35 * ((prog - 0.2) / 0.8)) * (srgState.loadPct / 100);
+        } else if (srgState.mode === 'motor' && deg >= -32 && deg <= -1) {
+          const prog = (deg + 32) / 31;
+          cur = (prog < 0.25 ? prog / 0.25 : (prog > 0.85 ? (1 - prog) / 0.15 : 1)) * (srgState.loadPct / 100);
+        }
+        const y = padT + plotH * (1 - cur * 0.9);
+        if (px === 0) ctx.moveTo(padL + px, y);
+        else ctx.lineTo(padL + px, y);
+      }
+      ctx.stroke();
+
+      // Cursor vertical móvil de posición actual del diente respecto a Fase A
+      const cursorX = padL + ((currentRel + 45) / 90) * plotW;
+      ctx.strokeStyle = '#10b981';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(cursorX, padT);
+      ctx.lineTo(cursorX, padT + plotH);
+      ctx.stroke();
+
+      // Punto sobre curva L(θ)
+      const cursorY = padT + plotH * (1 - phaseA.L_norm);
+      ctx.fillStyle = '#38bdf8';
+      ctx.beginPath();
+      ctx.arc(cursorX, cursorY, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Etiquetas de ejes y leyenda interna
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '11px Consolas, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('Acercándose (dL/dθ > 0)', padL + plotW * 0.23, h - 8);
+      ctx.fillText('Alineado (0°)', xAlign, h - 8);
+      ctx.fillText('Alejándose (dL/dθ < 0)', padL + plotW * 0.77, h - 8);
+
+      // Leyenda superior compacta
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#38bdf8';
+      ctx.fillText('— L(θ) Inductancia', padL, 14);
+      ctx.fillStyle = '#a855f7';
+      ctx.fillText('--- ℛ(θ) Reluctancia', padL + 135, 14);
+      ctx.fillStyle = '#f59e0b';
+      ctx.fillText('— i_A(θ) Corriente Fase', padL + 275, 14);
+    }
+
+    /* =========================================================================
+       SIMULACIÓN 2: REGULACIÓN DE BUS A 270 VDC ANTE VARIACIÓN DE RPM
+       ========================================================================= */
+    const busState = {
+      throttlePct: 65, // 25% a 100%
+      baseLoadKw: 95,
+      stepLoadKw: 0,
+      stepTimer: 0,
+      zoomRipple: false,
+      simTime: 0,
+      vBusActual: 270.0
+    };
+
+    function setFlightPreset(preset) {
+      document.querySelectorAll('#panel-bus .btn-row .btn').forEach(b => b.classList.remove('active-preset'));
+      let pct = 65;
+      if (preset === 'idle') {
+        pct = 30;
+        document.getElementById('preset-idle').classList.add('active-preset');
+      } else if (preset === 'cruise') {
+        pct = 65;
+        document.getElementById('preset-cruise').classList.add('active-preset');
+      } else if (preset === 'ab') {
+        pct = 100;
+        document.getElementById('preset-ab').classList.add('active-preset');
+      }
+      busState.throttlePct = pct;
+      document.getElementById('bus-rpm-slider').value = pct;
+      updateBusTelemetry();
+    }
+
+    function onBusSliderChange() {
+      document.querySelectorAll('#panel-bus .btn-row .btn').forEach(b => b.classList.remove('active-preset'));
+      busState.throttlePct = Number(document.getElementById('bus-rpm-slider').value);
+      updateBusTelemetry();
+    }
+
+    function triggerLoadStep() {
+      busState.stepLoadKw = 110; // Escalón de +110 kW (superficies EHA + pulso Radar AESA)
+      busState.stepTimer = 2.6; // segundos de duración del pulso
+      // Pequeño transitorio inicial que la GCU corrige en milisegundos
+      busState.vBusActual = 266.8;
+      const btn = document.getElementById('btn-eha-pulse');
+      btn.classList.add('danger-active');
+      updateBusTelemetry();
+    }
+
+    function toggleRippleZoom() {
+      busState.zoomRipple = !busState.zoomRipple;
+      const btn = document.getElementById('btn-zoom-ripple');
+      btn.classList.toggle('active-preset', busState.zoomRipple);
+      btn.textContent = busState.zoomRipple ? '🔍 Vista Completa (0-650V)' : '🔍 Zoom Rizado Bus (265-275V)';
+    }
+
+    function getBusPhysics() {
+      // RPM del generador: de 7,500 RPM (25%) a 30,000 RPM (100%)
+      const rpm = Math.round(busState.throttlePct * 300);
+      // Frecuencia eléctrica trifásica (ej. 2 polos/pares equivalentes): de 250 Hz a 1,000 Hz
+      const freqHz = Math.round(busState.throttlePct * 10);
+      // Tensión alterna pico generada E = k * Φ * ω: proporcional a RPM (de 160 V pico a 640 V pico)
+      // Nota: En régimen muy bajo (25%), el rectificador elevador/buck-boost activo o excitación mantiene 270V
+      const vAcPeak = Math.round(busState.throttlePct * 6.4);
+      // Tensión rectificada bruta disponible antes de recortar PWM
+      const vRawDc = Math.max(285, vAcPeak * 0.95);
+      // Ciclo de trabajo (Duty Cycle) de la GCU para mantener 270.0 VDC constantes
+      const dutyCycle = Math.min(0.96, 270.0 / vRawDc);
+      // Frecuencia del rizado en puente trifásico = 6 * f
+      const rippleFreqHz = freqHz * 6;
+      const totalLoadKw = busState.baseLoadKw + busState.stepLoadKw;
+      // Amplitud pico a pico del rizado disminuye con la frecuencia 6*f y sube con la carga
+      const rippleVpp = Math.max(0.28, (totalLoadKw / 100) * (420 / freqHz));
+
+      return {
+        rpm,
+        freqHz,
+        vAcPeak,
+        vRawDc,
+        dutyCycle,
+        rippleFreqHz,
+        totalLoadKw,
+        rippleVpp
+      };
+    }
+
+    function updateBusTelemetry() {
+      const p = getBusPhysics();
+      document.getElementById('bus-rpm-display').textContent = `${p.rpm.toLocaleString('es-ES')} RPM (${busState.throttlePct}%)`;
+      document.getElementById('bus-load-display').textContent = p.stepLoadKw > 0
+        ? `${p.totalLoadKw} kW (⚡ Maniobra EHA + Radar)`
+        : `${p.totalLoadKw} kW (Crucero Nominal)`;
+
+      document.getElementById('telem-freq').textContent = `${p.freqHz} Hz`;
+      document.getElementById('telem-vac').textContent = `${p.vAcPeak} V`;
+      document.getElementById('telem-duty').textContent = `${(p.dutyCycle * 100).toFixed(1)} %`;
+      document.getElementById('telem-ripple-f').textContent = `${p.rippleFreqHz.toLocaleString('es-ES')} Hz`;
+      document.getElementById('telem-ripple-v').textContent = `${p.rippleVpp.toFixed(2)} V`;
+      document.getElementById('telem-vdc').textContent = `${busState.vBusActual.toFixed(1)} V`;
+
+      const badge = document.getElementById('bus-status-badge');
+      badge.textContent = `BUS ESTABLE: ${busState.vBusActual.toFixed(1)} VDC`;
+    }
+
+    function drawBusDiagramCanvas(p) {
+      const setup = setupCanvasDPI(document.getElementById('canvas-bus-diagram'));
+      if (!setup) return;
+      const { ctx, w, h } = setup;
+      ctx.clearRect(0, 0, w, h);
+
+      const blocks = [
+        {
+          title: '1. TURBINA MOTOR',
+          sub: `${p.rpm.toLocaleString('es-ES')} RPM`,
+          detail: 'Acoplamiento directo (Sin IDG)',
+          color: '#94a3b8'
+        },
+        {
+          title: '2. GENERADOR 3~',
+          sub: `${p.vAcPeak} Vpk / ${p.freqHz} Hz`,
+          detail: 'Frecuencia y amplitud variables',
+          color: '#38bdf8'
+        },
+        {
+          title: '3. RECTIFICADOR PWM',
+          sub: `Duty GCU: ${(p.dutyCycle * 100).toFixed(1)}%`,
+          detail: 'IGBT recorta exceso de tensión',
+          color: '#f59e0b'
+        },
+        {
+          title: '4. FILTRO LC (6·f)',
+          sub: `Rizado ${p.rippleFreqHz} Hz`,
+          detail: `ΔV = ${p.rippleVpp.toFixed(2)} Vpp`,
+          color: '#a855f7'
+        },
+        {
+          title: '5. BUS PRINCIPAL CC',
+          sub: `${busState.vBusActual.toFixed(1)} VDC`,
+          detail: `Carga: ${p.totalLoadKw} kW (EHA/Radar)`,
+          color: '#10b981'
+        }
+      ];
+
+      const padX = 18;
+      const gap = Math.max(14, w * 0.025);
+      const boxW = (w - padX * 2 - gap * (blocks.length - 1)) / blocks.length;
+      const boxH = 92;
+      const boxY = 22;
+
+      // Flujo animado de partículas entre bloques
+      const flowSpeed = (0.5 + busState.throttlePct / 60) * 80;
+      const dashOffset = -(busState.simTime * flowSpeed) % 16;
+
+      blocks.forEach((b, i) => {
+        const bx = padX + i * (boxW + gap);
+
+        // Conector hacia el siguiente bloque
+        if (i < blocks.length - 1) {
+          const x1 = bx + boxW;
+          const x2 = bx + boxW + gap;
+          const midY = boxY + boxH / 2;
+
+          ctx.save();
+          ctx.strokeStyle = b.color;
+          ctx.lineWidth = 3;
+          ctx.setLineDash([8, 6]);
+          ctx.lineDashOffset = dashOffset;
+          ctx.beginPath();
+          ctx.moveTo(x1, midY);
+          ctx.lineTo(x2, midY);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Caja del bloque
+        ctx.save();
+        ctx.fillStyle = '#0f172a';
+        ctx.strokeStyle = b.color;
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.roundRect(bx, boxY, boxW, boxH, 8);
+        ctx.fill();
+        ctx.stroke();
+
+        // Barra superior de color
+        ctx.fillStyle = b.color;
+        ctx.beginPath();
+        ctx.roundRect(bx, boxY, boxW, 5, [8, 8, 0, 0]);
+        ctx.fill();
+
+        // Textos dentro del bloque
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = 'bold 10px Segoe UI, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(b.title, bx + boxW / 2, boxY + 23, boxW - 10);
+
+        ctx.fillStyle = b.color;
+        ctx.font = 'bold 14px Consolas, monospace';
+        ctx.fillText(b.sub, bx + boxW / 2, boxY + 48, boxW - 10);
+
+        ctx.fillStyle = '#cbd5e1';
+        ctx.font = '10.5px Segoe UI, sans-serif';
+        ctx.fillText(b.detail, bx + boxW / 2, boxY + 72, boxW - 10);
+        ctx.restore();
+      });
+
+      // Lazo de realimentación inferior (GCU sensando 270 VDC -> controlando Rectificador PWM)
+      const rectCenterX = padX + 2 * (boxW + gap) + boxW / 2;
+      const busCenterX = padX + 4 * (boxW + gap) + boxW / 2;
+      const loopY = boxY + boxH + 34;
+
+      ctx.save();
+      ctx.strokeStyle = '#10b981';
+      ctx.lineWidth = 1.8;
+      ctx.setLineDash([5, 4]);
+      ctx.lineDashOffset = -dashOffset;
+      ctx.beginPath();
+      ctx.moveTo(busCenterX, boxY + boxH);
+      ctx.lineTo(busCenterX, loopY);
+      ctx.lineTo(rectCenterX, loopY);
+      ctx.lineTo(rectCenterX, boxY + boxH + 4);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Flecha entrando al rectificador
+      ctx.fillStyle = '#10b981';
+      ctx.beginPath();
+      ctx.moveTo(rectCenterX, boxY + boxH + 1);
+      ctx.lineTo(rectCenterX - 5, boxY + boxH + 9);
+      ctx.lineTo(rectCenterX + 5, boxY + boxH + 9);
+      ctx.closePath();
+      ctx.fill();
+
+      // Etiqueta del lazo GCU
+      const midLoopX = (rectCenterX + busCenterX) / 2;
+      ctx.fillStyle = '#080d17';
+      ctx.fillRect(midLoopX - 155, loopY - 10, 310, 20);
+      ctx.strokeStyle = '#10b981';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(midLoopX - 155, loopY - 10, 310, 20);
+
+      ctx.fillStyle = '#10b981';
+      ctx.font = 'bold 11px Consolas, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('LAZO REALIMENTACIÓN GCU: Sense 270V ➔ Ajuste Duty PWM', midLoopX, loopY + 4);
+      ctx.restore();
+    }
+
+    function drawBusScopeCanvas(p) {
+      const setup = setupCanvasDPI(document.getElementById('canvas-bus-scope'));
+      if (!setup) return;
+      const { ctx, w, h } = setup;
+      ctx.clearRect(0, 0, w, h);
+
+      const padL = 52;
+      const padR = 16;
+      const gapY = 18;
+      const chH = (h - 28 - gapY * 2) / 3;
+      const plotW = w - padL - padR;
+
+      // Escala temporal visual (muestra ~8 ms de ventana para apreciar bien cambio de frecuencia)
+      const timeWindowSec = 0.008;
+      const phaseScroll = busState.simTime * 18;
+
+      // =====================================================================
+      // CANAL 1: Tensión Alterna Trifásica Cruda del Generador (V_pico y f)
+      // =====================================================================
+      const y1Top = 14;
+      drawScopeGrid(ctx, padL, y1Top, plotW, chH, ['+650V', '0V', '-650V']);
+
+      const maxScaleV1 = 680;
+      const phaseColors = ['#38bdf8', 'rgba(56, 189, 248, 0.45)', 'rgba(56, 189, 248, 0.25)'];
+
+      [0, (2 * Math.PI) / 3, (4 * Math.PI) / 3].forEach((shift, idx) => {
+        ctx.strokeStyle = phaseColors[idx];
+        ctx.lineWidth = idx === 0 ? 2.2 : 1.3;
+        ctx.beginPath();
+        for (let px = 0; px <= plotW; px += 2) {
+          const t = (px / plotW) * timeWindowSec;
+          const omega = 2 * Math.PI * p.freqHz;
+          const v = p.vAcPeak * Math.sin(omega * t + phaseScroll + shift);
+          const y = y1Top + chH / 2 - (v / maxScaleV1) * (chH * 0.46);
+          if (px === 0) ctx.moveTo(padL + px, y);
+          else ctx.lineTo(padL + px, y);
+        }
+        ctx.stroke();
+      });
+
+      ctx.fillStyle = '#38bdf8';
+      ctx.font = 'bold 11px Consolas, monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText(`CH1 SALIDA GENERADOR 3~: ${p.vAcPeak} Vpk @ ${p.freqHz} Hz`, padL + 8, y1Top + 14);
+
+      // =====================================================================
+      // CANAL 2: Pulsos PWM del Rectificador Activo (Controlados por GCU)
+      // =====================================================================
+      const y2Top = y1Top + chH + gapY;
+      drawScopeGrid(ctx, padL, y2Top, plotW, chH, ['ON (1)', '', 'OFF (0)']);
+
+      // Frecuencia de conmutación PWM proporcional/alta respecto a 6*f
+      const pwmCyclesInWindow = Math.max(10, Math.round((p.rippleFreqHz * timeWindowSec) * 1.4));
+      ctx.strokeStyle = '#f59e0b';
+      ctx.fillStyle = 'rgba(245, 158, 11, 0.16)';
+      ctx.lineWidth = 2;
+
+      const yHigh = y2Top + chH * 0.18;
+      const yLow = y2Top + chH * 0.85;
+
+      ctx.beginPath();
+      for (let px = 0; px <= plotW; px += 1) {
+        const normX = px / plotW;
+        const cyclePos = ((normX * pwmCyclesInWindow) + (phaseScroll * 0.35)) % 1;
+        const isHigh = cyclePos < p.dutyCycle;
+        const y = isHigh ? yHigh : yLow;
+        if (px === 0) ctx.moveTo(padL + px, y);
+        else ctx.lineTo(padL + px, y);
+      }
+      ctx.stroke();
+
+      ctx.fillStyle = '#f59e0b';
+      ctx.fillText(`CH2 PUERTA IGBT RECTIFICADOR PWM: Duty Cycle D = ${(p.dutyCycle * 100).toFixed(1)}%`, padL + 8, y2Top + 14);
+
+      // =====================================================================
+      // CANAL 3: Bus Principal CC Filtrado (Clavado en 270.0 VDC)
+      // =====================================================================
+      const y3Top = y2Top + chH + gapY;
+      const labelsCh3 = busState.zoomRipple ? ['275V', '270V', '265V'] : ['350V', '270V', '0V'];
+      drawScopeGrid(ctx, padL, y3Top, plotW, chH, labelsCh3);
+
+      // Línea de referencia 270.0 VDC
+      const yRef270 = busState.zoomRipple
+        ? y3Top + chH * 0.5
+        : y3Top + chH * (1 - 270 / 350);
+
+      ctx.strokeStyle = 'rgba(16, 185, 129, 0.35)';
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(padL, yRef270);
+      ctx.lineTo(padL + plotW, yRef270);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Señal real del bus con rizado 6*f
+      ctx.strokeStyle = '#10b981';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      for (let px = 0; px <= plotW; px += 2) {
+        const t = (px / plotW) * timeWindowSec;
+        // Rizado rectificado de 6 pulsos (6 * f)
+        const rippleWave = Math.abs(Math.sin(Math.PI * 3 * p.freqHz * t + phaseScroll * 1.5)) - 0.5;
+        const vInstant = busState.vBusActual + rippleWave * p.rippleVpp;
+
+        let y;
+        if (busState.zoomRipple) {
+          // Rango 265V a 275V (10V totales en chH)
+          const norm = (vInstant - 265) / 10;
+          y = y3Top + chH * (1 - Math.max(0.05, Math.min(0.95, norm)));
+        } else {
+          // Rango 0V a 350V
+          const norm = vInstant / 350;
+          y = y3Top + chH * (1 - norm);
+        }
+
+        if (px === 0) ctx.moveTo(padL + px, y);
+        else ctx.lineTo(padL + px, y);
+      }
+      ctx.stroke();
+
+      ctx.fillStyle = '#10b981';
+      ctx.fillText(
+        `CH3 BUS PRINCIPAL CC: ${busState.vBusActual.toFixed(1)} VDC | Rizado ${p.rippleFreqHz} Hz (${p.rippleVpp.toFixed(2)} Vpp)`,
+        padL + 8,
+        y3Top + 14
+      );
+    }
+
+    function drawScopeGrid(ctx, x, y, w, h, yLabels) {
+      ctx.save();
+      ctx.fillStyle = '#060a12';
+      ctx.fillRect(x, y, w, h);
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(x, y, w, h);
+
+      // Divisiones horizontales
+      for (let i = 1; i < 4; i++) {
+        const gy = y + (h * i) / 4;
+        ctx.beginPath();
+        ctx.moveTo(x, gy);
+        ctx.lineTo(x + w, gy);
+        ctx.stroke();
+      }
+
+      // Divisiones verticales
+      for (let j = 1; j < 8; j++) {
+        const gx = x + (w * j) / 8;
+        ctx.beginPath();
+        ctx.moveTo(gx, y);
+        ctx.lineTo(gx, y + h);
+        ctx.stroke();
+      }
+
+      // Etiquetas eje Y
+      ctx.fillStyle = '#64748b';
+      ctx.font = '10px Consolas, monospace';
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(yLabels[0], x - 6, y + 8);
+      if (yLabels[1]) ctx.fillText(yLabels[1], x - 6, y + h / 2);
+      ctx.fillText(yLabels[2], x - 6, y + h - 8);
+      ctx.restore();
+    }
+
+    /* =========================================================================
+       BUCLE PRINCIPAL DE ANIMACIÓN (60 FPS)
+       ========================================================================= */
+    let lastTimestamp = performance.now();
+
+    function animate(now) {
+      const dt = Math.min(0.05, (now - lastTimestamp) / 1000);
+      lastTimestamp = now;
+
+      // Actualizar Simulación 1 (SRG)
+      if (!srgState.paused) {
+        // Escalamos la velocidad visual para que el ojo humano distinga la conmutación
+        // proporcionalmente al slider de RPM (5,000 a 30,000 RPM)
+        const visualDegPerSec = 35 + ((srgState.rpm - 5000) / 25000) * 195;
+        srgState.rotorAngleDeg = (srgState.rotorAngleDeg + visualDegPerSec * dt) % 360;
+      }
+
+      const phases = evaluateSrgPhases(srgState.rotorAngleDeg);
+      const activePhase = phases.find(p => p.active);
+
+      document.getElementById('srg-angle-val').textContent = srgState.rotorAngleDeg.toFixed(1) + '°';
+      document.getElementById('srg-phase-val').textContent = activePhase ? activePhase.name : 'CONMUTANDO';
+
+      const baseKw = Math.round((srgState.rpm / 30000) * (srgState.loadPct / 100) * 250);
+      const powerEl = document.getElementById('srg-power-val');
+      if (srgState.mode === 'generator') {
+        powerEl.textContent = `+${baseKw} kW`;
+        powerEl.style.color = 'var(--accent-emerald)';
+      } else {
+        powerEl.textContent = `-${Math.round(baseKw * 0.65)} kW`;
+        powerEl.style.color = 'var(--accent-amber)';
+      }
+
+      if (activeTab === 'srg') {
+        drawSrgRotorCanvas(phases);
+        drawSrgWavesCanvas(phases);
+      }
+
+      // Actualizar Simulación 2 (Bus 270 VDC)
+      busState.simTime += dt;
+
+      // Recuperación rápida de lazo cerrado GCU tras escalón de carga
+      if (busState.stepTimer > 0) {
+        busState.stepTimer -= dt;
+        if (busState.stepTimer <= 0) {
+          busState.stepLoadKw = 0;
+          busState.vBusActual = 271.9; // ligero sobreimpulso al soltar carga
+          document.getElementById('btn-eha-pulse').classList.remove('danger-active');
+        }
+      }
+      // Amortiguamiento exponencial hacia 270.0 VDC exactos (control PI de la GCU)
+      busState.vBusActual += (270.0 - busState.vBusActual) * Math.min(1, dt * 6.5);
+
+      const busPhys = getBusPhysics();
+      updateBusTelemetry();
+
+      if (activeTab === 'bus') {
+        drawBusDiagramCanvas(busPhys);
+        drawBusScopeCanvas(busPhys);
+      }
+
+      requestAnimationFrame(animate);
+    }
+
+    // Inicialización al cargar ventana
+    window.addEventListener('DOMContentLoaded', () => {
+      resizeAllCanvases();
+      updateSrgParams();
+      updateBusTelemetry();
+      requestAnimationFrame(animate);
+    });
+  </script>
+</body>
+</html>

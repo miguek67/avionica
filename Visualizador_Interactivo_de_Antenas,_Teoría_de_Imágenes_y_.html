@@ -1,0 +1,3072 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="nocturne">
+  <title>Atlas Espacial de Antenas y Propagación</title>
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..700;1,400..600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+
+      /* Page and surfaces: Prussian midnight steps */
+      --background: #0a101d;
+      --surface-container-low: #0e1626;
+      --surface-container: #111b2e;
+      --surface-container-high: #17243c;
+
+      /* Text */
+      --on-surface: #f2ece1;
+      --on-surface-variant: #9ba8bf;
+
+      /* Borders */
+      --outline: #384d73;
+      --outline-variant: #21304d;
+
+      /* Accents */
+      --primary: #dfaa5b;
+      --on-primary: #0a101d;
+      --primary-container: #2b261c;
+      --on-primary-container: #f5dcb0;
+      --secondary: #687a99;
+      --tertiary: #7cc4e8;
+      --error: #f27474;
+      --on-error: #1a0606;
+
+      /* Data series */
+      --data-1: #dfaa5b;
+      --data-2: #7cc4e8;
+      --data-3: #52d19c;
+      --data-4: #e07a5f;
+      --data-context: #4a5d80;
+
+      /* Fonts */
+      --font-headline: 'EB Garamond', serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+      --font-label: 'JetBrains Mono', monospace;
+
+      /* Shape */
+      --rounded: 0.25rem;
+      --rounded-lg: 0.375rem;
+      --rounded-full: 9999px;
+
+      /* Style effects */
+      --hairline: 1px solid var(--outline-variant);
+      --hairline-strong: 1px solid var(--outline);
+      --panel-highlight: inset 0 1px 0 rgba(242, 236, 225, 0.05);
+      --brass-glow: radial-gradient(circle at 88% 12%, rgba(223, 170, 91, 0.08), transparent 45%);
+      --heading-tracking: -0.015em;
+      --label-tracking: 0.06em;
+      --sky-tint: color-mix(in srgb, var(--tertiary) 12%, transparent);
+      --brass-tint: color-mix(in srgb, var(--primary) 14%, transparent);
+      --mint-tint: color-mix(in srgb, var(--data-3) 12%, transparent);
+      --coral-tint: color-mix(in srgb, var(--data-4) 12%, transparent);
+
+      /* Shared semantic tokens */
+      --positive: #52d19c;
+      --warning: #dfaa5b;
+      --focus: #dfaa5b;
+
+      /* Canvas rgba helpers derived via tokens */
+      --canvas-grid: rgba(56, 77, 115, 0.38);
+      --canvas-grid-soft: rgba(33, 48, 77, 0.55);
+      --canvas-ground: rgba(124, 196, 232, 0.14);
+      --canvas-ground-edge: rgba(124, 196, 232, 0.55);
+      --canvas-brass-fill: rgba(223, 170, 91, 0.22);
+      --canvas-sky-fill: rgba(124, 196, 232, 0.14);
+      --canvas-mint-fill: rgba(82, 209, 156, 0.18);
+      --canvas-coral-fill: rgba(224, 122, 95, 0.18);
+      --canvas-ghost: rgba(155, 168, 191, 0.32);
+
+      /* Type scale (Narrative) */
+      --display-size: clamp(2.5rem, 1.4rem + 4vw, 4.35rem);
+      --headline-size: clamp(1.75rem, 1.2rem + 2vw, 2.55rem);
+      --subhead-size: clamp(1.1875rem, 1.05rem + 0.55vw, 1.45rem);
+      --body-size: clamp(1.03rem, 0.98rem + 0.2vw, 1.125rem);
+      --label-size: clamp(0.75rem, 0.72rem + 0.12vw, 0.8125rem);
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-medium: 320ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.62;
+      -webkit-font-smoothing: antialiased;
+      scroll-behavior: smooth;
+    }
+    header { position: static !important; }
+
+    .page-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-2xl);
+      padding: var(--space-xl) var(--space-lg) var(--space-3xl);
+      max-width: 1260px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Typography helpers */
+    h1, h2, h3, h4 {
+      font-family: var(--font-headline);
+      font-weight: 500;
+      letter-spacing: var(--heading-tracking);
+      color: var(--on-surface);
+      margin: 0;
+    }
+
+    p {
+      margin: 0 0 var(--space-md) 0;
+      max-width: 65ch;
+      color: var(--on-surface);
+    }
+
+    .prose-muted {
+      color: var(--on-surface-variant);
+    }
+
+    .title {
+      font-size: var(--display-size);
+      line-height: 1.06;
+    }
+    .title em, .section-title em {
+      font-style: italic;
+      font-weight: 400;
+      color: var(--primary);
+    }
+
+    .section-title {
+      font-size: var(--headline-size);
+      line-height: 1.12;
+      max-width: 28ch;
+    }
+
+    .panel-title {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 500;
+      line-height: 1.2;
+      color: var(--on-surface);
+    }
+
+    .deck-brass {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--primary);
+      margin-top: var(--space-sm);
+    }
+
+    .coord-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--tertiary);
+    }
+
+    .mono-num {
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+      font-weight: 500;
+    }
+
+    /* Hero header */
+    .hero-header {
+      background-color: var(--background);
+      background-image: var(--brass-glow);
+      border-bottom: var(--hairline);
+      padding: var(--space-2xl) var(--space-lg) var(--space-xl);
+    }
+
+    .hero-inner {
+      max-width: 1260px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+      gap: var(--space-xl);
+      align-items: end;
+    }
+
+    .hero-lede {
+      margin-top: var(--space-md);
+      color: var(--on-surface-variant);
+      font-size: var(--body-size);
+      max-width: 60ch;
+    }
+
+    /* Chapter anchor index */
+    .atlas-index {
+      display: grid;
+      gap: var(--space-sm);
+      border-left: var(--hairline);
+      padding-left: var(--space-lg);
+    }
+
+    .index-link {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: var(--space-sm);
+      align-items: baseline;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      text-decoration: none;
+      color: var(--on-surface);
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+      min-height: 44px;
+    }
+    .index-link:hover {
+      background-color: var(--surface-container);
+      color: var(--primary);
+    }
+    .index-num {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--tertiary);
+    }
+    .index-text {
+      font-size: 0.95rem;
+      line-height: 1.35;
+    }
+
+    /* Sections */
+    .chapter {
+      display: grid;
+      gap: var(--space-lg);
+      padding-top: var(--space-lg);
+      border-top: var(--hairline);
+      opacity: 1;
+      transform: translateY(0);
+      transition: opacity var(--dur-long) var(--ease-out), transform var(--dur-long) var(--ease-out);
+    }
+    .chapter:first-child {
+      border-top: none;
+      padding-top: 0;
+    }
+
+    .chapter-head {
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    .chapter-intro-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: var(--space-xl);
+      align-items: start;
+    }
+
+    /* Midnight Panels */
+    .panel {
+      background: var(--surface-container);
+      border: var(--hairline);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+      align-content: start;
+    }
+
+    .panel-low {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+    }
+
+    .observation-well {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Formula callout */
+    .formula-box {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-left: 2px solid var(--primary);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    .formula-expr {
+      font-family: var(--font-label);
+      font-size: 0.95rem;
+      color: var(--on-surface);
+      line-height: 1.5;
+      overflow-x: auto;
+    }
+    .formula-note {
+      font-size: 0.88rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    /* Lab two-column layouts */
+    .lab-grid-asymmetric {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: var(--space-lg);
+      align-items: stretch;
+    }
+
+    .lab-grid-equal {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-lg);
+      align-items: stretch;
+    }
+
+    /* Controls bar */
+    .controls-panel {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      align-items: end;
+    }
+
+    .control-group {
+      display: grid;
+      gap: var(--space-xs);
+      flex: 1 1 220px;
+    }
+
+    .control-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+      display: flex;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    .control-val {
+      color: var(--primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Buttons & Segmented controls */
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+
+    button {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      letter-spacing: 0.03em;
+      border-radius: var(--rounded);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+    }
+
+    button:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border: 1px solid var(--primary);
+    }
+    .btn-primary:hover {
+      background: var(--on-primary-container);
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--on-surface);
+      border: var(--hairline-strong);
+    }
+    .btn-secondary:hover {
+      background: var(--surface-container-high);
+      border-color: var(--tertiary);
+    }
+
+    .btn-toggle {
+      background: var(--background);
+      color: var(--on-surface-variant);
+      border: var(--hairline-strong);
+    }
+    .btn-toggle:hover {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+    .btn-toggle[aria-pressed="true"] {
+      background: var(--brass-tint);
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+
+    .btn-toggle-sky[aria-pressed="true"] {
+      background: var(--sky-tint);
+      color: var(--tertiary);
+      border-color: var(--tertiary);
+    }
+
+    .btn-toggle-mint[aria-pressed="true"] {
+      background: var(--mint-tint);
+      color: var(--data-3);
+      border-color: var(--data-3);
+    }
+
+    /* Range sliders */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 44px;
+      background: transparent;
+      cursor: pointer;
+      margin: 0;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 4px;
+      background: var(--outline-variant);
+      border-radius: var(--rounded-full);
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: var(--rounded-full);
+      background: var(--primary);
+      border: 2px solid var(--background);
+      margin-top: -7px;
+      box-shadow: 0 0 0 1px var(--primary);
+    }
+    input[type="range"]::-moz-range-track {
+      height: 4px;
+      background: var(--outline-variant);
+      border-radius: var(--rounded-full);
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: var(--rounded-full);
+      background: var(--primary);
+      border: 2px solid var(--background);
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      background: var(--sky-tint);
+      color: var(--tertiary);
+      border: 1px solid color-mix(in srgb, var(--tertiary) 35%, transparent);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: 0.03em;
+    }
+    .badge-brass {
+      background: var(--brass-tint);
+      color: var(--primary);
+      border-color: color-mix(in srgb, var(--primary) 35%, transparent);
+    }
+    .badge-mint {
+      background: var(--mint-tint);
+      color: var(--data-3);
+      border-color: color-mix(in srgb, var(--data-3) 35%, transparent);
+    }
+    .badge-coral {
+      background: var(--coral-tint);
+      color: var(--data-4);
+      border-color: color-mix(in srgb, var(--data-4) 35%, transparent);
+    }
+
+    /* Metric strip */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .metric-card {
+      background: var(--surface-container);
+      border: var(--hairline);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+      align-content: start;
+    }
+
+    .metric-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: var(--label-tracking);
+      color: var(--on-surface-variant);
+    }
+
+    .metric-value {
+      font-family: var(--font-headline);
+      font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem);
+      font-weight: 500;
+      line-height: 1.1;
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .metric-sub {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--tertiary);
+    }
+
+    /* Canvas containers */
+    .canvas-stage {
+      width: 100%;
+      min-height: 360px;
+      height: 390px;
+      position: relative;
+      display: block;
+    }
+
+    .canvas-stage-tall {
+      width: 100%;
+      min-height: 380px;
+      height: 410px;
+      position: relative;
+      display: block;
+    }
+
+    canvas.viz-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    canvas.orbit-canvas {
+      cursor: grab;
+      touch-action: none;
+    }
+    canvas.orbit-canvas:active {
+      cursor: grabbing;
+    }
+
+    .panel-header-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .legend-inline {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .swatch-brass { background: var(--data-1); }
+    .swatch-sky { background: var(--data-2); }
+    .swatch-mint { background: var(--data-3); }
+    .swatch-coral { background: var(--data-4); }
+    .swatch-context { background: var(--data-context); }
+
+    .view-presets {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .mini-btn {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      font-size: var(--label-size);
+    }
+
+    .drag-hint {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+
+    /* Comparison table */
+    .table-wrap {
+      overflow-x: auto;
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      background: var(--surface-container);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+    th, td {
+      padding: var(--space-md);
+      border-bottom: var(--hairline);
+      vertical-align: top;
+    }
+    tr:last-child td {
+      border-bottom: none;
+    }
+    th {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--tertiary);
+      background: var(--surface-container-low);
+    }
+    td {
+      font-size: 0.95rem;
+      color: var(--on-surface);
+    }
+    td.num-col, th.num-col {
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    /* Container queries for panel layouts */
+    .panel-container { container-type: inline-size; }
+    @container (max-width: 440px) {
+      .canvas-stage, .canvas-stage-tall {
+        min-height: 310px;
+        height: 320px;
+      }
+    }
+
+    /* Footer */
+    .site-footer {
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: var(--space-xl) var(--space-lg) var(--space-2xl);
+      border-top: var(--hairline);
+      color: var(--on-surface-variant);
+      font-size: 0.9rem;
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    /* Responsive breakpoints */
+    @media (max-width: 960px) {
+      .hero-inner,
+      .chapter-intro-grid,
+      .lab-grid-asymmetric,
+      .lab-grid-equal {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .atlas-index {
+        border-left: none;
+        border-top: var(--hairline);
+        padding-left: 0;
+        padding-top: var(--space-md);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md);
+        gap: var(--space-xl);
+      }
+      .hero-header {
+        padding: var(--space-xl) var(--space-md) var(--space-lg);
+      }
+      .panel {
+        padding: var(--space-md);
+      }
+      .controls-panel {
+        padding: var(--space-md);
+      }
+      .canvas-stage, .canvas-stage-tall {
+        min-height: 300px;
+        height: 310px;
+      }
+    }
+
+    /* Reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="hero-header">
+    <div class="hero-inner">
+      <div>
+        <div class="coord-label">RADIONAVEGACIÓN Y ANTENAS · ATLAS DE PROPAGACIÓN</div>
+        <h1 class="title">Geometría del <em>Campo</em> Radiado</h1>
+        <p class="deck-brass">IMÁGENES CONDUCTORAS · CARDIOIDE ADF · ARRAYS DE MEDIA LONGITUD DE ONDA</p>
+        <p class="hero-lede">
+          En las radiocomunicaciones aeronáuticas, la forma en que una antena concentra o anula la energía en el espacio depende de tres geometrías fundamentales: la reflexión de corrientes frente a un plano conductor, la suma en fase de diagramas ortogonales y la interferencia entre dos fuentes separadas medio ciclo espacial.
+        </p>
+      </div>
+
+      <nav class="atlas-index" aria-label="Capítulos del atlas">
+        <a class="index-link" href="#cap-imagenes">
+          <span class="index-num">01</span>
+          <span class="index-text">Teoría de imágenes sobre plano conductor y monopolo λ/4</span>
+        </a>
+        <a class="index-link" href="#cap-cardioide">
+          <span class="index-num">02</span>
+          <span class="index-text">Antena ADF de cuadro y formación del diagrama cardioide</span>
+        </a>
+        <a class="index-link" href="#cap-array">
+          <span class="index-num">03</span>
+          <span class="index-text">Array de dos dipolos separados λ/2 en fase y contrafase</span>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page-grid">
+
+    <!-- =========================================================
+         CAPÍTULO 01: TEORÍA DE IMÁGENES Y MONOPOLO LAMBDA/4
+         ========================================================= -->
+    <section class="chapter" id="cap-imagenes" aria-labelledby="h-cap-1">
+      <div class="chapter-head">
+        <span class="coord-label">01 · TEORÍA DE CARGAS Y CORRIENTES IMAGEN</span>
+        <h2 class="section-title" id="h-cap-1">
+          Un plano conductor convierte un monopolo de λ/4 en un <em>dipolo</em> de λ/2 con la mitad de potencia y 36.5 Ω
+        </h2>
+        <p class="deck-brass">CONDICIÓN DE CONTORNO σ = ∞ · E<sub>tan</sub> = 0 EN Z = 0</p>
+      </div>
+
+      <div class="chapter-intro-grid">
+        <div>
+          <p>
+            Cuando una carga o corriente eléctrica se sitúa a una altura <em>h</em> sobre un plano conductor ideal (σ = ∞), los electrones libres del metal se redistribuyen para anular cualquier componente tangencial del campo eléctrico sobre la superficie. El campo resultante en el semiespacio superior (<em>z</em> ≥ 0) es idéntico al generado en el vacío por la fuente original más una <strong>fuente imagen</strong> simétrica en <em>−h</em> de signo eléctrico opuesto.
+          </p>
+          <p>
+            Esta simetría de signos opuestos provoca un comportamiento distinto según la orientación de la corriente: una corriente <strong>vertical</strong> (+<em>I</em><sub>V</sub>) equivale a una carga positiva subiendo (+<em>v</em><sub>z</sub>) y su imagen negativa bajando (−<em>v</em><sub>z</sub>), lo que produce una corriente imagen en el <strong>mismo sentido</strong>. Por el contrario, una corriente <strong>horizontal</strong> (+<em>I</em><sub>H</sub>) mueve su imagen negativa en la misma dirección horizontal (+<em>v</em><sub>x</sub>), generando una corriente imagen de <strong>sentido opuesto</strong>.
+          </p>
+        </div>
+
+        <div class="formula-box">
+          <span class="coord-label">EQUIVALENCIA ENERGÉTICA DEL MONOPOLO λ/4</span>
+          <div class="formula-expr">
+            P<sub>rad,dipolo</sub> = ½ · R<sub>r,dip</sub> · |I₀|² &nbsp;→&nbsp; R<sub>r,dip</sub> ≈ 73.0 Ω<br>
+            P<sub>rad,monop</sub> = ½ · P<sub>rad,dipolo</sub> &nbsp;⇒&nbsp; R<sub>r,monop</sub> = 73.0 / 2 = 36.5 Ω
+          </div>
+          <p class="formula-note">
+            El monopolo de λ/4 sobre tierra genera en el hemisferio superior el mismo campo que un dipolo de λ/2 con igual corriente <em>I₀</em>, pero al no radiar potencia hacia el semiespacio inferior (<em>z</em> &lt; 0), su potencia total y su resistencia de radiación se reducen exactamente a la mitad, duplicando su directividad (<em>D</em> = 3.286).
+          </p>
+        </div>
+      </div>
+
+      <div class="controls-panel">
+        <div class="controls-row">
+          <div class="control-group" style="flex: 1.5 1 320px;">
+            <span class="control-label">CONFIGURACIÓN FÍSICA SOBRE EL PLANO CONDUCTOR (σ = ∞)</span>
+            <div class="btn-group" role="group" aria-label="Modo de teoría de imágenes">
+              <button type="button" class="btn-toggle" id="btn-img-monopole" aria-pressed="true" onclick="setImgMode('monopole')">
+                Monopolo λ/4 ↔ Dipolo λ/2
+              </button>
+              <button type="button" class="btn-toggle" id="btn-img-vertical" aria-pressed="false" onclick="setImgMode('vertical')">
+                Corriente Vertical (+I<sub>V</sub> → +I<sub>V</sub>)
+              </button>
+              <button type="button" class="btn-toggle" id="btn-img-horizontal" aria-pressed="false" onclick="setImgMode('horizontal')">
+                Corriente Horizontal (+I<sub>H</sub> → −I<sub>H</sub>)
+              </button>
+            </div>
+          </div>
+
+          <div class="control-group" id="img-height-group">
+            <label class="control-label" for="slider-img-h">
+              <span>ALTURA SOBRE EL PLANO (h / λ)</span>
+              <span class="control-val" id="val-img-h">0.00 λ (en el plano)</span>
+            </label>
+            <input type="range" id="slider-img-h" min="0.05" max="1.00" step="0.01" value="0.25" oninput="setImgHeight(this.value)">
+          </div>
+
+          <div class="btn-group">
+            <button type="button" class="btn-secondary" id="btn-img-anim" onclick="toggleImgAnim()">
+              Pausar oscilación
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="lab-grid-asymmetric">
+        <!-- Panel 1A: Esquema físico interactivo 2D -->
+        <article class="panel panel-container">
+          <div class="panel-header-bar">
+            <div>
+              <h3 class="panel-title">Esquema de Cargas, Corrientes y Campo en Contorno</h3>
+              <span class="coord-label" id="img-2d-subtitle">MONOPOLO λ/4 + IMAGEN VERTICAL CONSTRUCTIVA</span>
+            </div>
+            <div class="legend-inline">
+              <span class="legend-item"><span class="swatch swatch-brass"></span>Corriente real</span>
+              <span class="legend-item"><span class="swatch swatch-sky"></span>Imagen virtual</span>
+              <span class="legend-item"><span class="swatch swatch-mint"></span>Campo / Onda</span>
+            </div>
+          </div>
+
+          <div class="observation-well canvas-stage">
+            <canvas id="canvas-img-2d" class="viz-canvas" aria-label="Diagrama interactivo de corrientes reales e imagen sobre plano conductor"></canvas>
+          </div>
+
+          <p class="prose-muted" id="img-2d-caption" style="margin:0; font-size:0.93rem;">
+            El monopolo vertical de longitud λ/4 conectado al plano conductor perfecto genera una corriente imagen idéntica hacia arriba por debajo de <em>z</em> = 0. En el semiespacio superior, las contribuciones equivalen exactamente a un dipolo completo de λ/2.
+          </p>
+        </article>
+
+        <!-- Panel 1B: Diagrama 3D rotable de radiación -->
+        <article class="panel panel-container">
+          <div class="panel-header-bar">
+            <div>
+              <h3 class="panel-title">Lóbulo de Radiación 3D y Corte Semiespacial</h3>
+              <span class="coord-label">ARRASTRA PARA ROTAR EL ESPACIO 3D</span>
+            </div>
+            <span class="badge badge-brass" id="img-3d-badge">HEMISFERIO SUPERIOR ACTIVO</span>
+          </div>
+
+          <div class="observation-well canvas-stage">
+            <canvas id="canvas-img-3d" class="viz-canvas orbit-canvas" aria-label="Visualización tridimensional rotable del lóbulo de radiación sobre plano de tierra"></canvas>
+          </div>
+
+          <div class="view-presets">
+            <div class="btn-group">
+              <button type="button" class="btn-secondary mini-btn" onclick="setOrbitPreset('img', -0.62, 0.38)">Vista 3D</button>
+              <button type="button" class="btn-secondary mini-btn" onclick="setOrbitPreset('img', 0, 0.02)">Alzado (E-Z)</button>
+              <button type="button" class="btn-secondary mini-btn" onclick="setOrbitPreset('img', -0.78, 1.45)">Planta (X-Y)</button>
+            </div>
+            <span class="drag-hint" id="img-3d-readout">Elevación máx: θ = 90°</span>
+          </div>
+        </article>
+      </div>
+
+      <!-- Métricas comparativas Capítulo 01 -->
+      <div class="metrics-grid" aria-live="polite">
+        <div class="metric-card">
+          <span class="metric-label">SENTIDO DE CORRIENTE IMAGEN</span>
+          <span class="metric-value" id="met-img-sense">Mismo (+I<sub>V</sub>)</span>
+          <span class="metric-sub" id="met-img-sense-sub">Suma en el horizonte (θ = 90°)</span>
+        </div>
+        <div class="metric-card">
+          <span class="metric-label">POTENCIA RADIADA RELATIVA</span>
+          <span class="metric-value" id="met-img-power">50 %</span>
+          <span class="metric-sub" id="met-img-power-sub">Solo semiespacio z ≥ 0</span>
+        </div>
+        <div class="metric-card">
+          <span class="metric-label">RESISTENCIA DE RADIACIÓN (R<sub>r</sub>)</span>
+          <span class="metric-value" id="met-img-rr">36.5 Ω</span>
+          <span class="metric-sub" id="met-img-rr-sub">Mitad del dipolo λ/2 (73.0 Ω)</span>
+        </div>
+        <div class="metric-card">
+          <span class="metric-label">DIRECTIVIDAD MÁXIMA (D₀)</span>
+          <span class="metric-value" id="met-img-dir">3.29</span>
+          <span class="metric-sub" id="met-img-dir-sub">5.17 dBi (2 × 1.643)</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         CAPÍTULO 02: ANTENA ADF DE CUADRO Y DIAGRAMA CARDIOIDE
+         ========================================================= -->
+    <section class="chapter" id="cap-cardioide" aria-labelledby="h-cap-2">
+      <div class="chapter-head">
+        <span class="coord-label">02 · RADIOGONIOMETRÍA ADF Y DIAGRAMA CARDIOIDE</span>
+        <h2 class="section-title" id="h-cap-2">
+          Combinar un cuadro magnético y una antena omnidireccional desfasados 90° resuelve la <em>ambigüedad</em> de 180°
+        </h2>
+        <p class="deck-brass">DIAGRAMA EN OCHO · DESFASADOR DE 90° · E(φ) ∝ 1 + p·cos(φ)</p>
+      </div>
+
+      <div class="chapter-intro-grid">
+        <div>
+          <p>
+            Un cuadro radiogoniométrico induce una tensión proporcional a <em>cos(φ)</em>, dibujando en acimut un característico <strong>diagrama en ocho</strong> con dos lóbulos de fase opuesta (+ y −) y dos nulos a 90° y 270°. Aunque girar el cuadro permite localizar la recta de llegada de la señal, ambos sentidos son indistinguibles: el piloto sabe la dirección hacia la baliza NDB, pero no si vuela <em>hacia</em> ella (TO) o <em>alejándose</em> (FROM).
+          </p>
+          <p>
+            La radiación de una antena omnidireccional (monopolo o dipolo vertical) es uniforme en acimut, pero presenta un <strong>desfase natural de 90°</strong> (factor <em>j</em>) respecto a su corriente de alimentación que no aparece en el cuadro. Al insertar un bloque desfasador de 90° antes de sumar ambas señales, los campos quedan alineados en fase y producen un diagrama <strong>cardioide</strong> con un único máximo y un único nulo.
+          </p>
+        </div>
+
+        <div class="formula-box">
+          <span class="coord-label">SÍNTESIS DEL CAMPO TOTAL EN ACIMUT</span>
+          <div class="formula-expr">
+            Con desfasador 90°: &nbsp; |E(φ)| = E<sub>d</sub> · |1 + p · cos(φ − φ₀)|<br>
+            Sin desfasador (90°): &nbsp; |E(φ)| = E<sub>d</sub> · √(1 + p² · cos²(φ − φ₀))
+          </div>
+          <p class="formula-note">
+            Donde <em>p = E<sub>c</sub> / E<sub>d</sub></em> es la relación entre la amplitud del cuadro y la omnidireccional. Con <em>p = 1</em> aparece un nulo exacto en φ₀ + 180° (cardioide puro); con <em>p = 0.3</em> se obtiene el patrón rotatorio empleado en las estaciones terrestres VOR convencionales.
+          </p>
+        </div>
+      </div>
+
+      <div class="controls-panel">
+        <div class="controls-row">
+          <div class="control-group" style="flex: 1.2 1 250px;">
+            <label class="control-label" for="slider-adf-p">
+              <span>RELACIÓN DE AMPLITUDES (p = E<sub>c</sub> / E<sub>d</sub>)</span>
+              <span class="control-val" id="val-adf-p">1.00</span>
+            </label>
+            <input type="range" id="slider-adf-p" min="0" max="1.5" step="0.02" value="1.0" oninput="setAdfP(this.value)">
+          </div>
+
+          <div class="control-group" style="flex: 1.2 1 250px;">
+            <label class="control-label" for="slider-adf-phi">
+              <span>ÁNGULO DE INCIDENCIA / ORIENTACIÓN (φ₀)</span>
+              <span class="control-val" id="val-adf-phi">0°</span>
+            </label>
+            <input type="range" id="slider-adf-phi" min="0" max="360" step="1" value="0" oninput="setAdfPhi(this.value)">
+          </div>
+
+          <div class="control-group" style="flex: 1.4 1 300px;">
+            <span class="control-label">DESFASADOR DE 90° Y PRESETS</span>
+            <div class="btn-group">
+              <button type="button" class="btn-toggle-mint btn-toggle" id="btn-adf-phase90" aria-pressed="true" onclick="toggleAdfPhase90()">
+                Desfasador 90°: ACTIVO
+              </button>
+              <button type="button" class="btn-secondary" id="btn-adf-spin" onclick="toggleAdfSpin()">
+                Rotar cuadro
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="controls-row">
+          <div class="btn-group" role="group" aria-label="Valores preestablecidos de p">
+            <button type="button" class="btn-secondary mini-btn" onclick="applyAdfPreset(0)">p = 0.0 (Solo Omni)</button>
+            <button type="button" class="btn-secondary mini-btn" onclick="applyAdfPreset(0.3)">p = 0.3 (Cardioide VOR)</button>
+            <button type="button" class="btn-secondary mini-btn" onclick="applyAdfPreset(1.0)">p = 1.0 (Cardioide Puro)</button>
+            <button type="button" class="btn-secondary mini-btn" onclick="applyAdfPreset(1.4)">p = 1.4 (Sobrecarga)</button>
+          </div>
+          <div class="btn-group" role="group" aria-label="Capas visibles en el diagrama polar">
+            <button type="button" class="btn-toggle-sky btn-toggle mini-btn" id="btn-adf-show-omni" aria-pressed="true" onclick="toggleAdfLayer('omni')">Ver Omni</button>
+            <button type="button" class="btn-toggle-mint btn-toggle mini-btn" id="btn-adf-show-loop" aria-pressed="true" onclick="toggleAdfLayer('loop')">Ver Cuadro (8)</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="lab-grid-equal">
+        <!-- Panel 2A: Diagrama Polar Acimutal + Esquema de Bloques -->
+        <article class="panel panel-container">
+          <div class="panel-header-bar">
+            <div>
+              <h3 class="panel-title">Diagrama Polar Acimutal (0° – 360°)</h3>
+              <span class="coord-label" id="adf-polar-subtitle">SUMA EN FASE · LÓBULO (+) REFUERZA, LÓBULO (−) CANCELA</span>
+            </div>
+            <div class="legend-inline">
+              <span class="legend-item"><span class="swatch swatch-brass"></span>Cardioide total</span>
+              <span class="legend-item"><span class="swatch swatch-sky"></span>Omni (1)</span>
+              <span class="legend-item"><span class="swatch swatch-mint"></span>Cuadro (+)</span>
+              <span class="legend-item"><span class="swatch swatch-coral"></span>Cuadro (−)</span>
+            </div>
+          </div>
+
+          <div class="observation-well canvas-stage-tall">
+            <canvas id="canvas-adf-polar" class="viz-canvas" aria-label="Gráfico polar interactivo del cuadro radiogoniométrico, antena omnidireccional y diagrama cardioide"></canvas>
+          </div>
+
+          <!-- Diagrama de bloques compacto de recepción ADF -->
+          <div class="panel-low" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:var(--space-sm);">
+            <span class="coord-label">ARQUITECTURA RECEPTORA</span>
+            <span class="mono-num" style="font-size:0.82rem; color:var(--on-surface-variant);" id="adf-chain-text">
+              [Cuadro p·cosφ] ──▶ (+) ◀── [Desfasador 90°] ◀── [Omni j] &nbsp;⇒&nbsp; 1 + p·cosφ
+            </span>
+          </div>
+        </article>
+
+        <!-- Panel 2B: Superficie 3D Rotable del Diagrama Cardioide -->
+        <article class="panel panel-container">
+          <div class="panel-header-bar">
+            <div>
+              <h3 class="panel-title">Envolvente Espacial 3D del Diagrama</h3>
+              <span class="coord-label">REVOLUCIÓN CON PATRÓN VERTICAL sin(θ) · ARRASTRA EN 3D</span>
+            </div>
+            <span class="badge" id="adf-ambiguity-badge">SIN AMBIGÜEDAD · 1 NULO</span>
+          </div>
+
+          <div class="observation-well canvas-stage-tall">
+            <canvas id="canvas-adf-3d" class="viz-canvas orbit-canvas" aria-label="Visualización 3D rotable de la antena ADF y su patrón cardioide"></canvas>
+          </div>
+
+          <div class="view-presets">
+            <div class="btn-group">
+              <button type="button" class="btn-secondary mini-btn" onclick="setOrbitPreset('adf', -0.65, 0.45)">Vista 3D</button>
+              <button type="button" class="btn-secondary mini-btn" onclick="setOrbitPreset('adf', 0, 1.54)">Planta (Acimut)</button>
+              <button type="button" class="btn-secondary mini-btn" onclick="setOrbitPreset('adf', 0, 0.05)">Perfil Lateral</button>
+            </div>
+            <span class="drag-hint" id="adf-3d-readout">Máx en 0° · Nulo en 180°</span>
+          </div>
+        </article>
+      </div>
+
+      <div class="metrics-grid" aria-live="polite">
+        <div class="metric-card">
+          <span class="metric-label">AMPLITUD EN PROA (φ = φ₀)</span>
+          <span class="metric-value" id="met-adf-fwd">2.00</span>
+          <span class="metric-sub">Suma constructiva máxima</span>
+        </div>
+        <div class="metric-card">
+          <span class="metric-label">AMPLITUD EN POPA (φ₀ + 180°)</span>
+          <span class="metric-value" id="met-adf-back">0.00</span>
+          <span class="metric-sub" id="met-adf-back-sub">Cancelación exacta en contrafase</span>
+        </div>
+        <div class="metric-card">
+          <span class="metric-label">RELACIÓN DELANTE / ATRÁS</span>
+          <span class="metric-value" id="met-adf-fbr">∞ dB</span>
+          <span class="metric-sub" id="met-adf-fbr-sub">Máxima discriminación de sentido</span>
+        </div>
+        <div class="metric-card">
+          <span class="metric-label">ESTADO DE AMBIGÜEDAD 180°</span>
+          <span class="metric-value" id="met-adf-amb">Resuelta</span>
+          <span class="metric-sub" id="met-adf-amb-sub">Distinción TO / FROM inequívoca</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         CAPÍTULO 03: ARRAY DE DOS DIPOLOS SEPARADOS LAMBDA/2
+         ========================================================= -->
+    <section class="chapter" id="cap-array" aria-labelledby="h-cap-3">
+      <div class="chapter-head">
+        <span class="coord-label">03 · ARRAYS LINEALES DE DOS ELEMENTOS</span>
+        <h2 class="section-title" id="h-cap-3">
+          Con separación λ/2, alternar entre fase y contrafase gira los máximos y nulos exactamente <em>90 grados</em>
+        </h2>
+        <p class="deck-brass">DESFASE ESPACIAL k·d·cos(φ) + DESFASE ELÉCTRICO β · BROADSIDE VS. END-FIRE</p>
+      </div>
+
+      <div class="chapter-intro-grid">
+        <div>
+          <p>
+            Al situar dos dipolos paralelos separados una distancia <em>d</em> = λ/2 a lo largo del eje <em>x</em> (en <em>x</em> = −λ/4 y +λ/4), las ondas emitidas hacia un receptor lejano recorren caminos distintos: Δ<em>r</em> = <em>d</em>·cos(φ). Aunque la atenuación 1/<em>r</em> es prácticamente idéntica, el desfase espacial <em>k</em>Δ<em>r</em> = π·cos(φ) varía de 0 en la perpendicular (eje <em>y</em>) a π en el propio eje del array (eje <em>x</em>).
+          </p>
+          <p>
+            Si ambas corrientes oscilan <strong>en fase (β = 0°)</strong>, las ondas llegan sincronizadas en la perpendicular (interferencia constructiva, máximo) y desfasadas 180° en el eje por el retardo de media longitud de onda (interferencia destructiva, nulo). Si alimentamos los dipolos <strong>en contrafase (β = 180°)</strong>, el efecto se invierte por completo: se anulan en la perpendicular y se suman en fase a lo largo del eje.
+          </p>
+        </div>
+
+        <div class="formula-box">
+          <span class="coord-label">FACTOR DE ARRAY EN EL PLANO X–Y (θ = 90°)</span>
+          <div class="formula-expr">
+            ΔΦ(φ) = k·d·cos(φ) + β = 2π·(d/λ)·cos(φ) + β<br>
+            |FA(φ)| = |cos( ½ · [2π·(d/λ)·cos(φ) + β] )|
+          </div>
+          <p class="formula-note">
+            Con <em>d</em> = λ/2: para β = 0° el máximo está en φ = 90°, 270° (perpendicular) y el nulo en φ = 0°, 180° (eje). Para β = 180° el máximo pasa a φ = 0°, 180° (eje) y el nulo a φ = 90°, 270° (perpendicular).
+          </p>
+        </div>
+      </div>
+
+      <div class="controls-panel">
+        <div class="controls-row">
+          <div class="control-group" style="flex: 1.4 1 300px;">
+            <span class="control-label">RÉGIMEN DE EXCITACIÓN (ELÉCTRICO)</span>
+            <div class="btn-group" role="group" aria-label="Presets de fase del array">
+              <button type="button" class="btn-toggle" id="btn-arr-inphase" aria-pressed="true" onclick="applyArrayPreset(0, 0.5)">
+                En Fase (β = 0°) · Broadside
+              </button>
+              <button type="button" class="btn-toggle" id="btn-arr-antiphase" aria-pressed="false" onclick="applyArrayPreset(180, 0.5)">
+                Contrafase (β = 180°) · End-Fire
+              </button>
+              <button type="button" class="btn-toggle" id="btn-arr-quad" aria-pressed="false" onclick="applyArrayPreset(90, 0.25)">
+                Asimétrico (d = λ/4, β = 90°)
+              </button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label class="control-label" for="slider-arr-beta">
+              <span>DESFASE ELÉCTRICO (β)</span>
+              <span class="control-val" id="val-arr-beta">0°</span>
+            </label>
+            <input type="range" id="slider-arr-beta" min="0" max="360" step="1" value="0" oninput="setArrayBeta(this.value)">
+          </div>
+
+          <div class="control-group">
+            <label class="control-label" for="slider-arr-d">
+              <span>SEPARACIÓN (d / λ)</span>
+              <span class="control-val" id="val-arr-d">0.50 λ</span>
+            </label>
+            <input type="range" id="slider-arr-d" min="0.10" max="1.50" step="0.01" value="0.50" oninput="setArrayD(this.value)">
+          </div>
+        </div>
+
+        <div class="controls-row">
+          <div class="control-group">
+            <label class="control-label" for="slider-arr-probe">
+              <span>SONDA DE OBSERVACIÓN (φ<sub>obs</sub>)</span>
+              <span class="control-val" id="val-arr-probe">90° (Perpendicular / Eje Y)</span>
+            </label>
+            <input type="range" id="slider-arr-probe" min="0" max="360" step="1" value="90" oninput="setArrayProbe(this.value)">
+          </div>
+
+          <div class="btn-group">
+            <button type="button" class="btn-toggle-sky btn-toggle" id="btn-arr-elem" aria-pressed="true" onclick="toggleArrayElementPattern()">
+              3D: Dipolos verticales (Z)
+            </button>
+            <button type="button" class="btn-secondary" id="btn-arr-anim" onclick="toggleArrayAnim()">
+              Pausar ondas
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel ancho de interferencia de frentes de onda + polar + 3D -->
+      <div class="lab-grid-equal">
+        <!-- Panel 3A: Frentes de onda en el plano X-Y + Osciloscopio de sonda -->
+        <article class="panel panel-container">
+          <div class="panel-header-bar">
+            <div>
+              <h3 class="panel-title">Mapa de Interferencia de Ondas (Plano X–Y)</h3>
+              <span class="coord-label" id="arr-wave-subtitle">CRESTAS CONSTRUCTIVAS EN EJE Y · LÍNEAS NODALES EN EJE X</span>
+            </div>
+            <div class="legend-inline">
+              <span class="legend-item"><span class="swatch swatch-brass"></span>Cresta (+)</span>
+              <span class="legend-item"><span class="swatch swatch-sky"></span>Valle (−)</span>
+              <span class="legend-item"><span class="swatch swatch-context"></span>Nulo nodal</span>
+            </div>
+          </div>
+
+          <div class="observation-well canvas-stage-tall">
+            <canvas id="canvas-arr-waves" class="viz-canvas" aria-label="Simulación dinámica de frentes de onda e interferencia constructiva y destructiva entre dos dipolos"></canvas>
+          </div>
+
+          <div class="panel-low" style="display:grid; gap:var(--space-xs);">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:var(--space-sm); flex-wrap:wrap;">
+              <span class="coord-label">SEÑAL EN LA SONDA (φ<sub>obs</sub> = <span id="arr-probe-deg">90°</span>)</span>
+              <span class="mono-num" style="font-size:0.84rem;" id="arr-probe-state">ΔΦ = 0° → INTERFERENCIA CONSTRUCTIVA</span>
+            </div>
+            <canvas id="canvas-arr-scope" style="width:100%; min-height:72px; height:72px; display:block;" aria-label="Osciloscopio comparando las dos ondas y su suma en la dirección observada"></canvas>
+          </div>
+        </article>
+
+        <!-- Panel 3B: Polar 2D + Lóbulo 3D -->
+        <article class="panel panel-container">
+          <div class="panel-header-bar">
+            <div>
+              <h3 class="panel-title">Diagrama Polar y Lóbulo 3D del Array</h3>
+              <span class="coord-label">CONMUTA ENTRE CORTE POLAR 2D Y SUPERFICIE 3D ROTABLE</span>
+            </div>
+            <div class="btn-group" role="group" aria-label="Modo de vista del patrón del array">
+              <button type="button" class="btn-toggle mini-btn" id="btn-arr-view-both" aria-pressed="true" onclick="setArrayVizMode('3d')">Vista 3D</button>
+              <button type="button" class="btn-toggle mini-btn" id="btn-arr-view-polar" aria-pressed="false" onclick="setArrayVizMode('polar')">Polar 2D</button>
+            </div>
+          </div>
+
+          <div class="observation-well canvas-stage-tall">
+            <canvas id="canvas-arr-pattern" class="viz-canvas orbit-canvas" aria-label="Diagrama de radiación polar 2D y 3D del array de dos dipolos"></canvas>
+          </div>
+
+          <div class="view-presets">
+            <div class="btn-group" id="arr-3d-presets">
+              <button type="button" class="btn-secondary mini-btn" onclick="setOrbitPreset('arr', -0.65, 0.48)">Vista 3D</button>
+              <button type="button" class="btn-secondary mini-btn" onclick="setOrbitPreset('arr', 0, 1.54)">Planta (X-Y)</button>
+              <button type="button" class="btn-secondary mini-btn" onclick="setOrbitPreset('arr', 0, 0.04)">Alzado (X-Z)</button>
+            </div>
+            <span class="drag-hint" id="arr-pattern-readout">Máx en 90° y 270° · Nulo en 0° y 180°</span>
+          </div>
+        </article>
+      </div>
+
+      <div class="metrics-grid" aria-live="polite">
+        <div class="metric-card">
+          <span class="metric-label">DESFASE TOTAL EN EJE (φ = 0°)</span>
+          <span class="metric-value" id="met-arr-axis-phase">180°</span>
+          <span class="metric-sub" id="met-arr-axis-amp">|FA| = 0.00 (Nulo)</span>
+        </div>
+        <div class="metric-card">
+          <span class="metric-label">DESFASE TOTAL EN PERP. (φ = 90°)</span>
+          <span class="metric-value" id="met-arr-perp-phase">0°</span>
+          <span class="metric-sub" id="met-arr-perp-amp">|FA| = 1.00 (Máximo)</span>
+        </div>
+        <div class="metric-card">
+          <span class="metric-label">DIRECCIÓN DE MÁXIMOS</span>
+          <span class="metric-value" id="met-arr-maxdir">90° / 270°</span>
+          <span class="metric-sub" id="met-arr-regime">Radiación Broadside</span>
+        </div>
+        <div class="metric-card">
+          <span class="metric-label">ANCHO DE HAZ (−3 dB)</span>
+          <span class="metric-value" id="met-arr-hpbw">60°</span>
+          <span class="metric-sub">Por lóbulo principal en X–Y</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SÍNTESIS COMPARATIVA
+         ========================================================= -->
+    <section class="chapter" aria-labelledby="h-sintesis">
+      <div class="chapter-head">
+        <span class="coord-label">04 · SÍNTESIS DE INGENIERÍA</span>
+        <h2 class="section-title" id="h-sintesis">Resumen comparativo de modelos y aplicaciones en aviónica</h2>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Principio físico</th>
+              <th>Condición clave</th>
+              <th class="num-col">Parámetro resultante</th>
+              <th>Aplicación aeronáutica</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Imágenes sobre plano σ = ∞</strong><br><span class="prose-muted">Corriente vertical vs. horizontal</span></td>
+              <td>E<sub>tan</sub> = 0 obliga a imagen +<em>I</em><sub>V</sub> (vertical) y −<em>I</em><sub>H</sub> (horizontal)</td>
+              <td class="num-col">R<sub>r</sub> = 36.5 Ω<br>D₀ = 3.286</td>
+              <td>Monopolos VHF/UHF y NDB sobre el fuselaje metálico o malla conductora terrestre</td>
+            </tr>
+            <tr>
+              <td><strong>Cuadro + Omni (Cardioide)</strong><br><span class="prose-muted">Compensación de cuadratura</span></td>
+              <td>Desfasador de 90° alinea el campo del cuadro con el de la antena omnidireccional</td>
+              <td class="num-col">1 + p·cos(φ)<br>p = 0.3 (VOR) / 1.0</td>
+              <td>Eliminación de ambigüedad 180° en radiogoniometría ADF y patrón rotatorio VOR</td>
+            </tr>
+            <tr>
+              <td><strong>Array de dos dipolos (d = λ/2)</strong><br><span class="prose-muted">Interferencia espacial + eléctrica</span></td>
+              <td>Desfase total ΔΦ = π·cos(φ) + β gobierna máximos y nulos</td>
+              <td class="num-col">β = 0° → Y máx<br>β = 180° → X máx</td>
+              <td>Conformación direccional en localizadores ILS, antenas DME y radares secundarios</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <span class="coord-label">FUENTES Y REFERENCIA ACADÉMICA</span>
+    <p style="margin:0; max-width:none;">
+      Basado en los apuntes y material de examen de <em>Aviónica y Sistemas de Ayuda a la Navegación</em> (4º Grado en Ingeniería Aeroespacial, Dpto. Ingeniería Electrónica): Tema 1 (Antenas y Propagación: teoría de la carga imagen, monopolo λ/4, cuadro radiogoniométrico, diagrama cardioide y arrays de dipolos), Tema 3 (VOR e ILS) y colección de cuestiones resueltas.
+    </p>
+  </footer>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ---------------------------------------------------------
+         LECTURA DE TOKENS CSS PARA CANVAS
+         --------------------------------------------------------- */
+      function getTokens() {
+        const cs = getComputedStyle(document.documentElement);
+        const read = function (name, fallback) {
+          const val = cs.getPropertyValue(name);
+          return val ? val.trim() : fallback;
+        };
+        return {
+          bg: read('--background', '#0a101d'),
+          surface: read('--surface-container', '#111b2e'),
+          text: read('--on-surface', '#f2ece1'),
+          muted: read('--on-surface-variant', '#9ba8bf'),
+          outline: read('--outline', '#384d73'),
+          outlineVar: read('--outline-variant', '#21304d'),
+          brass: read('--data-1', '#dfaa5b'),
+          sky: read('--data-2', '#7cc4e8'),
+          mint: read('--data-3', '#52d19c'),
+          coral: read('--data-4', '#e07a5f'),
+          context: read('--data-context', '#4a5d80'),
+          grid: read('--canvas-grid', 'rgba(56, 77, 115, 0.38)'),
+          gridSoft: read('--canvas-grid-soft', 'rgba(33, 48, 77, 0.55)'),
+          ground: read('--canvas-ground', 'rgba(124, 196, 232, 0.14)'),
+          groundEdge: read('--canvas-ground-edge', 'rgba(124, 196, 232, 0.55)'),
+          brassFill: read('--canvas-brass-fill', 'rgba(223, 170, 91, 0.22)'),
+          skyFill: read('--canvas-sky-fill', 'rgba(124, 196, 232, 0.14)'),
+          mintFill: read('--canvas-mint-fill', 'rgba(82, 209, 156, 0.18)'),
+          coralFill: read('--canvas-coral-fill', 'rgba(224, 122, 95, 0.18)'),
+          ghost: read('--canvas-ghost', 'rgba(155, 168, 191, 0.32)'),
+          fontLabel: read('--font-label', 'JetBrains Mono, monospace'),
+          fontHeadline: read('--font-headline', 'EB Garamond, serif')
+        };
+      }
+
+      const T = getTokens();
+      const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      /* ---------------------------------------------------------
+         UTILIDADES DE CANVAS Y PROYECCIÓN 3D
+         --------------------------------------------------------- */
+      function setupCanvas(canvas) {
+        if (!canvas) return null;
+        const rect = canvas.getBoundingClientRect();
+        const w = Math.max(1, Math.round(rect.width));
+        const h = Math.max(1, Math.round(rect.height));
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const pw = Math.round(w * dpr);
+        const ph = Math.round(h * dpr);
+        if (canvas.width !== pw || canvas.height !== ph) {
+          canvas.width = pw;
+          canvas.height = ph;
+        }
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return null;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return { ctx: ctx, w: w, h: h };
+      }
+
+      function makeOrbitState(yaw, pitch) {
+        return { yaw: yaw, pitch: pitch, dragging: false, lastX: 0, lastY: 0 };
+      }
+
+      function attachOrbitHandlers(canvasId, orbitObj, onChange) {
+        const c = document.getElementById(canvasId);
+        if (!c) return;
+        c.addEventListener('pointerdown', function (e) {
+          orbitObj.dragging = true;
+          orbitObj.lastX = e.clientX;
+          orbitObj.lastY = e.clientY;
+          if (c.setPointerCapture) {
+            try { c.setPointerCapture(e.pointerId); } catch (_) {}
+          }
+        });
+        c.addEventListener('pointermove', function (e) {
+          if (!orbitObj.dragging) return;
+          const dx = e.clientX - orbitObj.lastX;
+          const dy = e.clientY - orbitObj.lastY;
+          orbitObj.lastX = e.clientX;
+          orbitObj.lastY = e.clientY;
+          orbitObj.yaw += dx * 0.011;
+          orbitObj.pitch = Math.max(-1.45, Math.min(1.55, orbitObj.pitch + dy * 0.011));
+          if (onChange) onChange();
+        });
+        const stopDrag = function () { orbitObj.dragging = false; };
+        c.addEventListener('pointerup', stopDrag);
+        c.addEventListener('pointercancel', stopDrag);
+      }
+
+      function project3D(x, y, z, orbit, cx, cy, scale) {
+        const cyaw = Math.cos(orbit.yaw);
+        const syaw = Math.sin(orbit.yaw);
+        const cpitch = Math.cos(orbit.pitch);
+        const spitch = Math.sin(orbit.pitch);
+
+        // Rotate around Z (yaw)
+        const x1 = x * cyaw - y * syaw;
+        const y1 = x * syaw + y * cyaw;
+        const z1 = z;
+
+        // Tilt camera (pitch): y1 goes into depth, z1 goes up
+        const y2 = y1 * cpitch + z1 * spitch;
+        const z2 = -y1 * spitch + z1 * cpitch;
+
+        const persp = 4.6 / Math.max(1.2, 4.6 - y2 * 0.65);
+        return {
+          px: cx + x1 * scale * persp,
+          py: cy - z2 * scale * persp,
+          depth: y2,
+          persp: persp
+        };
+      }
+
+      function drawArrow2D(ctx, x1, y1, x2, y2, color, width, headLen) {
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        const len = Math.hypot(dx, dy);
+        if (len < 2) return;
+        const ang = Math.atan2(dy, dx);
+        const hl = headLen || 9;
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.lineWidth = width || 2.2;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(x2, y2);
+        ctx.lineTo(x2 - hl * Math.cos(ang - 0.42), y2 - hl * Math.sin(ang - 0.42));
+        ctx.lineTo(x2 - hl * Math.cos(ang + 0.42), y2 - hl * Math.sin(ang + 0.42));
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawDashedLine(ctx, x1, y1, x2, y2, color, width, dash) {
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = width || 1.2;
+        ctx.setLineDash(dash || [5, 4]);
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function draw3DAxes(ctx, orbit, cx, cy, scale, len) {
+        const o = project3D(0, 0, 0, orbit, cx, cy, scale);
+        const axX = project3D(len, 0, 0, orbit, cx, cy, scale);
+        const axY = project3D(0, len, 0, orbit, cx, cy, scale);
+        const axZ = project3D(0, 0, len, orbit, cx, cy, scale);
+        const axXn = project3D(-len, 0, 0, orbit, cx, cy, scale);
+        const axYn = project3D(0, -len, 0, orbit, cx, cy, scale);
+
+        ctx.save();
+        ctx.strokeStyle = T.grid;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(axXn.px, axXn.py); ctx.lineTo(axX.px, axX.py);
+        ctx.moveTo(axYn.px, axYn.py); ctx.lineTo(axY.px, axY.py);
+        ctx.moveTo(o.px, o.py); ctx.lineTo(axZ.px, axZ.py);
+        ctx.stroke();
+
+        ctx.font = '500 11px ' + T.fontLabel;
+        ctx.fillStyle = T.muted;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('+X', axX.px + 10, axX.py);
+        ctx.fillText('+Y', axY.px + 10, axY.py);
+        ctx.fillStyle = T.sky;
+        ctx.fillText('+Z', axZ.px, axZ.py - 11);
+        ctx.restore();
+      }
+
+      function draw3DGroundGrid(ctx, orbit, cx, cy, scale, radius) {
+        ctx.save();
+        const steps = 6;
+        // Translucent metallic sheet
+        const c1 = project3D(-radius, -radius, 0, orbit, cx, cy, scale);
+        const c2 = project3D(radius, -radius, 0, orbit, cx, cy, scale);
+        const c3 = project3D(radius, radius, 0, orbit, cx, cy, scale);
+        const c4 = project3D(-radius, radius, 0, orbit, cx, cy, scale);
+        ctx.fillStyle = T.ground;
+        ctx.strokeStyle = T.groundEdge;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(c1.px, c1.py);
+        ctx.lineTo(c2.px, c2.py);
+        ctx.lineTo(c3.px, c3.py);
+        ctx.lineTo(c4.px, c4.py);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.strokeStyle = T.gridSoft;
+        ctx.lineWidth = 0.8;
+        for (let i = -steps + 1; i < steps; i++) {
+          const t = (i / steps) * radius;
+          const a1 = project3D(t, -radius, 0, orbit, cx, cy, scale);
+          const a2 = project3D(t, radius, 0, orbit, cx, cy, scale);
+          ctx.beginPath();
+          ctx.moveTo(a1.px, a1.py); ctx.lineTo(a2.px, a2.py);
+          ctx.stroke();
+
+          const b1 = project3D(-radius, t, 0, orbit, cx, cy, scale);
+          const b2 = project3D(radius, t, 0, orbit, cx, cy, scale);
+          ctx.beginPath();
+          ctx.moveTo(b1.px, b1.py); ctx.lineTo(b2.px, b2.py);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      function draw3DSurface(ctx, orbit, cx, cy, scale, evalFn, options) {
+        const opts = options || {};
+        const nTheta = opts.nTheta || 20;
+        const nPhi = opts.nPhi || 36;
+        const thetaMin = opts.thetaMin !== undefined ? opts.thetaMin : 0.02;
+        const thetaMax = opts.thetaMax !== undefined ? opts.thetaMax : Math.PI - 0.02;
+        const baseR = opts.radiusScale || 1.0;
+
+        // Build vertex grid
+        const grid = [];
+        for (let it = 0; it <= nTheta; it++) {
+          const theta = thetaMin + (thetaMax - thetaMin) * (it / nTheta);
+          const st = Math.sin(theta);
+          const ct = Math.cos(theta);
+          const row = [];
+          for (let ip = 0; ip <= nPhi; ip++) {
+            const phi = (2 * Math.PI * ip) / nPhi;
+            const res = evalFn(theta, phi);
+            const r = Math.max(0, res.r) * baseR;
+            const x = r * st * Math.cos(phi);
+            const y = r * st * Math.sin(phi);
+            const z = r * ct;
+            const p = project3D(x, y, z, orbit, cx, cy, scale);
+            row.push({ px: p.px, py: p.py, depth: p.depth, r: res.r, sign: res.sign || 1, x: x, y: y, z: z });
+          }
+          grid.push(row);
+        }
+
+        // Collect quads with average depth
+        const quads = [];
+        for (let it = 0; it < nTheta; it++) {
+          for (let ip = 0; ip < nPhi; ip++) {
+            const p00 = grid[it][ip];
+            const p10 = grid[it + 1][ip];
+            const p11 = grid[it + 1][ip + 1];
+            const p01 = grid[it][ip + 1];
+            const rAvg = (p00.r + p10.r + p11.r + p01.r) * 0.25;
+            if (rAvg < 0.004) continue;
+            const depth = (p00.depth + p10.depth + p11.depth + p01.depth) * 0.25;
+            const zNorm = (p00.z + p10.z + p11.z + p01.z) * 0.25;
+            quads.push({
+              p00: p00, p10: p10, p11: p11, p01: p01,
+              depth: depth, rAvg: rAvg, zNorm: zNorm,
+              sign: p00.sign
+            });
+          }
+        }
+
+        quads.sort(function (a, b) { return a.depth - b.depth; });
+
+        ctx.save();
+        for (let i = 0; i < quads.length; i++) {
+          const q = quads[i];
+          const intensity = Math.min(1, q.rAvg / (opts.maxR || 1));
+          const alpha = opts.ghost ? 0.16 : (0.18 + 0.56 * intensity);
+          let fill;
+          let stroke;
+          if (opts.ghost) {
+            fill = 'rgba(124, 196, 232, ' + alpha.toFixed(2) + ')';
+            stroke = 'rgba(124, 196, 232, 0.25)';
+          } else if (q.sign < 0) {
+            fill = 'rgba(224, 122, 95, ' + alpha.toFixed(2) + ')';
+            stroke = 'rgba(224, 122, 95, 0.35)';
+          } else {
+            // Blend from sky-slate at low gain to warm brass at high gain
+            const rC = Math.round(92 + 131 * intensity);
+            const gC = Math.round(145 + 25 * intensity);
+            const bC = Math.round(190 - 99 * intensity);
+            fill = 'rgba(' + rC + ',' + gC + ',' + bC + ',' + alpha.toFixed(2) + ')';
+            stroke = 'rgba(' + rC + ',' + gC + ',' + bC + ',' + (0.28 + 0.35 * intensity).toFixed(2) + ')';
+          }
+          ctx.fillStyle = fill;
+          ctx.strokeStyle = stroke;
+          ctx.lineWidth = 0.7;
+          ctx.beginPath();
+          ctx.moveTo(q.p00.px, q.p00.py);
+          ctx.lineTo(q.p10.px, q.p10.py);
+          ctx.lineTo(q.p11.px, q.p11.py);
+          ctx.lineTo(q.p01.px, q.p01.py);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      /* ---------------------------------------------------------
+         ESTADO GLOBAL DE LOS 3 LABORATORIOS
+         --------------------------------------------------------- */
+      const state = {
+        time: 0,
+        img: {
+          mode: 'monopole', // 'monopole' | 'vertical' | 'horizontal'
+          h: 0.25,
+          animating: !prefersReducedMotion,
+          orbit: makeOrbitState(-0.62, 0.38)
+        },
+        adf: {
+          p: 1.0,
+          phiDeg: 0,
+          phase90: true,
+          spinning: false,
+          showOmni: true,
+          showLoop: true,
+          orbit: makeOrbitState(-0.65, 0.45)
+        },
+        arr: {
+          betaDeg: 0,
+          dLambda: 0.50,
+          probeDeg: 90,
+          useDipoleElem: true,
+          vizMode: '3d', // '3d' | 'polar'
+          animating: !prefersReducedMotion,
+          orbit: makeOrbitState(-0.65, 0.48)
+        }
+      };
+
+      /* ---------------------------------------------------------
+         CAPÍTULO 01: LÓGICA Y RENDERIZADO
+         --------------------------------------------------------- */
+      function dipoleHalfWaveGain(theta) {
+        const s = Math.abs(Math.sin(theta));
+        if (s < 1e-4) return 0;
+        return Math.abs(Math.cos((Math.PI * 0.5) * Math.cos(theta)) / s);
+      }
+
+      function imgPatternGain(theta, phi) {
+        if (state.img.mode === 'monopole') {
+          if (theta > Math.PI * 0.5 + 1e-4) return 0;
+          return dipoleHalfWaveGain(theta);
+        }
+        const kh = 2 * Math.PI * state.img.h;
+        if (state.img.mode === 'vertical') {
+          if (theta > Math.PI * 0.5 + 1e-4) return 0;
+          return Math.abs(Math.sin(theta) * Math.cos(kh * Math.cos(theta)));
+        }
+        if (theta > Math.PI * 0.5 + 1e-4) return 0;
+        const elemHoriz = Math.sqrt(Math.max(0, 1 - Math.pow(Math.sin(theta) * Math.cos(phi || 0), 2)));
+        return elemHoriz * Math.abs(Math.sin(kh * Math.cos(theta)));
+      }
+
+      function updateImgUI() {
+        const m = state.img.mode;
+        const bMono = document.getElementById('btn-img-monopole');
+        const bVert = document.getElementById('btn-img-vertical');
+        const bHoriz = document.getElementById('btn-img-horizontal');
+        if (bMono) bMono.setAttribute('aria-pressed', m === 'monopole' ? 'true' : 'false');
+        if (bVert) bVert.setAttribute('aria-pressed', m === 'vertical' ? 'true' : 'false');
+        if (bHoriz) bHoriz.setAttribute('aria-pressed', m === 'horizontal' ? 'true' : 'false');
+
+        const hSlider = document.getElementById('slider-img-h');
+        const hVal = document.getElementById('val-img-h');
+        const sub = document.getElementById('img-2d-subtitle');
+        const cap = document.getElementById('img-2d-caption');
+        const badge = document.getElementById('img-3d-badge');
+        const readout = document.getElementById('img-3d-readout');
+
+        const mSense = document.getElementById('met-img-sense');
+        const mSenseSub = document.getElementById('met-img-sense-sub');
+        const mPow = document.getElementById('met-img-power');
+        const mPowSub = document.getElementById('met-img-power-sub');
+        const mRr = document.getElementById('met-img-rr');
+        const mRrSub = document.getElementById('met-img-rr-sub');
+        const mDir = document.getElementById('met-img-dir');
+        const mDirSub = document.getElementById('met-img-dir-sub');
+
+        if (m === 'monopole') {
+          if (hSlider) hSlider.disabled = true;
+          if (hVal) hVal.textContent = 'λ/4 sobre z = 0';
+          if (sub) sub.textContent = 'MONOPOLO λ/4 + IMAGEN VERTICAL CONSTRUCTIVA';
+          if (cap) cap.innerHTML = 'El monopolo vertical de longitud λ/4 conectado al plano conductor perfecto genera una corriente imagen idéntica hacia arriba por debajo de <em>z</em> = 0. En el semiespacio superior, las contribuciones equivalen exactamente a un dipolo completo de λ/2.';
+          if (badge) badge.textContent = 'HEMISFERIO SUPERIOR ACTIVO';
+          if (readout) readout.textContent = 'Elevación máx: θ = 90° (horizonte)';
+          if (mSense) mSense.innerHTML = 'Mismo (+I<sub>V</sub>)';
+          if (mSenseSub) mSenseSub.textContent = 'Equivale al semiespacio de dipolo λ/2';
+          if (mPow) mPow.textContent = '50 %';
+          if (mPowSub) mPowSub.textContent = 'Solo semiespacio z ≥ 0';
+          if (mRr) mRr.textContent = '36.5 Ω';
+          if (mRrSub) mRrSub.textContent = 'Mitad del dipolo λ/2 (73.0 Ω)';
+          if (mDir) mDir.textContent = '3.29';
+          if (mDirSub) mDirSub.textContent = '5.17 dBi (2 × 1.643)';
+        } else if (m === 'vertical') {
+          if (hSlider) hSlider.disabled = false;
+          if (hVal) hVal.textContent = state.img.h.toFixed(2) + ' λ';
+          if (sub) sub.textContent = 'CARGA Y CORRIENTE VERTICAL (+Iv → +Iv)';
+          if (cap) cap.innerHTML = 'Una carga +<em>q</em> ascendente (+<em>v</em><sub>z</sub>) induce una carga imagen −<em>q</em> descendente (−<em>v</em><sub>z</sub>). Dado que el producto de signo y velocidad se mantiene positivo, la corriente imagen tiene el <strong>mismo sentido</strong> (+<em>I</em><sub>V</sub>), reforzando la radiación rasante.';
+          if (badge) badge.textContent = 'FACTOR DE ARRAY: |cos(kh·cos θ)|';
+          if (readout) readout.textContent = 'h = ' + state.img.h.toFixed(2) + ' λ · Máx rasante θ = 90°';
+          if (mSense) mSense.innerHTML = 'Mismo (+I<sub>V</sub>)';
+          if (mSenseSub) mSenseSub.textContent = 'Suma constructiva en z = 0';
+          if (mPow) mPow.textContent = 'Solo z ≥ 0';
+          if (mPowSub) mPowSub.textContent = 'Plano σ = ∞ refleja el haz';
+          if (mRr) mRr.textContent = 'Variable(h)';
+          if (mRrSub) mRrSub.textContent = 'Tiende a Rr/2 si h → 0';
+          if (mDir) mDir.textContent = state.img.h <= 0.25 ? '1 lóbulo' : 'Multilóbulo';
+          if (mDirSub) mDirSub.textContent = 'Lóbulos según 2·h/λ';
+        } else {
+          if (hSlider) hSlider.disabled = false;
+          if (hVal) hVal.textContent = state.img.h.toFixed(2) + ' λ';
+          if (sub) sub.textContent = 'CARGA Y CORRIENTE HORIZONTAL (+Ih → −Ih)';
+          if (cap) cap.innerHTML = 'Una carga +<em>q</em> en movimiento horizontal (+<em>v</em><sub>x</sub>) induce una imagen −<em>q</em> desplazándose hacia el mismo lado (+<em>v</em><sub>x</sub>), lo que constituye una corriente de <strong>sentido opuesto</strong> (−<em>I</em><sub>H</sub>). Esto anula <em>E</em><sub>tan</sub> en <em>z</em> = 0 y crea un nulo en el horizonte.';
+          if (badge) badge.textContent = 'FACTOR DE ARRAY: |sin(kh·cos θ)|';
+          const peakZenith = Math.abs(Math.sin(2 * Math.PI * state.img.h));
+          if (readout) readout.textContent = 'Nulo en z = 0 · Cenit = ' + (peakZenith * 100).toFixed(0) + '%';
+          if (mSense) mSense.innerHTML = 'Opuesto (−I<sub>H</sub>)';
+          if (mSenseSub) mSenseSub.textContent = 'Anula campo tangencial en z = 0';
+          if (mPow) mPow.textContent = state.img.h < 0.12 ? 'Muy baja' : 'Hacia arriba';
+          if (mPowSub) mPowSub.textContent = 'Máximo al cenit si h = λ/4';
+          if (mRr) mRr.textContent = state.img.h < 0.1 ? '→ 0 Ω' : 'Oscila(h)';
+          if (mRrSub) mRrSub.textContent = 'Cortocircuito si h → 0';
+          if (mDir) mDir.textContent = Math.abs(state.img.h - 0.25) < 0.04 ? 'Cenital' : 'Inclinada';
+          if (mDirSub) mDirSub.textContent = 'Nulo estricto en θ = 90°';
+        }
+      }
+
+      function renderImg2D() {
+        const c = document.getElementById('canvas-img-2d');
+        const info = setupCanvas(c);
+        if (!info) return;
+        const ctx = info.ctx;
+        const w = info.w;
+        const h = info.h;
+
+        ctx.clearRect(0, 0, w, h);
+
+        // Background subtle grid
+        ctx.strokeStyle = T.gridSoft;
+        ctx.lineWidth = 0.8;
+        const step = 32;
+        for (let gx = (w * 0.5) % step; gx < w; gx += step) {
+          ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke();
+        }
+        for (let gy = (h * 0.5) % step; gy < h; gy += step) {
+          ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke();
+        }
+
+        const midY = h * 0.5;
+        const leftX = w * 0.34;
+        const rightX = w * 0.72;
+        const osc = state.img.animating ? Math.cos(state.time * 2.4) : 1;
+
+        // Lower half-space subtle shading (virtual space)
+        ctx.fillStyle = 'rgba(14, 22, 38, 0.72)';
+        ctx.fillRect(0, midY, w, h - midY);
+
+        // Conductor plane z = 0
+        ctx.fillStyle = T.ground;
+        ctx.fillRect(0, midY - 4, w, 8);
+        ctx.strokeStyle = T.sky;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(16, midY);
+        ctx.lineTo(w - 16, midY);
+        ctx.stroke();
+
+        // Ground hatch lines
+        ctx.strokeStyle = T.groundEdge;
+        ctx.lineWidth = 1;
+        for (let x = 24; x < w - 24; x += 14) {
+          ctx.beginPath();
+          ctx.moveTo(x, midY + 1);
+          ctx.lineTo(x - 6, midY + 8);
+          ctx.stroke();
+        }
+
+        ctx.font = '500 11px ' + T.fontLabel;
+        ctx.fillStyle = T.sky;
+        ctx.textAlign = 'left';
+        ctx.fillText('PLANO CONDUCTOR (σ = ∞, z = 0)', 18, midY - 12);
+        ctx.fillStyle = T.muted;
+        ctx.fillText('ESPACIO VIRTUAL (IMAGEN)', 18, midY + 22);
+
+        if (state.img.mode === 'monopole') {
+          const antLen = Math.min(h * 0.33, 125);
+          // Real monopole λ/4
+          ctx.strokeStyle = T.brass;
+          ctx.lineWidth = 5;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(leftX, midY - 4);
+          ctx.lineTo(leftX, midY - antLen);
+          ctx.stroke();
+
+          // Virtual image λ/4
+          drawDashedLine(ctx, leftX, midY + 4, leftX, midY + antLen, T.sky, 4, [6, 5]);
+
+          // Current distribution envelope (sinusoidal standing wave)
+          ctx.strokeStyle = T.mint;
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          for (let i = 0; i <= 40; i++) {
+            const frac = i / 40;
+            const yPos = midY - frac * antLen;
+            const amp = Math.cos(frac * Math.PI * 0.5) * 26 * osc;
+            if (i === 0) ctx.moveTo(leftX + amp, yPos);
+            else ctx.lineTo(leftX + amp, yPos);
+          }
+          ctx.stroke();
+
+          drawDashedLine(ctx, leftX, midY, leftX + 26 * osc, midY, T.mint, 1.2, [3, 3]);
+          ctx.strokeStyle = 'rgba(124, 196, 232, 0.7)';
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          for (let i = 0; i <= 40; i++) {
+            const frac = i / 40;
+            const yPos = midY + frac * antLen;
+            const amp = Math.cos(frac * Math.PI * 0.5) * 26 * osc;
+            if (i === 0) ctx.moveTo(leftX + amp, yPos);
+            else ctx.lineTo(leftX + amp, yPos);
+          }
+          ctx.stroke();
+
+          // Current arrows
+          const dir = osc >= 0 ? -1 : 1;
+          const mag = Math.max(0.35, Math.abs(osc));
+          drawArrow2D(ctx, leftX - 24, midY - antLen * 0.25, leftX - 24, midY - antLen * 0.25 + dir * 42 * mag, T.brass, 2.5, 9);
+          drawArrow2D(ctx, leftX - 24, midY + antLen * 0.65, leftX - 24, midY + antLen * 0.65 + dir * 42 * mag, T.sky, 2.5, 9);
+
+          ctx.fillStyle = T.brass;
+          ctx.font = '500 12px ' + T.fontLabel;
+          ctx.fillText('Monopolo λ/4 (+Iv)', leftX + 34, midY - antLen * 0.65);
+          ctx.fillStyle = T.sky;
+          ctx.fillText('Imagen λ/4 (+Iv)', leftX + 34, midY + antLen * 0.55);
+          ctx.fillStyle = T.mint;
+          ctx.fillText('I(z) = I₀ cos(kz)', leftX + 34, midY - antLen * 0.35);
+
+          // Right side: Equivalent dipole & power split summary diagram
+          const rx = rightX;
+          const lobeR = Math.min(w * 0.22, h * 0.36);
+          ctx.save();
+          // Upper hemisphere lobe (active)
+          ctx.fillStyle = T.brassFill;
+          ctx.strokeStyle = T.brass;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(rx, midY);
+          // Left side upper hemisphere
+          for (let it = 0; it <= 45; it++) {
+            const theta = (it / 45) * (Math.PI * 0.5);
+            const g = dipoleHalfWaveGain(theta);
+            ctx.lineTo(rx - g * lobeR * Math.sin(theta), midY - g * lobeR * Math.cos(theta));
+          }
+          for (let it = 45; it >= 0; it--) {
+            const theta = (it / 45) * (Math.PI * 0.5);
+            const g = dipoleHalfWaveGain(theta);
+            ctx.lineTo(rx + g * lobeR * Math.sin(theta), midY - g * lobeR * Math.cos(theta));
+          }
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          // Lower hemisphere ghost dipole
+          ctx.fillStyle = T.skyFill;
+          ctx.strokeStyle = T.sky;
+          ctx.setLineDash([4, 4]);
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          for (let it = 0; it <= 45; it++) {
+            const theta = (it / 45) * (Math.PI * 0.5);
+            const g = dipoleHalfWaveGain(theta);
+            const px = rx - g * lobeR * Math.sin(theta);
+            const py = midY + g * lobeR * Math.cos(theta);
+            if (it === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+          for (let it = 45; it >= 0; it--) {
+            const theta = (it / 45) * (Math.PI * 0.5);
+            const g = dipoleHalfWaveGain(theta);
+            ctx.lineTo(rx + g * lobeR * Math.sin(theta), midY + g * lobeR * Math.cos(theta));
+          }
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+
+          ctx.fillStyle = T.brass;
+          ctx.textAlign = 'center';
+          ctx.fillText('½ P_dipolo (z ≥ 0)', rx, midY - lobeR * 0.55);
+          ctx.fillStyle = T.muted;
+          ctx.fillText('0 W radiados (z < 0)', rx, midY + lobeR * 0.55);
+        } else if (state.img.mode === 'vertical') {
+          const pxH = 26 + state.img.h * Math.min(h * 0.34, 115);
+          const cx = w * 0.36;
+          // Height guide
+          drawDashedLine(ctx, cx - 55, midY - pxH, cx + 10, midY - pxH, T.grid, 1, [3, 3]);
+          drawDashedLine(ctx, cx - 55, midY + pxH, cx + 10, midY + pxH, T.grid, 1, [3, 3]);
+          ctx.fillStyle = T.muted;
+          ctx.font = '500 11px ' + T.fontLabel;
+          ctx.fillText('h = ' + state.img.h.toFixed(2) + 'λ', cx - 108, midY - pxH * 0.5);
+          ctx.fillText('h = ' + state.img.h.toFixed(2) + 'λ', cx - 108, midY + pxH * 0.5);
+
+          // Charges +q and -q
+          ctx.fillStyle = T.brass;
+          ctx.beginPath(); ctx.arc(cx, midY - pxH, 10, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = T.bg; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText('+', cx, midY - pxH + 0.5);
+
+          ctx.fillStyle = T.sky;
+          ctx.beginPath(); ctx.arc(cx, midY + pxH, 10, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = T.bg;
+          ctx.fillText('−', cx, midY + pxH + 0.5);
+
+          // Velocity and current vectors
+          const vDir = osc >= 0 ? -1 : 1;
+          const len = 34 * Math.max(0.4, Math.abs(osc));
+          drawArrow2D(ctx, cx, midY - pxH + vDir * 14, cx, midY - pxH + vDir * (14 + len), T.brass, 2.4, 8);
+          drawArrow2D(ctx, cx, midY + pxH - vDir * 14, cx, midY + pxH - vDir * (14 + len), T.sky, 2.4, 8);
+
+          // Equivalent Current Arrows on the right of charges
+          drawArrow2D(ctx, cx + 38, midY - pxH + 18, cx + 38, midY - pxH - 22, T.brass, 3, 10);
+          drawArrow2D(ctx, cx + 38, midY + pxH + 18, cx + 38, midY + pxH - 22, T.sky, 3, 10);
+
+          ctx.textAlign = 'left';
+          ctx.fillStyle = T.brass;
+          ctx.fillText('+Iv (carga +q sube)', cx + 52, midY - pxH - 4);
+          ctx.fillStyle = T.sky;
+          ctx.fillText('+Iv (carga −q baja)', cx + 52, midY + pxH + 4);
+
+          // Electric field boundary cancellation indicator at z=0
+          const bx = w * 0.76;
+          drawArrow2D(ctx, bx, midY - pxH, bx, midY - 6, T.mint, 1.8, 7);
+          drawArrow2D(ctx, bx, midY + pxH, bx, midY + 6, T.sky, 1.8, 7);
+          ctx.fillStyle = T.mint;
+          ctx.textAlign = 'center';
+          ctx.fillText('E_z normal ≠ 0', bx, midY - 18);
+          ctx.fillText('E_tan = 0 en z=0', bx, midY + 22);
+        } else {
+          // Horizontal mode
+          const pxH = 28 + state.img.h * Math.min(h * 0.34, 115);
+          const cx = w * 0.44;
+          const vDir = osc >= 0 ? 1 : -1;
+          const len = 46 * Math.max(0.4, Math.abs(osc));
+
+          drawDashedLine(ctx, cx - 80, midY - pxH, cx + 80, midY - pxH, T.grid, 1, [3, 3]);
+          drawDashedLine(ctx, cx - 80, midY + pxH, cx + 80, midY + pxH, T.grid, 1, [3, 3]);
+
+          // Charges
+          ctx.fillStyle = T.brass;
+          ctx.beginPath(); ctx.arc(cx, midY - pxH, 10, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = T.bg; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText('+', cx, midY - pxH + 0.5);
+
+          ctx.fillStyle = T.sky;
+          ctx.beginPath(); ctx.arc(cx, midY + pxH, 10, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = T.bg;
+          ctx.fillText('−', cx, midY + pxH + 0.5);
+
+          // Velocity (+vx for both)
+          drawArrow2D(ctx, cx + vDir * 14, midY - pxH, cx + vDir * (14 + len), midY - pxH, T.mint, 2.2, 8);
+          drawArrow2D(ctx, cx + vDir * 14, midY + pxH, cx + vDir * (14 + len), midY + pxH, T.mint, 2.2, 8);
+
+          // Currents (+Ih right, -Ih left!)
+          drawArrow2D(ctx, cx - 35, midY - pxH - 26, cx + 35, midY - pxH - 26, T.brass, 3, 10);
+          drawArrow2D(ctx, cx + 35, midY + pxH + 26, cx - 35, midY + pxH + 26, T.coral, 3, 10);
+
+          ctx.textAlign = 'left';
+          ctx.fillStyle = T.brass;
+          ctx.fillText('+Ih (corriente real →)', cx + 52, midY - pxH - 26);
+          ctx.fillStyle = T.coral;
+          ctx.fillText('−Ih (corriente imagen ←)', cx + 52, midY + pxH + 26);
+          ctx.fillStyle = T.muted;
+          ctx.fillText('Ambas cargas avanzan en +vx', cx + 52, midY - 12);
+          ctx.fillStyle = T.mint;
+          ctx.fillText('Σ E_x(z=0) = 0 (cancelación)', cx + 52, midY + 22);
+        }
+      }
+
+      function renderImg3D() {
+        const c = document.getElementById('canvas-img-3d');
+        const info = setupCanvas(c);
+        if (!info) return;
+        const ctx = info.ctx;
+        const w = info.w;
+        const h = info.h;
+        ctx.clearRect(0, 0, w, h);
+
+        const cx = w * 0.5;
+        const cy = h * 0.54;
+        const scale = Math.min(w, h) * 0.34;
+
+        // Draw lower ghost lobe first if monopole mode
+        if (state.img.mode === 'monopole') {
+          draw3DSurface(ctx, state.img.orbit, cx, cy, scale, function (theta, phi) {
+            return { r: dipoleHalfWaveGain(theta), sign: 1 };
+          }, {
+            thetaMin: Math.PI * 0.5 + 0.01,
+            thetaMax: Math.PI - 0.02,
+            nTheta: 10,
+            nPhi: 28,
+            radiusScale: 0.92,
+            ghost: true
+          });
+        }
+
+        // Ground plane at z = 0
+        draw3DGroundGrid(ctx, state.img.orbit, cx, cy, scale, 1.35);
+        draw3DAxes(ctx, state.img.orbit, cx, cy, scale, 1.45);
+
+        // Draw upper active radiation lobe
+        draw3DSurface(ctx, state.img.orbit, cx, cy, scale, function (theta, phi) {
+          return { r: imgPatternGain(theta, phi), sign: 1 };
+        }, {
+          thetaMin: 0.02,
+          thetaMax: Math.PI * 0.5,
+          nTheta: 14,
+          nPhi: 32,
+          radiusScale: 0.92,
+          maxR: 1.0
+        });
+
+        // Draw physical antenna and virtual image in 3D
+        const antH = state.img.mode === 'monopole' ? 0.55 : (0.18 + state.img.h * 0.5);
+        if (state.img.mode === 'horizontal') {
+          const pR1 = project3D(-0.28, 0, antH, state.img.orbit, cx, cy, scale);
+          const pR2 = project3D(0.28, 0, antH, state.img.orbit, cx, cy, scale);
+          drawArrow2D(ctx, pR1.px, pR1.py, pR2.px, pR2.py, T.brass, 3.5, 9);
+
+          const pI1 = project3D(0.28, 0, -antH, state.img.orbit, cx, cy, scale);
+          const pI2 = project3D(-0.28, 0, -antH, state.img.orbit, cx, cy, scale);
+          drawArrow2D(ctx, pI1.px, pI1.py, pI2.px, pI2.py, T.coral, 2.5, 8);
+        } else {
+          const zStart = state.img.mode === 'monopole' ? 0 : antH - 0.25;
+          const zEnd = state.img.mode === 'monopole' ? antH : antH + 0.25;
+          const pR1 = project3D(0, 0, zStart, state.img.orbit, cx, cy, scale);
+          const pR2 = project3D(0, 0, zEnd, state.img.orbit, cx, cy, scale);
+          drawArrow2D(ctx, pR1.px, pR1.py, pR2.px, pR2.py, T.brass, 3.5, 9);
+
+          const pI1 = project3D(0, 0, -zEnd, state.img.orbit, cx, cy, scale);
+          const pI2 = project3D(0, 0, -zStart, state.img.orbit, cx, cy, scale);
+          drawArrow2D(ctx, pI1.px, pI1.py, pI2.px, pI2.py, T.sky, 2.2, 8);
+        }
+      }
+
+      /* ---------------------------------------------------------
+         CAPÍTULO 02: LÓGICA Y RENDERIZADO (ADF CARDIOIDE)
+         --------------------------------------------------------- */
+      function evalAdfField(phiRad) {
+        const phi0 = (state.adf.phiDeg * Math.PI) / 180;
+        const c = Math.cos(phiRad - phi0);
+        const loopVal = state.adf.p * c;
+        let total;
+        if (state.adf.phase90) {
+          total = Math.abs(1 + loopVal);
+        } else {
+          total = Math.sqrt(1 + loopVal * loopVal);
+        }
+        return { total: total, loop: loopVal, omni: 1 };
+      }
+
+      function updateAdfUI() {
+        const p = state.adf.p;
+        const phi = state.adf.phiDeg;
+        const valP = document.getElementById('val-adf-p');
+        const valPhi = document.getElementById('val-adf-phi');
+        const btnP90 = document.getElementById('btn-adf-phase90');
+        const btnOmni = document.getElementById('btn-adf-show-omni');
+        const btnLoop = document.getElementById('btn-adf-show-loop');
+        const sub = document.getElementById('adf-polar-subtitle');
+        const chain = document.getElementById('adf-chain-text');
+        const badge = document.getElementById('adf-ambiguity-badge');
+        const readout = document.getElementById('adf-3d-readout');
+
+        if (valP) valP.textContent = p.toFixed(2);
+        if (valPhi) valPhi.textContent = phi.toFixed(0) + '°';
+        if (btnP90) {
+          btnP90.setAttribute('aria-pressed', state.adf.phase90 ? 'true' : 'false');
+          btnP90.textContent = state.adf.phase90 ? 'Desfasador 90°: ACTIVO' : 'Desfasador 90°: ANULADO';
+        }
+        if (btnOmni) btnOmni.setAttribute('aria-pressed', state.adf.showOmni ? 'true' : 'false');
+        if (btnLoop) btnLoop.setAttribute('aria-pressed', state.adf.showLoop ? 'true' : 'false');
+
+        const fwd = state.adf.phase90 ? Math.abs(1 + p) : Math.sqrt(1 + p * p);
+        const back = state.adf.phase90 ? Math.abs(1 - p) : Math.sqrt(1 + p * p);
+
+        const mFwd = document.getElementById('met-adf-fwd');
+        const mBack = document.getElementById('met-adf-back');
+        const mBackSub = document.getElementById('met-adf-back-sub');
+        const mFbr = document.getElementById('met-adf-fbr');
+        const mFbrSub = document.getElementById('met-adf-fbr-sub');
+        const mAmb = document.getElementById('met-adf-amb');
+        const mAmbSub = document.getElementById('met-adf-amb-sub');
+
+        if (mFwd) mFwd.textContent = fwd.toFixed(2);
+        if (mBack) mBack.textContent = back.toFixed(2);
+
+        if (!state.adf.phase90 || p < 0.02) {
+          if (sub) sub.textContent = p < 0.02 ? 'SOLO ANTENA OMNIDIRECCIONAL · ISOTRÓPICO' : 'SIN DESFASADOR 90° · SUMA EN CUADRATURA √(1 + p²cos²φ)';
+          if (chain) chain.textContent = '[Cuadro p·cosφ] ──▶ (+) ◀── [Omni j (sin desfase)]  ⇒  √(1 + p²cos²φ)';
+          if (badge) {
+            badge.textContent = 'AMBIGÜEDAD DE 180°';
+            badge.className = 'badge badge-coral';
+          }
+          if (readout) readout.textContent = 'Simetría φ / φ+180° · Sin sentido único';
+          if (mBackSub) mBackSub.textContent = 'Idéntica a la amplitud en proa';
+          if (mFbr) mFbr.textContent = '0.0 dB';
+          if (mFbrSub) mFbrSub.textContent = 'Sin discriminación delante/atrás';
+          if (mAmb) mAmb.textContent = 'Presente';
+          if (mAmbSub) mAmbSub.textContent = 'Imposible distinguir TO vs. FROM';
+        } else {
+          if (sub) sub.textContent = 'SUMA EN FASE · LÓBULO (+) REFUERZA, LÓBULO (−) CANCELA';
+          if (chain) chain.textContent = '[Cuadro p·cosφ] ──▶ (+) ◀── [Desfasador 90°] ◀── [Omni j]  ⇒  1 + p·cosφ';
+          const ratioDb = back < 0.005 ? '∞ dB' : (20 * Math.log10(fwd / back)).toFixed(1) + ' dB';
+          const nullDeg = (phi + 180) % 360;
+          if (Math.abs(p - 1.0) < 0.05) {
+            if (badge) {
+              badge.textContent = 'CARDIOIDE PURO · 1 NULO';
+              badge.className = 'badge badge-mint';
+            }
+            if (readout) readout.textContent = 'Máx en ' + phi + '° · Nulo exacto en ' + nullDeg + '°';
+            if (mBackSub) mBackSub.textContent = 'Cancelación exacta en contrafase';
+          } else if (p < 1.0) {
+            if (badge) {
+              badge.textContent = 'CARDIOIDE SUAVE (VOR)';
+              badge.className = 'badge badge-brass';
+            }
+            if (readout) readout.textContent = 'Máx en ' + phi + '° · Mínimo en ' + nullDeg + '°';
+            if (mBackSub) mBackSub.textContent = 'Mínimo único para marcación';
+          } else {
+            if (badge) {
+              badge.textContent = 'SOBREMODULADO (2 NULOS)';
+              badge.className = 'badge badge-brass';
+            }
+            if (readout) readout.textContent = 'Lóbulo principal en ' + phi + '° > lóbulo trasero';
+            if (mBackSub) mBackSub.textContent = 'Lóbulo trasero menor que el principal';
+          }
+          if (mFbr) mFbr.textContent = ratioDb;
+          if (mFbrSub) mFbrSub.textContent = 'Relación proa / popa';
+          if (mAmb) mAmb.textContent = 'Resuelta';
+          if (mAmbSub) mAmbSub.textContent = 'Sentido único hacia ' + phi + '°';
+        }
+      }
+
+      function renderAdfPolar() {
+        const c = document.getElementById('canvas-adf-polar');
+        const info = setupCanvas(c);
+        if (!info) return;
+        const ctx = info.ctx;
+        const w = info.w;
+        const h = info.h;
+        ctx.clearRect(0, 0, w, h);
+
+        const cx = w * 0.5;
+        const cy = h * 0.5;
+        const maxVal = Math.max(2.05, 1 + state.adf.p + 0.15);
+        const R = Math.min(w, h) * 0.39;
+        const toPx = function (val) { return (val / maxVal) * R; };
+
+        // Polar concentric rings
+        const ringVals = [0.5, 1.0, 1.5, 2.0];
+        ctx.save();
+        ctx.font = '500 10px ' + T.fontLabel;
+        for (let i = 0; i < ringVals.length; i++) {
+          const rv = ringVals[i];
+          if (rv > maxVal) continue;
+          const rr = toPx(rv);
+          ctx.strokeStyle = rv === 1.0 ? T.outline : T.gridSoft;
+          ctx.lineWidth = rv === 1.0 ? 1.1 : 0.8;
+          ctx.setLineDash(rv === 1.0 ? [] : [3, 3]);
+          ctx.beginPath();
+          ctx.arc(cx, cy, rr, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.fillStyle = T.muted;
+          ctx.fillText(rv.toFixed(1), cx + rr + 4, cy - 4);
+        }
+        ctx.setLineDash([]);
+
+        // Radial spokes every 30 deg
+        for (let deg = 0; deg < 360; deg += 30) {
+          const rad = (deg * Math.PI) / 180;
+          const x2 = cx + R * Math.cos(rad);
+          const y2 = cy - R * Math.sin(rad);
+          ctx.strokeStyle = deg % 90 === 0 ? T.grid : T.gridSoft;
+          ctx.lineWidth = deg % 90 === 0 ? 1 : 0.7;
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.lineTo(x2, y2);
+          ctx.stroke();
+
+          const lx = cx + (R + 18) * Math.cos(rad);
+          const ly = cy - (R + 18) * Math.sin(rad);
+          ctx.fillStyle = deg === state.adf.phiDeg ? T.brass : T.muted;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(deg + '°', lx, ly);
+        }
+        ctx.restore();
+
+        // 1. Omnidirectional circle
+        if (state.adf.showOmni) {
+          ctx.save();
+          ctx.strokeStyle = T.sky;
+          ctx.fillStyle = T.skyFill;
+          ctx.lineWidth = 1.8;
+          ctx.setLineDash([6, 4]);
+          ctx.beginPath();
+          ctx.arc(cx, cy, toPx(1.0), 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 2. Magnetic Loop Figure-8 (with + and - lobes)
+        if (state.adf.showLoop && state.adf.p > 0.01) {
+          const phi0 = (state.adf.phiDeg * Math.PI) / 180;
+          // Positive lobe
+          ctx.save();
+          ctx.fillStyle = T.mintFill;
+          ctx.strokeStyle = T.mint;
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          let startedPos = false;
+          for (let deg = 0; deg <= 360; deg += 2) {
+            const rad = (deg * Math.PI) / 180;
+            const cVal = Math.cos(rad - phi0);
+            if (cVal >= 0) {
+              const rr = toPx(state.adf.p * cVal);
+              const px = cx + rr * Math.cos(rad);
+              const py = cy - rr * Math.sin(rad);
+              if (!startedPos) { ctx.moveTo(cx, cy); startedPos = true; }
+              ctx.lineTo(px, py);
+            }
+          }
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          // Negative lobe
+          ctx.fillStyle = T.coralFill;
+          ctx.strokeStyle = T.coral;
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          let startedNeg = false;
+          for (let deg = 0; deg <= 360; deg += 2) {
+            const rad = (deg * Math.PI) / 180;
+            const cVal = Math.cos(rad - phi0);
+            if (cVal <= 0) {
+              const rr = toPx(state.adf.p * Math.abs(cVal));
+              const px = cx + rr * Math.cos(rad);
+              const py = cy - rr * Math.sin(rad);
+              if (!startedNeg) { ctx.moveTo(cx, cy); startedNeg = true; }
+              ctx.lineTo(px, py);
+            }
+          }
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 3. Resultant Cardioid
+        ctx.save();
+        ctx.fillStyle = T.brassFill;
+        ctx.strokeStyle = T.brass;
+        ctx.lineWidth = 2.8;
+        ctx.beginPath();
+        for (let deg = 0; deg <= 360; deg += 2) {
+          const rad = (deg * Math.PI) / 180;
+          const res = evalAdfField(rad);
+          const rr = toPx(res.total);
+          const px = cx + rr * Math.cos(rad);
+          const py = cy - rr * Math.sin(rad);
+          if (deg === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Mark maximum direction arrow
+        const phi0 = (state.adf.phiDeg * Math.PI) / 180;
+        const maxR = toPx(evalAdfField(phi0).total);
+        drawArrow2D(ctx, cx, cy, cx + maxR * Math.cos(phi0), cy - maxR * Math.sin(phi0), T.brass, 2, 9);
+
+        // + and - signs inside loop lobes
+        if (state.adf.showLoop && state.adf.p > 0.22) {
+          ctx.font = '600 13px ' + T.fontLabel;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          const rLabel = toPx(state.adf.p * 0.58);
+          ctx.fillStyle = T.mint;
+          ctx.fillText('+', cx + rLabel * Math.cos(phi0), cy - rLabel * Math.sin(phi0));
+          ctx.fillStyle = T.coral;
+          ctx.fillText('−', cx - rLabel * Math.cos(phi0), cy + rLabel * Math.sin(phi0));
+        }
+        ctx.restore();
+      }
+
+      function renderAdf3D() {
+        const c = document.getElementById('canvas-adf-3d');
+        const info = setupCanvas(c);
+        if (!info) return;
+        const ctx = info.ctx;
+        const w = info.w;
+        const h = info.h;
+        ctx.clearRect(0, 0, w, h);
+
+        const cx = w * 0.5;
+        const cy = h * 0.53;
+        const maxVal = Math.max(1.8, 1 + state.adf.p);
+        const scale = (Math.min(w, h) * 0.34) / (maxVal * 0.58);
+
+        draw3DAxes(ctx, state.adf.orbit, cx, cy, scale, maxVal * 0.72);
+
+        // If showing loop overlay in 3D when p>0 and no omni
+        draw3DSurface(ctx, state.adf.orbit, cx, cy, scale, function (theta, phi) {
+          const az = evalAdfField(phi).total;
+          const elev = Math.sin(theta);
+          return { r: az * elev, sign: 1 };
+        }, {
+          thetaMin: 0.04,
+          thetaMax: Math.PI - 0.04,
+          nTheta: 18,
+          nPhi: 40,
+          radiusScale: 0.55,
+          maxR: maxVal * 0.55
+        });
+
+        // Draw central vertical monopole + rotated loop coil schematic at origin
+        const pTop = project3D(0, 0, 0.35, state.adf.orbit, cx, cy, scale * maxVal * 0.55);
+        const pBot = project3D(0, 0, -0.35, state.adf.orbit, cx, cy, scale * maxVal * 0.55);
+        ctx.save();
+        ctx.strokeStyle = T.sky;
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(pBot.px, pBot.py);
+        ctx.lineTo(pTop.px, pTop.py);
+        ctx.stroke();
+
+        // Loop plane oriented along phi0
+        const phi0 = (state.adf.phiDeg * Math.PI) / 180;
+        const lr = 0.24 * maxVal * 0.55;
+        const c1 = project3D(lr * Math.cos(phi0), lr * Math.sin(phi0), 0.18, state.adf.orbit, cx, cy, scale);
+        const c2 = project3D(-lr * Math.cos(phi0), -lr * Math.sin(phi0), 0.18, state.adf.orbit, cx, cy, scale);
+        const c3 = project3D(-lr * Math.cos(phi0), -lr * Math.sin(phi0), -0.18, state.adf.orbit, cx, cy, scale);
+        const c4 = project3D(lr * Math.cos(phi0), lr * Math.sin(phi0), -0.18, state.adf.orbit, cx, cy, scale);
+        ctx.strokeStyle = T.mint;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(c1.px, c1.py);
+        ctx.lineTo(c2.px, c2.py);
+        ctx.lineTo(c3.px, c3.py);
+        ctx.lineTo(c4.px, c4.py);
+        ctx.closePath();
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      /* ---------------------------------------------------------
+         CAPÍTULO 03: LÓGICA Y RENDERIZADO (ARRAY 2 DIPOLOS)
+         --------------------------------------------------------- */
+      function evalArrayFactor(theta, phi) {
+        const beta = (state.arr.betaDeg * Math.PI) / 180;
+        const kd = 2 * Math.PI * state.arr.dLambda;
+        const deltaPhi = kd * Math.sin(theta) * Math.cos(phi) + beta;
+        return Math.abs(Math.cos(deltaPhi * 0.5));
+      }
+
+      function computeArrayHPBW() {
+        // Scan azimuth in 1 deg steps around strongest peak
+        let maxV = 0;
+        let maxIdx = 0;
+        const vals = [];
+        for (let deg = 0; deg < 360; deg++) {
+          const v = evalArrayFactor(Math.PI * 0.5, (deg * Math.PI) / 180);
+          vals.push(v);
+          if (v > maxV) { maxV = v; maxIdx = deg; }
+        }
+        const thresh = maxV * Math.SQRT1_2;
+        let width = 0;
+        for (let offset = 1; offset < 180; offset++) {
+          const v1 = vals[(maxIdx + offset) % 360];
+          const v2 = vals[(maxIdx - offset + 360) % 360];
+          if (v1 >= thresh) width++;
+          if (v2 >= thresh) width++;
+          if (v1 < thresh && v2 < thresh) break;
+        }
+        return width + 1;
+      }
+
+      function normDeg180(deg) {
+        let d = ((deg % 360) + 360) % 360;
+        if (d > 180) d = 360 - d;
+        return d;
+      }
+
+      function updateArrayUI() {
+        const b = state.arr.betaDeg;
+        const d = state.arr.dLambda;
+        const probe = state.arr.probeDeg;
+
+        const btnIn = document.getElementById('btn-arr-inphase');
+        const btnAnti = document.getElementById('btn-arr-antiphase');
+        const btnQuad = document.getElementById('btn-arr-quad');
+        if (btnIn) btnIn.setAttribute('aria-pressed', (b === 0 && Math.abs(d - 0.5) < 0.015) ? 'true' : 'false');
+        if (btnAnti) btnAnti.setAttribute('aria-pressed', (b === 180 && Math.abs(d - 0.5) < 0.015) ? 'true' : 'false');
+        if (btnQuad) btnQuad.setAttribute('aria-pressed', (b === 90 && Math.abs(d - 0.25) < 0.015) ? 'true' : 'false');
+
+        const valB = document.getElementById('val-arr-beta');
+        const valD = document.getElementById('val-arr-d');
+        const valP = document.getElementById('val-arr-probe');
+        if (valB) valB.textContent = b + '°';
+        if (valD) valD.textContent = d.toFixed(2) + ' λ';
+        if (valP) {
+          let labelTag = '';
+          if (probe === 0 || probe === 180 || probe === 360) labelTag = ' (Eje X)';
+          else if (probe === 90 || probe === 270) labelTag = ' (Perpendicular Y)';
+          valP.textContent = probe + '°' + labelTag;
+        }
+
+        const btnElem = document.getElementById('btn-arr-elem');
+        if (btnElem) {
+          btnElem.setAttribute('aria-pressed', state.arr.useDipoleElem ? 'true' : 'false');
+          btnElem.textContent = state.arr.useDipoleElem ? '3D: Dipolos verticales (Z)' : '3D: Solo Factor de Array';
+        }
+
+        const btnV3 = document.getElementById('btn-arr-view-both');
+        const btnVP = document.getElementById('btn-arr-view-polar');
+        const presets = document.getElementById('arr-3d-presets');
+        if (btnV3) btnV3.setAttribute('aria-pressed', state.arr.vizMode === '3d' ? 'true' : 'false');
+        if (btnVP) btnVP.setAttribute('aria-pressed', state.arr.vizMode === 'polar' ? 'true' : 'false');
+        if (presets) presets.style.visibility = state.arr.vizMode === '3d' ? 'visible' : 'hidden';
+
+        // Probe telemetry
+        const pDegEl = document.getElementById('arr-probe-deg');
+        const pStateEl = document.getElementById('arr-probe-state');
+        const kdDeg = 360 * d * Math.cos((probe * Math.PI) / 180);
+        const totalPhaseDeg = normDeg180(Math.round(kdDeg + b));
+        const faProbe = evalArrayFactor(Math.PI * 0.5, (probe * Math.PI) / 180);
+        if (pDegEl) pDegEl.textContent = probe + '°';
+        if (pStateEl) {
+          let desc = 'INTERFERENCIA PARCIAL';
+          if (faProbe >= 0.92) desc = 'INTERFERENCIA CONSTRUCTIVA (MÁXIMO)';
+          else if (faProbe <= 0.12) desc = 'INTERFERENCIA DESTRUCTIVA (NULO)';
+          pStateEl.textContent = 'ΔΦ = ' + totalPhaseDeg + '° · |FA| = ' + faProbe.toFixed(2) + ' → ' + desc;
+        }
+
+        // Key metrics
+        const axisPhase = normDeg180(Math.round(360 * d + b));
+        const perpPhase = normDeg180(Math.round(b));
+        const faAxis = evalArrayFactor(Math.PI * 0.5, 0);
+        const faPerp = evalArrayFactor(Math.PI * 0.5, Math.PI * 0.5);
+
+        const mAxPh = document.getElementById('met-arr-axis-phase');
+        const mAxAm = document.getElementById('met-arr-axis-amp');
+        const mPePh = document.getElementById('met-arr-perp-phase');
+        const mPeAm = document.getElementById('met-arr-perp-amp');
+        const mMax = document.getElementById('met-arr-maxdir');
+        const mReg = document.getElementById('met-arr-regime');
+        const mHp = document.getElementById('met-arr-hpbw');
+        const wSub = document.getElementById('arr-wave-subtitle');
+        const pRead = document.getElementById('arr-pattern-readout');
+
+        if (mAxPh) mAxPh.textContent = axisPhase + '°';
+        if (mAxAm) mAxAm.textContent = '|FA| = ' + faAxis.toFixed(2) + (faAxis < 0.08 ? ' (Nulo)' : faAxis > 0.92 ? ' (Máximo)' : '');
+        if (mPePh) mPePh.textContent = perpPhase + '°';
+        if (mPeAm) mPeAm.textContent = '|FA| = ' + faPerp.toFixed(2) + (faPerp < 0.08 ? ' (Nulo)' : faPerp > 0.92 ? ' (Máximo)' : '');
+
+        // Find dominant directions
+        if (faPerp > 0.92 && faAxis < 0.12) {
+          if (mMax) mMax.textContent = '90° / 270°';
+          if (mReg) mReg.textContent = 'Broadside (Perpendicular al eje)';
+          if (wSub) wSub.textContent = 'CRESTAS CONSTRUCTIVAS EN EJE Y · LÍNEAS NODALES EN EJE X';
+          if (pRead) pRead.textContent = 'Máx en 90° y 270° · Nulo en 0° y 180°';
+        } else if (faAxis > 0.92 && faPerp < 0.12) {
+          if (mMax) mMax.textContent = '0° / 180°';
+          if (mReg) mReg.textContent = 'End-Fire (A lo largo del eje)';
+          if (wSub) wSub.textContent = 'CRESTAS CONSTRUCTIVAS EN EJE X · NULO EN LA PERPENDICULAR Y';
+          if (pRead) pRead.textContent = 'Máx en 0° y 180° · Nulo en 90° y 270°';
+        } else {
+          // Compute angle of maximum
+          let bestDeg = 0;
+          let bestVal = -1;
+          for (let deg = 0; deg < 360; deg++) {
+            const v = evalArrayFactor(Math.PI * 0.5, (deg * Math.PI) / 180);
+            if (v > bestVal) { bestVal = v; bestDeg = deg; }
+          }
+          if (mMax) mMax.textContent = bestDeg + '°';
+          if (mReg) mReg.textContent = 'Haz orientable (' + d.toFixed(2) + 'λ, β=' + b + '°)';
+          if (wSub) wSub.textContent = 'PATRÓN DE INTERFERENCIA EN TIEMPO REAL · ΔΦ = k·d·cos(φ) + β';
+          if (pRead) pRead.textContent = 'Máximo principal en φ = ' + bestDeg + '°';
+        }
+        if (mHp) mHp.textContent = computeArrayHPBW() + '°';
+      }
+
+      // Offscreen buffer for smooth crisp wave interference field
+      const waveOffscreen = document.createElement('canvas');
+      function renderArrayWaves() {
+        const c = document.getElementById('canvas-arr-waves');
+        const info = setupCanvas(c);
+        if (!info) return;
+        const ctx = info.ctx;
+        const w = info.w;
+        const h = info.h;
+
+        // Compute low-res interference texture (fast, clean, zero lag)
+        const gw = 160;
+        const gh = Math.max(100, Math.round(gw * (h / w)));
+        if (waveOffscreen.width !== gw || waveOffscreen.height !== gh) {
+          waveOffscreen.width = gw;
+          waveOffscreen.height = gh;
+        }
+        const octx = waveOffscreen.getContext('2d');
+        const imgData = octx.createImageData(gw, gh);
+        const data = imgData.data;
+
+        const cx = gw * 0.5;
+        const cy = gh * 0.5;
+        const pxPerLambda = gw / 5.4; // show ~5.4 wavelengths across width
+        const halfSepPx = state.arr.dLambda * 0.5 * pxPerLambda;
+        const x1 = cx - halfSepPx;
+        const x2 = cx + halfSepPx;
+        const k = (2 * Math.PI) / pxPerLambda;
+        const beta = (state.arr.betaDeg * Math.PI) / 180;
+        const phaseT = state.arr.animating ? state.time * 4.2 : 0;
+
+        for (let py = 0; py < gh; py++) {
+          const dy = py - cy;
+          const dy2 = dy * dy;
+          for (let px = 0; px < gw; px++) {
+            const dx1 = px - x1;
+            const dx2 = px - x2;
+            const r1 = Math.sqrt(dx1 * dx1 + dy2);
+            const r2 = Math.sqrt(dx2 * dx2 + dy2);
+
+            const att1 = 1 / (1 + r1 * 0.015);
+            const att2 = 1 / (1 + r2 * 0.015);
+
+            const w1 = Math.cos(k * r1 - phaseT) * att1;
+            const w2 = Math.cos(k * r2 - phaseT - beta) * att2;
+            const sum = (w1 + w2) * 0.5;
+
+            const idx = (py * gw + px) * 4;
+            if (sum >= 0) {
+              // Constructive positive crest -> Celestial brass tint over midnight
+              const a = Math.min(1, sum * 1.15);
+              data[idx] = Math.round(10 + 213 * a);
+              data[idx + 1] = Math.round(16 + 154 * a);
+              data[idx + 2] = Math.round(29 + 62 * a);
+              data[idx + 3] = 255;
+            } else {
+              // Constructive negative trough -> Horizon sky tint over midnight
+              const a = Math.min(1, -sum * 1.15);
+              data[idx] = Math.round(10 + 114 * a);
+              data[idx + 1] = Math.round(16 + 180 * a);
+              data[idx + 2] = Math.round(29 + 203 * a);
+              data[idx + 3] = 255;
+            }
+          }
+        }
+        octx.putImageData(imgData, 0, 0);
+
+        ctx.save();
+        ctx.imageSmoothingEnabled = true;
+        ctx.drawImage(waveOffscreen, 0, 0, w, h);
+
+        // Overlay clean axis & dipole markers
+        const wCx = w * 0.5;
+        const wCy = h * 0.5;
+        const wPxPerLambda = w / 5.4;
+        const dHalfW = state.arr.dLambda * 0.5 * wPxPerLambda;
+
+        ctx.strokeStyle = 'rgba(242, 236, 225, 0.22)';
+        ctx.lineWidth = 1;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(0, wCy); ctx.lineTo(w, wCy);
+        ctx.moveTo(wCx, 0); ctx.lineTo(wCx, h);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Probe line
+        const pRad = (state.arr.probeDeg * Math.PI) / 180;
+        const probeR = Math.min(w, h) * 0.43;
+        const pX = wCx + probeR * Math.cos(pRad);
+        const pY = wCy - probeR * Math.sin(pRad);
+        drawArrow2D(ctx, wCx, wCy, pX, pY, T.mint, 2, 9);
+        ctx.fillStyle = T.mint;
+        ctx.beginPath(); ctx.arc(pX, pY, 5, 0, Math.PI * 2); ctx.fill();
+
+        // Dipoles
+        const drawDipDot = function (xPos, label) {
+          ctx.fillStyle = T.bg;
+          ctx.strokeStyle = T.brass;
+          ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.arc(xPos, wCy, 6.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = T.text;
+          ctx.font = '600 10px ' + T.fontLabel;
+          ctx.textAlign = 'center';
+          ctx.fillText(label, xPos, wCy - 13);
+        };
+        drawDipDot(wCx - dHalfW, 'D1 (0°)');
+        drawDipDot(wCx + dHalfW, 'D2 (' + state.arr.betaDeg + '°)');
+
+        // Axis labels
+        ctx.font = '500 11px ' + T.fontLabel;
+        ctx.fillStyle = T.text;
+        ctx.textAlign = 'right';
+        ctx.fillText('EJE X (0°)', w - 12, wCy - 8);
+        ctx.textAlign = 'left';
+        ctx.fillText('EJE Y (90°)', wCx + 8, 16);
+        ctx.restore();
+      }
+
+      function renderArrayScope() {
+        const c = document.getElementById('canvas-arr-scope');
+        const info = setupCanvas(c);
+        if (!info) return;
+        const ctx = info.ctx;
+        const w = info.w;
+        const h = info.h;
+        ctx.clearRect(0, 0, w, h);
+
+        const midY = h * 0.5;
+        const amp = h * 0.36;
+        const pRad = (state.arr.probeDeg * Math.PI) / 180;
+        const kd = 2 * Math.PI * state.arr.dLambda;
+        const beta = (state.arr.betaDeg * Math.PI) / 180;
+        const shift = kd * Math.cos(pRad) + beta;
+        const tOff = state.arr.animating ? state.time * 4.2 : 0;
+
+        // Center baseline
+        ctx.strokeStyle = T.grid;
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(0, midY); ctx.lineTo(w, midY); ctx.stroke();
+
+        // Wave 1 (sky)
+        ctx.strokeStyle = T.sky;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        for (let x = 0; x <= w; x += 3) {
+          const ph = (x / w) * Math.PI * 4 - tOff;
+          const y = midY - Math.cos(ph) * amp * 0.5;
+          if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        // Wave 2 (mint dashed)
+        ctx.save();
+        ctx.strokeStyle = T.mint;
+        ctx.lineWidth = 1.4;
+        ctx.setLineDash([4, 3]);
+        ctx.beginPath();
+        for (let x = 0; x <= w; x += 3) {
+          const ph = (x / w) * Math.PI * 4 - tOff - shift;
+          const y = midY - Math.cos(ph) * amp * 0.5;
+          if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+        ctx.restore();
+
+        // Sum (brass thick)
+        ctx.strokeStyle = T.brass;
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        for (let x = 0; x <= w; x += 3) {
+          const ph = (x / w) * Math.PI * 4 - tOff;
+          const s = (Math.cos(ph) + Math.cos(ph - shift)) * 0.5;
+          const y = midY - s * amp;
+          if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      }
+
+      function renderArrayPattern() {
+        const c = document.getElementById('canvas-arr-pattern');
+        const info = setupCanvas(c);
+        if (!info) return;
+        const ctx = info.ctx;
+        const w = info.w;
+        const h = info.h;
+        ctx.clearRect(0, 0, w, h);
+
+        if (state.arr.vizMode === 'polar') {
+          const cx = w * 0.5;
+          const cy = h * 0.5;
+          const R = Math.min(w, h) * 0.39;
+
+          ctx.save();
+          // Grid circles
+          const rings = [0.25, 0.5, 0.75, 1.0];
+          ctx.font = '500 10px ' + T.fontLabel;
+          for (let i = 0; i < rings.length; i++) {
+            const rr = rings[i] * R;
+            ctx.strokeStyle = rings[i] === 1.0 ? T.outline : T.gridSoft;
+            ctx.lineWidth = rings[i] === 1.0 ? 1.1 : 0.8;
+            ctx.setLineDash(rings[i] === 1.0 ? [] : [3, 3]);
+            ctx.beginPath(); ctx.arc(cx, cy, rr, 0, Math.PI * 2); ctx.stroke();
+          }
+          ctx.setLineDash([]);
+
+          for (let deg = 0; deg < 360; deg += 30) {
+            const rad = (deg * Math.PI) / 180;
+            ctx.strokeStyle = deg % 90 === 0 ? T.grid : T.gridSoft;
+            ctx.lineWidth = deg % 90 === 0 ? 1 : 0.7;
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.lineTo(cx + R * Math.cos(rad), cy - R * Math.sin(rad));
+            ctx.stroke();
+            ctx.fillStyle = deg % 90 === 0 ? T.sky : T.muted;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(deg + '°', cx + (R + 18) * Math.cos(rad), cy - (R + 18) * Math.sin(rad));
+          }
+
+          // Array Factor Curve
+          ctx.fillStyle = T.brassFill;
+          ctx.strokeStyle = T.brass;
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          for (let deg = 0; deg <= 360; deg += 2) {
+            const rad = (deg * Math.PI) / 180;
+            const rr = evalArrayFactor(Math.PI * 0.5, rad) * R;
+            const px = cx + rr * Math.cos(rad);
+            const py = cy - rr * Math.sin(rad);
+            if (deg === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          // Probe line
+          const pRad = (state.arr.probeDeg * Math.PI) / 180;
+          const faP = evalArrayFactor(Math.PI * 0.5, pRad) * R;
+          drawArrow2D(ctx, cx, cy, cx + faP * Math.cos(pRad), cy - faP * Math.sin(pRad), T.mint, 2.2, 8);
+
+          // Dipole dots along X
+          const dPix = Math.min(R * 0.45, state.arr.dLambda * 42);
+          ctx.fillStyle = T.sky;
+          ctx.beginPath(); ctx.arc(cx - dPix, cy, 4.5, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(cx + dPix, cy, 4.5, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        } else {
+          // 3D mode
+          const cx = w * 0.5;
+          const cy = h * 0.53;
+          const scale = Math.min(w, h) * 0.34;
+
+          draw3DAxes(ctx, state.arr.orbit, cx, cy, scale, 1.38);
+
+          draw3DSurface(ctx, state.arr.orbit, cx, cy, scale, function (theta, phi) {
+            const af = evalArrayFactor(theta, phi);
+            const el = state.arr.useDipoleElem ? dipoleHalfWaveGain(theta) : 1.0;
+            return { r: af * el, sign: 1 };
+          }, {
+            thetaMin: 0.03,
+            thetaMax: Math.PI - 0.03,
+            nTheta: 20,
+            nPhi: 40,
+            radiusScale: 0.96,
+            maxR: 1.0
+          });
+
+          // Draw the two dipoles on the X axis
+          const halfD = Math.min(0.65, state.arr.dLambda * 0.55);
+          const drawDip3D = function (xPos, color) {
+            const p1 = project3D(xPos, 0, -0.32, state.arr.orbit, cx, cy, scale);
+            const p2 = project3D(xPos, 0, 0.32, state.arr.orbit, cx, cy, scale);
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.moveTo(p1.px, p1.py); ctx.lineTo(p2.px, p2.py); ctx.stroke();
+          };
+          drawDip3D(-halfD, T.sky);
+          drawDip3D(halfD, state.arr.betaDeg === 180 ? T.coral : T.mint);
+        }
+      }
+
+      /* ---------------------------------------------------------
+         HANDLERS GLOBALES (HOISTED)
+         --------------------------------------------------------- */
+      function setImgMode(mode) {
+        state.img.mode = mode;
+        updateImgUI();
+        renderImg2D();
+        renderImg3D();
+      }
+
+      function setImgHeight(val) {
+        state.img.h = parseFloat(val);
+        updateImgUI();
+        renderImg2D();
+        renderImg3D();
+      }
+
+      function toggleImgAnim() {
+        state.img.animating = !state.img.animating;
+        const btn = document.getElementById('btn-img-anim');
+        if (btn) btn.textContent = state.img.animating ? 'Pausar oscilación' : 'Reanudar oscilación';
+        renderImg2D();
+      }
+
+      function setAdfP(val) {
+        state.adf.p = parseFloat(val);
+        updateAdfUI();
+        renderAdfPolar();
+        renderAdf3D();
+      }
+
+      function setAdfPhi(val) {
+        state.adf.phiDeg = parseInt(val, 10);
+        updateAdfUI();
+        renderAdfPolar();
+        renderAdf3D();
+      }
+
+      function applyAdfPreset(pVal) {
+        state.adf.p = pVal;
+        const sl = document.getElementById('slider-adf-p');
+        if (sl) sl.value = pVal;
+        updateAdfUI();
+        renderAdfPolar();
+        renderAdf3D();
+      }
+
+      function toggleAdfPhase90() {
+        state.adf.phase90 = !state.adf.phase90;
+        updateAdfUI();
+        renderAdfPolar();
+        renderAdf3D();
+      }
+
+      function toggleAdfSpin() {
+        state.adf.spinning = !state.adf.spinning;
+        const btn = document.getElementById('btn-adf-spin');
+        if (btn) btn.textContent = state.adf.spinning ? 'Detener giro' : 'Rotar cuadro';
+      }
+
+      function toggleAdfLayer(layer) {
+        if (layer === 'omni') state.adf.showOmni = !state.adf.showOmni;
+        if (layer === 'loop') state.adf.showLoop = !state.adf.showLoop;
+        updateAdfUI();
+        renderAdfPolar();
+      }
+
+      function applyArrayPreset(betaDeg, dLambda) {
+        state.arr.betaDeg = betaDeg;
+        state.arr.dLambda = dLambda;
+        const slB = document.getElementById('slider-arr-beta');
+        const slD = document.getElementById('slider-arr-d');
+        if (slB) slB.value = betaDeg;
+        if (slD) slD.value = dLambda;
+        updateArrayUI();
+        renderArrayWaves();
+        renderArrayScope();
+        renderArrayPattern();
+      }
+
+      function setArrayBeta(val) {
+        state.arr.betaDeg = parseInt(val, 10);
+        updateArrayUI();
+        renderArrayWaves();
+        renderArrayScope();
+        renderArrayPattern();
+      }
+
+      function setArrayD(val) {
+        state.arr.dLambda = parseFloat(val);
+        updateArrayUI();
+        renderArrayWaves();
+        renderArrayScope();
+        renderArrayPattern();
+      }
+
+      function setArrayProbe(val) {
+        state.arr.probeDeg = parseInt(val, 10);
+        updateArrayUI();
+        renderArrayWaves();
+        renderArrayScope();
+        renderArrayPattern();
+      }
+
+      function toggleArrayElementPattern() {
+        state.arr.useDipoleElem = !state.arr.useDipoleElem;
+        updateArrayUI();
+        renderArrayPattern();
+      }
+
+      function setArrayVizMode(mode) {
+        state.arr.vizMode = mode;
+        const canvas = document.getElementById('canvas-arr-pattern');
+        if (canvas) {
+          if (mode === '3d') canvas.classList.add('orbit-canvas');
+          else canvas.classList.remove('orbit-canvas');
+        }
+        updateArrayUI();
+        renderArrayPattern();
+      }
+
+      function toggleArrayAnim() {
+        state.arr.animating = !state.arr.animating;
+        const btn = document.getElementById('btn-arr-anim');
+        if (btn) btn.textContent = state.arr.animating ? 'Pausar ondas' : 'Reanudar ondas';
+        renderArrayWaves();
+        renderArrayScope();
+      }
+
+      function setOrbitPreset(which, yaw, pitch) {
+        if (which === 'img') {
+          state.img.orbit.yaw = yaw;
+          state.img.orbit.pitch = pitch;
+          renderImg3D();
+        } else if (which === 'adf') {
+          state.adf.orbit.yaw = yaw;
+          state.adf.orbit.pitch = pitch;
+          renderAdf3D();
+        } else if (which === 'arr') {
+          state.arr.vizMode = '3d';
+          state.arr.orbit.yaw = yaw;
+          state.arr.orbit.pitch = pitch;
+          updateArrayUI();
+          renderArrayPattern();
+        }
+      }
+
+      // Expose to window for inline attributes
+      window.setImgMode = setImgMode;
+      window.setImgHeight = setImgHeight;
+      window.toggleImgAnim = toggleImgAnim;
+      window.setAdfP = setAdfP;
+      window.setAdfPhi = setAdfPhi;
+      window.applyAdfPreset = applyAdfPreset;
+      window.toggleAdfPhase90 = toggleAdfPhase90;
+      window.toggleAdfSpin = toggleAdfSpin;
+      window.toggleAdfLayer = toggleAdfLayer;
+      window.applyArrayPreset = applyArrayPreset;
+      window.setArrayBeta = setArrayBeta;
+      window.setArrayD = setArrayD;
+      window.setArrayProbe = setArrayProbe;
+      window.toggleArrayElementPattern = toggleArrayElementPattern;
+      window.setArrayVizMode = setArrayVizMode;
+      window.toggleArrayAnim = toggleArrayAnim;
+      window.setOrbitPreset = setOrbitPreset;
+
+      /* ---------------------------------------------------------
+         INICIALIZACIÓN Y BUCLE ÚNICO DE ANIMACIÓN
+         --------------------------------------------------------- */
+      attachOrbitHandlers('canvas-img-3d', state.img.orbit, renderImg3D);
+      attachOrbitHandlers('canvas-adf-3d', state.adf.orbit, renderAdf3D);
+      attachOrbitHandlers('canvas-arr-pattern', state.arr.orbit, function () {
+        if (state.arr.vizMode === '3d') renderArrayPattern();
+      });
+
+      // Click on wave map to orient probe directly
+      const waveCanvas = document.getElementById('canvas-arr-waves');
+      if (waveCanvas) {
+        waveCanvas.addEventListener('click', function (e) {
+          const rect = waveCanvas.getBoundingClientRect();
+          const dx = e.clientX - (rect.left + rect.width * 0.5);
+          const dy = (rect.top + rect.height * 0.5) - e.clientY;
+          let deg = Math.round((Math.atan2(dy, dx) * 180) / Math.PI);
+          if (deg < 0) deg += 360;
+          const sl = document.getElementById('slider-arr-probe');
+          if (sl) sl.value = deg;
+          setArrayProbe(deg);
+        });
+      }
+
+      function renderAll() {
+        renderImg2D();
+        renderImg3D();
+        renderAdfPolar();
+        renderAdf3D();
+        renderArrayWaves();
+        renderArrayScope();
+        renderArrayPattern();
+      }
+
+      updateImgUI();
+      updateAdfUI();
+      updateArrayUI();
+      if (!state.img.animating) {
+        const b1 = document.getElementById('btn-img-anim');
+        if (b1) b1.textContent = 'Reanudar oscilación';
+      }
+      if (!state.arr.animating) {
+        const b2 = document.getElementById('btn-arr-anim');
+        if (b2) b2.textContent = 'Reanudar ondas';
+      }
+      renderAll();
+
+      if (window.ResizeObserver) {
+        const ro = new ResizeObserver(function () {
+          renderAll();
+        });
+        const targets = [
+          'canvas-img-2d', 'canvas-img-3d',
+          'canvas-adf-polar', 'canvas-adf-3d',
+          'canvas-arr-waves', 'canvas-arr-pattern'
+        ];
+        for (let i = 0; i < targets.length; i++) {
+          const el = document.getElementById(targets[i]);
+          if (el) ro.observe(el);
+        }
+      } else {
+        window.addEventListener('resize', renderAll);
+      }
+
+      let animFrameId = null;
+      let lastTs = 0;
+      function tick(ts) {
+        if (!lastTs) lastTs = ts;
+        const dt = Math.min(0.05, (ts - lastTs) / 1000);
+        lastTs = ts;
+        state.time += dt;
+
+        if (state.img.animating) {
+          renderImg2D();
+        }
+        if (state.adf.spinning) {
+          state.adf.phiDeg = (state.adf.phiDeg + Math.round(dt * 42)) % 360;
+          const sl = document.getElementById('slider-adf-phi');
+          if (sl) sl.value = state.adf.phiDeg;
+          updateAdfUI();
+          renderAdfPolar();
+          renderAdf3D();
+        }
+        if (state.arr.animating) {
+          renderArrayWaves();
+          renderArrayScope();
+        }
+        animFrameId = requestAnimationFrame(tick);
+      }
+      if (animFrameId) cancelAnimationFrame(animFrameId);
+      animFrameId = requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>

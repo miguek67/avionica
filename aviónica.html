@@ -1,0 +1,2151 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="carbon">
+  <title>Buses de datos avanzados en aviónica: ARINC 629 y AFDX (ARINC 664)</title>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,100..700;1,100..700&family=IBM+Plex+Mono:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* 1. Carbon style tokens */
+      --background: #ffffff;
+      --surface-container-low: #f4f4f4;
+      --surface-container: #f4f4f4;
+      --surface-container-high: #e0e0e0;
+
+      --on-surface: #161616;
+      --on-surface-variant: #525252;
+
+      --outline: #8d8d8d;
+      --outline-variant: #e0e0e0;
+
+      --primary: #0f62fe;
+      --on-primary: #ffffff;
+      --primary-container: #d0e2ff;
+      --on-primary-container: #161616;
+      --secondary: #6f6f6f;
+      --tertiary: #198038;
+      --error: #da1e28;
+      --on-error: #ffffff;
+
+      --data-1: #0f62fe;
+      --data-2: #6929c4;
+      --data-3: #005d5d;
+      --data-4: #9f1853;
+      --data-context: #8d8d8d;
+
+      --font-headline: 'IBM Plex Sans', sans-serif;
+      --font-body: 'IBM Plex Sans', sans-serif;
+      --font-label: 'IBM Plex Mono', monospace;
+
+      --rounded: 0.125rem;
+      --rounded-lg: 0.25rem;
+      --rounded-full: 0.75rem;
+
+      --shadow-1: 0 2px 6px rgb(0 0 0 / 0.1);
+      --shadow-2: 0 4px 12px rgb(0 0 0 / 0.12);
+      --rule: 1px solid var(--outline-variant);
+      --field-rule: 1px solid var(--outline);
+      --indicator: 2px solid var(--primary);
+
+      /* 2. Semantic & focus tokens */
+      --positive: #198038;
+      --warning: #b28600;
+      --warning-container: #fcf4d6;
+      --positive-container: #defbe6;
+      --error-container: #fff1f1;
+      --data-2-container: #f6f2ff;
+      --data-3-container: #d9fbfb;
+      --focus: #0f62fe;
+
+      /* 3. Type scale: balanced engineering legibility without oversized elements */
+      --display-size: clamp(1.625rem, 1.35rem + 0.9vw, 2.125rem);
+      --headline-size: clamp(1.25rem, 1.125rem + 0.4vw, 1.5rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.2vw, 1.125rem);
+      --body-size: 1rem;
+      --label-size: 0.75rem;
+
+      /* 4. Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* 5. Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    .page-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-xl);
+      padding: var(--space-lg) var(--space-xl) var(--space-2xl);
+      max-width: 1380px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Typography */
+    .label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--on-surface-variant);
+      font-weight: 500;
+      display: block;
+    }
+
+    .display-title {
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 300;
+      line-height: 1.2;
+      letter-spacing: 0;
+      margin: var(--space-xs) 0 var(--space-sm) 0;
+      color: var(--on-surface);
+    }
+    .display-title strong { font-weight: 600; }
+
+    .section-head {
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+
+    .section-title {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 300;
+      line-height: 1.25;
+      margin: var(--space-xs) 0 0 0;
+      color: var(--on-surface);
+    }
+    .section-title strong { font-weight: 600; }
+
+    .subhead {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      line-height: 1.3;
+      margin: 0 0 var(--space-xs) 0;
+      color: var(--on-surface);
+    }
+
+    .prose {
+      max-width: 68ch;
+      margin: 0 0 var(--space-md) 0;
+      color: var(--on-surface);
+    }
+    .prose-muted {
+      max-width: 68ch;
+      margin: 0;
+      color: var(--on-surface-variant);
+      font-size: 0.9375rem;
+    }
+
+    /* Header & Quick Nav */
+    .doc-header {
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .header-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      height: 24px;
+      padding: 0 var(--space-sm);
+      border-radius: var(--rounded-full);
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+      font-family: var(--font-body);
+      font-size: var(--label-size);
+      font-weight: 400;
+      white-space: nowrap;
+    }
+    .tag-neutral {
+      background-color: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+    .tag-purple {
+      background-color: var(--data-2-container);
+      color: var(--on-surface);
+    }
+
+    .anchor-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs) var(--space-md);
+      padding-top: var(--space-sm);
+      border-top: var(--rule);
+    }
+    .anchor-link {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--primary);
+      text-decoration: none;
+      padding: var(--space-xs) 0;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      border-bottom: 2px solid transparent;
+      transition: border-color var(--dur-micro) var(--ease-out);
+    }
+    .anchor-link:hover {
+      border-bottom-color: var(--primary);
+    }
+
+    /* Carbon Layers & KPI Grid */
+    .layer {
+      background-color: var(--surface-container);
+      border-radius: 0;
+      padding: var(--space-md);
+    }
+    .layer .layer {
+      background-color: var(--surface-container-high);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .kpi-tile {
+      background-color: var(--surface-container);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .kpi-tile.key-tile {
+      border-bottom: var(--indicator);
+    }
+    .kpi-value {
+      font-family: var(--font-label);
+      font-weight: 300;
+      font-size: 1.375rem;
+      line-height: 1.25;
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+    }
+    .kpi-helper {
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    /* Buttons & Controls */
+    .btn {
+      font-family: var(--font-body);
+      font-size: 0.875rem;
+      font-weight: 400;
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: 0;
+      border: 1px solid transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: var(--space-sm);
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .btn-primary {
+      background-color: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn-primary:hover {
+      background-color: color-mix(in srgb, var(--primary), var(--on-surface) 22%);
+    }
+    .btn-secondary {
+      background-color: var(--background);
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+    .btn-secondary:hover {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .btn-ghost {
+      background-color: transparent;
+      color: var(--on-surface);
+      border-color: var(--outline-variant);
+    }
+    .btn-ghost:hover {
+      background-color: var(--surface-container-high);
+    }
+    .btn-compact {
+      min-height: 40px;
+      padding: var(--space-xs) var(--space-md);
+    }
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    /* Tab Strip (for switching views inside a section) */
+    .tab-strip {
+      display: flex;
+      flex-wrap: wrap;
+      border-bottom: var(--rule);
+      gap: var(--space-md);
+      margin-bottom: var(--space-md);
+    }
+    .tab-btn {
+      background: transparent;
+      border: 0;
+      border-bottom: 2px solid transparent;
+      padding: var(--space-sm) var(--space-xs);
+      min-height: 44px;
+      font-family: var(--font-body);
+      font-size: 0.9375rem;
+      font-weight: 400;
+      color: var(--on-surface-variant);
+      cursor: pointer;
+      transition: color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .tab-btn:hover {
+      color: var(--on-surface);
+    }
+    .tab-btn.is-active {
+      color: var(--on-surface);
+      font-weight: 600;
+      border-bottom: var(--indicator);
+    }
+
+    /* Architecture Interactive Workspace */
+    .arch-workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.65fr) minmax(290px, 1fr);
+      gap: var(--space-md);
+      align-items: start;
+    }
+
+    .schematic-shell {
+      background-color: var(--background);
+      border: var(--rule);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .schematic-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      background-color: var(--surface-container);
+      border-bottom: var(--rule);
+    }
+
+    .zoom-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .zoom-readout {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      min-width: 48px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .schematic-viewport {
+      width: 100%;
+      overflow: auto;
+      background-color: var(--background);
+      position: relative;
+      min-height: 360px;
+      max-height: 540px;
+      padding: var(--space-sm);
+    }
+
+    .schematic-canvas {
+      transform-origin: top left;
+      transition: transform var(--dur-short) var(--ease-out);
+      width: 100%;
+    }
+
+    .schematic-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      font-family: var(--font-body);
+    }
+
+    /* SVG Semantic Classes (all colors via tokens) */
+    .svg-grid { stroke: var(--surface-container); stroke-width: 1; }
+    .svg-bus-line { stroke: var(--on-surface); stroke-width: 3; fill: none; }
+    .svg-bus-alt { stroke: var(--data-2); stroke-width: 2.5; fill: none; }
+    .svg-stub { stroke: var(--primary); stroke-width: 2; fill: none; }
+    .svg-link-a { stroke: var(--data-1); stroke-width: 2; fill: none; }
+    .svg-link-b { stroke: var(--data-2); stroke-width: 1.75; stroke-dasharray: 5 3; fill: none; }
+    .svg-vl-path { stroke: var(--tertiary); stroke-width: 2.5; stroke-dasharray: 6 3; fill: none; }
+    .svg-box { fill: var(--background); stroke: var(--on-surface); stroke-width: 1.25; }
+    .svg-box-layer { fill: var(--surface-container); stroke: var(--outline); stroke-width: 1; }
+    .svg-box-primary { fill: var(--primary-container); stroke: var(--primary); stroke-width: 1.5; }
+    .svg-box-purple { fill: var(--data-2-container); stroke: var(--data-2); stroke-width: 1.5; }
+    .svg-box-green { fill: var(--positive-container); stroke: var(--tertiary); stroke-width: 1.5; }
+    .svg-txt-title { fill: var(--on-surface); font-size: 12px; font-weight: 600; font-family: var(--font-headline); }
+    .svg-txt-sub { fill: var(--on-surface-variant); font-size: 10.5px; font-family: var(--font-body); }
+    .svg-txt-mono { fill: var(--on-surface); font-size: 10px; font-family: var(--font-label); }
+    .svg-txt-accent { fill: var(--primary); font-size: 10px; font-weight: 600; font-family: var(--font-label); }
+    .svg-txt-purple { fill: var(--data-2); font-size: 10px; font-weight: 600; font-family: var(--font-label); }
+
+    .svg-node { cursor: pointer; transition: opacity var(--dur-micro) var(--ease-out); }
+    .svg-node:hover rect, .svg-node:hover circle { stroke-width: 2.25; }
+    .svg-node.is-selected rect, .svg-node.is-selected circle {
+      stroke: var(--primary);
+      stroke-width: 2.5;
+    }
+
+    .packet-dot {
+      fill: var(--primary);
+      opacity: 0;
+    }
+    .packet-dot-purple {
+      fill: var(--data-2);
+      opacity: 0;
+    }
+
+    /* Inspector Panel */
+    .inspector-panel {
+      background-color: var(--surface-container);
+      padding: var(--space-md);
+      border-left: var(--indicator);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .inspector-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+    .inspector-list {
+      margin: var(--space-xs) 0 0 0;
+      padding-left: var(--space-md);
+      font-size: 0.9375rem;
+      color: var(--on-surface);
+    }
+    .inspector-list li + li {
+      margin-top: var(--space-xs);
+    }
+
+    /* Component Matrix Table */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      align-items: flex-end;
+      margin-bottom: var(--space-md);
+      padding: var(--space-md);
+      background-color: var(--surface-container);
+    }
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .field-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .select-input, .text-input {
+      height: 40px;
+      background-color: var(--background);
+      border: 0;
+      border-bottom: var(--field-rule);
+      padding: 0 var(--space-lg) 0 var(--space-md);
+      font-family: var(--font-body);
+      font-size: 0.9375rem;
+      color: var(--on-surface);
+      border-radius: var(--rounded);
+    }
+    .text-input {
+      padding: 0 var(--space-md);
+      font-family: var(--font-label);
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border-top: var(--rule);
+      border-bottom: var(--rule);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.9375rem;
+    }
+    thead th {
+      background-color: var(--surface-container-high);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--on-surface);
+      font-weight: 600;
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--rule);
+      white-space: nowrap;
+    }
+    tbody td {
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--rule);
+      vertical-align: top;
+      color: var(--on-surface);
+    }
+    tbody tr:nth-child(even) {
+      background-color: var(--surface-container);
+    }
+    .num-col {
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    /* Protocol Interactive Labs (2-column asymmetric or stacked) */
+    .protocol-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(440px, 100%), 1fr));
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .lab-card {
+      background-color: var(--surface-container);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .lab-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      align-items: flex-end;
+      background-color: var(--background);
+      padding: var(--space-md);
+      border: var(--rule);
+    }
+    .range-row {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    input[type="range"] {
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+    .plot-box {
+      background-color: var(--background);
+      border: var(--rule);
+      padding: var(--space-md);
+      min-height: 240px;
+    }
+
+    /* Word & Frame Anatomy */
+    .frame-container {
+      display: grid;
+      gap: var(--space-lg);
+    }
+    .bit-strip {
+      display: grid;
+      grid-template-columns: repeat(20, minmax(22px, 1fr));
+      gap: 2px;
+      margin: var(--space-sm) 0;
+      overflow-x: auto;
+      padding-bottom: var(--space-xs);
+    }
+    .bit-cell {
+      border: 1px solid var(--outline);
+      background-color: var(--background);
+      padding: var(--space-xs) 2px;
+      text-align: center;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      min-height: 48px;
+      justify-content: center;
+      font-family: var(--font-label);
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .bit-cell:hover {
+      background-color: var(--surface-container-high);
+    }
+    .bit-cell.bit-sync { border-top: 3px solid var(--data-2); background-color: var(--data-2-container); }
+    .bit-cell.bit-data { border-top: 3px solid var(--primary); }
+    .bit-cell.bit-data.is-one { background-color: var(--primary-container); }
+    .bit-cell.bit-parity { border-top: 3px solid var(--tertiary); background-color: var(--positive-container); }
+    .bit-idx {
+      font-size: 0.625rem;
+      color: var(--on-surface-variant);
+    }
+    .bit-val {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--on-surface);
+    }
+
+    .afdx-frame-strip {
+      display: grid;
+      grid-template-columns: 1.1fr 2fr 1.6fr 4.2fr 1fr 1.1fr;
+      gap: 2px;
+      margin: var(--space-sm) 0;
+    }
+    .frame-field-btn {
+      border: 1px solid var(--outline);
+      background-color: var(--background);
+      padding: var(--space-sm);
+      text-align: left;
+      cursor: pointer;
+      min-height: 64px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .frame-field-btn:hover {
+      background-color: var(--surface-container-high);
+    }
+    .frame-field-btn.is-active {
+      background-color: var(--primary-container);
+      border-color: var(--primary);
+      border-bottom: 3px solid var(--primary);
+    }
+    .frame-field-name {
+      font-family: var(--font-headline);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--on-surface);
+    }
+    .frame-field-bytes {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+
+    .callout {
+      background-color: var(--surface-container);
+      border-left: 3px solid var(--primary);
+      padding: var(--space-md);
+    }
+    .callout-success { border-left-color: var(--tertiary); background-color: var(--positive-container); }
+    .callout-error { border-left-color: var(--error); background-color: var(--error-container); }
+
+    /* Comparison Chart & Quiz */
+    .chart-card {
+      background-color: var(--background);
+      border: var(--rule);
+      padding: var(--space-md);
+      min-height: 260px;
+    }
+
+    .quiz-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .quiz-card {
+      background-color: var(--surface-container);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .quiz-opt {
+      text-align: left;
+      background-color: var(--background);
+      border: 1px solid var(--outline-variant);
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+      font-family: var(--font-body);
+      font-size: 0.9375rem;
+      color: var(--on-surface);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .quiz-opt:hover {
+      background-color: var(--surface-container-high);
+    }
+    .quiz-opt.is-correct {
+      background-color: var(--positive-container);
+      border-color: var(--tertiary);
+      font-weight: 600;
+    }
+    .quiz-opt.is-wrong {
+      background-color: var(--error-container);
+      border-color: var(--error);
+    }
+    .quiz-feedback {
+      font-size: 0.875rem;
+      color: var(--on-surface);
+      padding: var(--space-sm);
+      background-color: var(--background);
+      border-left: 3px solid var(--outline);
+      display: none;
+    }
+    .quiz-feedback.is-visible { display: block; }
+    .quiz-feedback.is-ok { border-left-color: var(--tertiary); }
+    .quiz-feedback.is-fail { border-left-color: var(--error); }
+
+    /* Footer */
+    .doc-footer {
+      border-top: var(--rule);
+      padding-top: var(--space-lg);
+      color: var(--on-surface-variant);
+      font-size: 0.875rem;
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    @media (max-width: 960px) {
+      .arch-workspace {
+        grid-template-columns: 1fr;
+      }
+      .afdx-frame-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md);
+        gap: var(--space-lg);
+      }
+      .afdx-frame-strip {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+
+    <!-- HEADER & EXECUTIVE SUMMARY -->
+    <header class="doc-header">
+      <div class="header-meta-row">
+        <span class="tag">Aviónica Digital</span>
+        <span class="tag tag-neutral">Buses de Datos Aeronáuticos</span>
+        <span class="tag tag-purple">ARINC 629 · ARINC 664 (AFDX)</span>
+      </div>
+      <div>
+        <span class="label">Guía interactiva de arquitectura, protocolos y tramas</span>
+        <h1 class="display-title">Buses de datos avanzados en aviónica: <strong>ARINC 629 y AFDX (ARINC 664)</strong></h1>
+        <p class="prose-muted">
+          La evolución de la aviónica exigió reemplazar los enlaces unidireccionales punto a punto de ARINC 429 —con su elevado peso en cableado y baja tasa binaria— por arquitecturas bidireccionales distribuidas primero (ARINC 629 en el Boeing 777) y por redes conmutadas deterministas basadas en Ethernet después (AFDX / ARINC 664).
+        </p>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-tile key-tile">
+          <span class="label">ARINC 629 · Capacidad</span>
+          <span class="kpi-value">2 Mbps · 20 bits</span>
+          <p class="kpi-helper">Bus semidúplex distribuido, hasta 120 receptores. Estrenado en el B777.</p>
+        </div>
+        <div class="kpi-tile">
+          <span class="label">AFDX (ARINC 664) · Capacidad</span>
+          <span class="kpi-value">10–100 Mbps · &gt;1500 B</span>
+          <p class="kpi-helper">Ethernet IEEE 802.3 full-duplex determinista con receptores ilimitados.</p>
+        </div>
+        <div class="kpi-tile">
+          <span class="label">Salto frente a ARINC 429</span>
+          <span class="kpi-value">×1000 velocidad</span>
+          <p class="kpi-helper">AFDX multiplica el rendimiento frente a los 14,5–100 kbps de ARINC 429 y reduce el cableado.</p>
+        </div>
+        <div class="kpi-tile">
+          <span class="label">Control de acceso</span>
+          <span class="kpi-value">Distribuido</span>
+          <p class="kpi-helper">Sin computador central: CSMA/CA en 629 vs. Switches y Virtual Links (BAG) en AFDX.</p>
+        </div>
+      </div>
+
+      <nav class="anchor-nav" aria-label="Navegación de secciones">
+        <a class="anchor-link" href="#arquitectura">1. Arquitectura y esquemas</a>
+        <a class="anchor-link" href="#componentes">2. Hardware y software</a>
+        <a class="anchor-link" href="#protocolos">3. Protocolos y capa física</a>
+        <a class="anchor-link" href="#tramas">4. Palabras y tramas</a>
+        <a class="anchor-link" href="#comparativa">5. Comparativa y test</a>
+      </nav>
+    </header>
+
+    <!-- SECTION 1: INTERACTIVE ARCHITECTURES -->
+    <section id="arquitectura">
+      <div class="section-head">
+        <span class="label">Sección 01 · Topología y flujo de señal</span>
+        <h2 class="section-title">Del bus lineal compartido con acopladores (<strong>ARINC 629</strong>) a la conmutación full-duplex redundante (<strong>AFDX</strong>)</h2>
+      </div>
+      <p class="prose">
+        Aunque ambos estándares eliminan la figura de un controlador central único —a diferencia de buses militares como MIL-STD-1553 o del esquema centralizado unidireccional ARINC 429—, resuelven el reparto del medio físico de forma radicalmente distinta. Selecciona el estándar que desees inspeccionar, utiliza los controles de zoom para recorrer el esquema con comodidad y pulsa sobre cualquier elemento para consultar su función.
+      </p>
+
+      <div class="tab-strip" role="tablist" aria-label="Selector de arquitectura">
+        <button id="tab-arch-629" class="tab-btn is-active" type="button" role="tab" aria-selected="true" onclick="selectArchView('629')">ARINC 629 · Bus central y acopladores CMC</button>
+        <button id="tab-arch-afdx" class="tab-btn" type="button" role="tab" aria-selected="false" onclick="selectArchView('afdx')">AFDX (ARINC 664) · Switches y Virtual Links</button>
+      </div>
+
+      <div class="arch-workspace">
+        <!-- Schematic Canvas -->
+        <div class="schematic-shell">
+          <div class="schematic-toolbar">
+            <div class="btn-group">
+              <button id="btn-sim-arch" class="btn btn-primary btn-compact" type="button" onclick="triggerArchSimulation()">Simular transmisión de datos</button>
+              <span id="sim-status-text" class="label">Listo para simular</span>
+            </div>
+            <div class="zoom-controls" aria-label="Controles de zoom del esquema">
+              <button class="btn btn-ghost btn-compact" type="button" onclick="adjustZoom(-0.2)" aria-label="Alejar esquema">−</button>
+              <span id="zoom-readout" class="zoom-readout">100%</span>
+              <button class="btn btn-ghost btn-compact" type="button" onclick="adjustZoom(0.2)" aria-label="Acercar esquema">+</button>
+              <button class="btn btn-ghost btn-compact" type="button" onclick="resetZoom()">Restablecer</button>
+            </div>
+          </div>
+
+          <div class="schematic-viewport" id="schematic-viewport">
+            <div class="schematic-canvas" id="schematic-canvas">
+              <!-- ARINC 629 SVG -->
+              <svg id="svg-arch-629" class="schematic-svg" viewBox="0 0 820 390" role="img" aria-label="Esquema arquitectónico del bus ARINC 629">
+                <defs>
+                  <pattern id="grid629" width="20" height="20" patternUnits="userSpaceOnUse">
+                    <path d="M 20 0 L 0 0 0 20" class="svg-grid" fill="none" />
+                  </pattern>
+                </defs>
+                <rect width="820" height="390" fill="url(#grid629)" />
+
+                <!-- Bus Principal -->
+                <g class="svg-node" id="node-629-bus" onclick="inspectNode('629-bus')">
+                  <rect x="35" y="292" width="750" height="44" class="svg-box-layer" />
+                  <line x1="50" y1="312" x2="770" y2="312" class="svg-bus-line" />
+                  <text x="410" y="329" text-anchor="middle" class="svg-txt-title">BUS DE DATOS CENTRAL GLOBAL (Bidireccional Semidúplex · 2 Mbps · hasta 120 LRU)</text>
+                </g>
+
+                <!-- Stubs y CMC Acopladores -->
+                <g class="svg-node" id="node-629-cmc" onclick="inspectNode('629-cmc')">
+                  <line x1="160" y1="226" x2="160" y2="312" class="svg-stub" />
+                  <line x1="410" y1="226" x2="410" y2="312" class="svg-stub" />
+                  <line x1="660" y1="226" x2="660" y2="312" class="svg-stub" />
+
+                  <rect x="112" y="248" width="96" height="34" class="svg-box-primary" />
+                  <text x="160" y="264" text-anchor="middle" class="svg-txt-title">Acoplador CMC</text>
+                  <text x="160" y="276" text-anchor="middle" class="svg-txt-mono">Stub #1</text>
+
+                  <rect x="362" y="248" width="96" height="34" class="svg-box-primary" />
+                  <text x="410" y="264" text-anchor="middle" class="svg-txt-title">Acoplador CMC</text>
+                  <text x="410" y="276" text-anchor="middle" class="svg-txt-mono">Stub #2</text>
+
+                  <rect x="612" y="248" width="96" height="34" class="svg-box-primary" />
+                  <text x="660" y="264" text-anchor="middle" class="svg-txt-title">Acoplador CMC</text>
+                  <text x="660" y="276" text-anchor="middle" class="svg-txt-mono">Stub #3</text>
+                </g>
+
+                <!-- LRU 1 (Emisor ejemplo) -->
+                <g class="svg-node is-selected" id="node-629-lru" onclick="inspectNode('629-lru')">
+                  <rect x="55" y="28" width="210" height="198" class="svg-box" />
+                  <text x="160" y="48" text-anchor="middle" class="svg-txt-title">LRU 1 (Ej. ADIRU / Sensor)</text>
+                  <rect x="72" y="60" width="84" height="44" class="svg-box-layer" />
+                  <text x="114" y="86" text-anchor="middle" class="svg-txt-title">CPU</text>
+                  <rect x="164" y="60" width="84" height="44" class="svg-box-layer" />
+                  <text x="206" y="86" text-anchor="middle" class="svg-txt-title">Memoria</text>
+                </g>
+
+                <!-- Controlador & SIM LRU 1 -->
+                <g class="svg-node" id="node-629-sim" onclick="inspectNode('629-sim')">
+                  <rect x="72" y="116" width="176" height="44" class="svg-box-purple" />
+                  <text x="160" y="135" text-anchor="middle" class="svg-txt-title">Controlador CSMA/CA</text>
+                  <text x="160" y="149" text-anchor="middle" class="svg-txt-sub">Acceso distribuido</text>
+
+                  <rect x="72" y="168" width="176" height="44" class="svg-box-green" />
+                  <text x="160" y="187" text-anchor="middle" class="svg-txt-title">Módulo SIM</text>
+                  <text x="160" y="201" text-anchor="middle" class="svg-txt-mono">Manchester II · Doublets</text>
+                </g>
+
+                <!-- LRU 2 -->
+                <g class="svg-node" onclick="inspectNode('629-lru')">
+                  <rect x="305" y="28" width="210" height="198" class="svg-box" />
+                  <text x="410" y="48" text-anchor="middle" class="svg-txt-title">LRU 2 (Ej. FMGC / FCC)</text>
+                  <rect x="322" y="60" width="84" height="44" class="svg-box-layer" />
+                  <text x="364" y="86" text-anchor="middle" class="svg-txt-title">CPU</text>
+                  <rect x="414" y="60" width="84" height="44" class="svg-box-layer" />
+                  <text x="456" y="86" text-anchor="middle" class="svg-txt-title">Memoria</text>
+                  <rect x="322" y="116" width="176" height="44" class="svg-box-purple" />
+                  <text x="410" y="135" text-anchor="middle" class="svg-txt-title">Terminal / Controlador</text>
+                  <text x="410" y="149" text-anchor="middle" class="svg-txt-sub">Escucha portadora</text>
+                  <rect x="322" y="168" width="176" height="44" class="svg-box-green" />
+                  <text x="410" y="187" text-anchor="middle" class="svg-txt-title">Módulo SIM</text>
+                  <text x="410" y="201" text-anchor="middle" class="svg-txt-mono">Doublets ↔ Digital</text>
+                </g>
+
+                <!-- LRU 3 -->
+                <g class="svg-node" onclick="inspectNode('629-lru')">
+                  <rect x="555" y="28" width="210" height="198" class="svg-box" />
+                  <text x="660" y="48" text-anchor="middle" class="svg-txt-title">LRU 3 (Ej. EFIS / Display)</text>
+                  <rect x="572" y="60" width="84" height="44" class="svg-box-layer" />
+                  <text x="614" y="86" text-anchor="middle" class="svg-txt-title">CPU</text>
+                  <rect x="664" y="60" width="84" height="44" class="svg-box-layer" />
+                  <text x="706" y="86" text-anchor="middle" class="svg-txt-title">Memoria</text>
+                  <rect x="572" y="116" width="176" height="44" class="svg-box-purple" />
+                  <text x="660" y="135" text-anchor="middle" class="svg-txt-title">Terminal / Controlador</text>
+                  <text x="660" y="149" text-anchor="middle" class="svg-txt-sub">Decodifica 20 bits</text>
+                  <rect x="572" y="168" width="176" height="44" class="svg-box-green" />
+                  <text x="660" y="187" text-anchor="middle" class="svg-txt-title">Módulo SIM</text>
+                  <text x="660" y="201" text-anchor="middle" class="svg-txt-mono">Mide amplitud doublet</text>
+                </g>
+
+                <!-- Etiquetas de protocolo -->
+                <text x="410" y="365" text-anchor="middle" class="svg-txt-accent">Pulsa cualquier bloque (LRU, Controlador/SIM, Acoplador CMC o Bus Central) para ver detalles</text>
+
+                <!-- Animated Signal Dots for 629 -->
+                <circle id="pkt-629-1" cx="160" cy="212" r="6" class="packet-dot" />
+                <circle id="pkt-629-2" cx="160" cy="312" r="6" class="packet-dot" />
+              </svg>
+
+              <!-- AFDX SVG (hidden initially) -->
+              <svg id="svg-arch-afdx" class="schematic-svg" viewBox="0 0 820 410" role="img" aria-label="Esquema arquitectónico de la red AFDX (ARINC 664)" style="display: none;">
+                <defs>
+                  <pattern id="gridAfdx" width="20" height="20" patternUnits="userSpaceOnUse">
+                    <path d="M 20 0 L 0 0 0 20" class="svg-grid" fill="none" />
+                  </pattern>
+                </defs>
+                <rect width="820" height="410" fill="url(#gridAfdx)" />
+
+                <!-- Enlaces físicos Full-Duplex Red A y Red B -->
+                <g class="svg-node" id="node-afdx-redundancy" onclick="inspectNode('afdx-redundancy')">
+                  <!-- ES1 to Switches -->
+                  <line x1="210" y1="88" x2="335" y2="120" class="svg-link-a" />
+                  <line x1="210" y1="102" x2="335" y2="275" class="svg-link-b" />
+                  <!-- ES2 to Switches -->
+                  <line x1="210" y1="286" x2="335" y2="145" class="svg-link-a" />
+                  <line x1="210" y1="300" x2="335" y2="295" class="svg-link-b" />
+                  <!-- Switches to ES3 -->
+                  <line x1="485" y1="120" x2="610" y2="88" class="svg-link-a" />
+                  <line x1="485" y1="275" x2="610" y2="102" class="svg-link-b" />
+                  <!-- Switches to ES4 -->
+                  <line x1="485" y1="145" x2="610" y2="286" class="svg-link-a" />
+                  <line x1="485" y1="295" x2="610" y2="300" class="svg-link-b" />
+
+                  <rect x="235" y="182" width="350" height="24" class="svg-box-layer" />
+                  <text x="410" y="198" text-anchor="middle" class="svg-txt-mono">Redundancia dual: Red A (continua) + Red B (discontinua) · Full-Duplex 10–100 Mbps</text>
+                </g>
+
+                <!-- Virtual Link Overlay -->
+                <g class="svg-node" id="node-afdx-vl" onclick="inspectNode('afdx-vl')">
+                  <path d="M 210 74 L 335 106 L 485 106 L 610 74" class="svg-vl-path" />
+                  <path d="M 485 132 L 610 270" class="svg-vl-path" />
+                  <rect x="275" y="24" width="270" height="30" class="svg-box-green" />
+                  <text x="410" y="43" text-anchor="middle" class="svg-txt-title">Virtual Link VL-104 (1 Origen → N Destinos)</text>
+                </g>
+
+                <!-- End System 1 (Transmisor) -->
+                <g class="svg-node is-selected" id="node-afdx-es" onclick="inspectNode('afdx-es')">
+                  <rect x="30" y="40" width="180" height="122" class="svg-box" />
+                  <text x="120" y="60" text-anchor="middle" class="svg-txt-title">End System 1 (E/S)</text>
+                  <text x="120" y="75" text-anchor="middle" class="svg-txt-sub">Subsistema Aviónica A</text>
+                  <rect x="46" y="86" width="148" height="32" class="svg-box-primary" />
+                  <text x="120" y="106" text-anchor="middle" class="svg-txt-mono">Buffer TX (FIFO)</text>
+                  <rect x="46" y="122" width="148" height="28" class="svg-box-layer" />
+                  <text x="120" y="140" text-anchor="middle" class="svg-txt-mono">Buffer RX (FIFO)</text>
+                </g>
+
+                <!-- End System 2 -->
+                <g class="svg-node" onclick="inspectNode('afdx-es')">
+                  <rect x="30" y="236" width="180" height="122" class="svg-box" />
+                  <text x="120" y="256" text-anchor="middle" class="svg-txt-title">End System 2 (E/S)</text>
+                  <text x="120" y="271" text-anchor="middle" class="svg-txt-sub">Subsistema Aviónica B</text>
+                  <rect x="46" y="282" width="148" height="32" class="svg-box-primary" />
+                  <text x="120" y="302" text-anchor="middle" class="svg-txt-mono">Buffer TX (FIFO)</text>
+                  <rect x="46" y="318" width="148" height="28" class="svg-box-layer" />
+                  <text x="120" y="336" text-anchor="middle" class="svg-txt-mono">Buffer RX (FIFO)</text>
+                </g>
+
+                <!-- Switch A & Switch B -->
+                <g class="svg-node" id="node-afdx-switch" onclick="inspectNode('afdx-switch')">
+                  <rect x="335" y="78" width="150" height="86" class="svg-box-purple" />
+                  <text x="410" y="102" text-anchor="middle" class="svg-txt-title">Switch AFDX · Red A</text>
+                  <text x="410" y="120" text-anchor="middle" class="svg-txt-sub">Store and Forward</text>
+                  <text x="410" y="138" text-anchor="middle" class="svg-txt-mono">Tabla VL · Cero colisiones</text>
+
+                  <rect x="335" y="234" width="150" height="86" class="svg-box-purple" />
+                  <text x="410" y="258" text-anchor="middle" class="svg-txt-title">Switch AFDX · Red B</text>
+                  <text x="410" y="276" text-anchor="middle" class="svg-txt-sub">Store and Forward</text>
+                  <text x="410" y="294" text-anchor="middle" class="svg-txt-mono">Respaldo redundante</text>
+                </g>
+
+                <!-- End System 3 (Destino 1) -->
+                <g class="svg-node" id="node-afdx-fifo" onclick="inspectNode('afdx-fifo')">
+                  <rect x="610" y="40" width="180" height="122" class="svg-box" />
+                  <text x="700" y="60" text-anchor="middle" class="svg-txt-title">End System 3 (E/S)</text>
+                  <text x="700" y="75" text-anchor="middle" class="svg-txt-sub">Destino VL-104 (Display)</text>
+                  <rect x="626" y="86" width="148" height="32" class="svg-box-primary" />
+                  <text x="700" y="106" text-anchor="middle" class="svg-txt-mono">Buffer RX (FIFO)</text>
+                  <rect x="626" y="122" width="148" height="28" class="svg-box-layer" />
+                  <text x="700" y="140" text-anchor="middle" class="svg-txt-mono">Control Integridad</text>
+                </g>
+
+                <!-- End System 4 (Destino 2) -->
+                <g class="svg-node" onclick="inspectNode('afdx-fifo')">
+                  <rect x="610" y="236" width="180" height="122" class="svg-box" />
+                  <text x="700" y="256" text-anchor="middle" class="svg-txt-title">End System 4 (E/S)</text>
+                  <text x="700" y="271" text-anchor="middle" class="svg-txt-sub">Destino VL-104 (FMGC)</text>
+                  <rect x="626" y="282" width="148" height="32" class="svg-box-primary" />
+                  <text x="700" y="302" text-anchor="middle" class="svg-txt-mono">Buffer RX (FIFO)</text>
+                  <rect x="626" y="318" width="148" height="28" class="svg-box-layer" />
+                  <text x="700" y="336" text-anchor="middle" class="svg-txt-mono">Control Integridad</text>
+                </g>
+
+                <text x="410" y="388" text-anchor="middle" class="svg-txt-accent">Pulsa en End Systems, Buffers FIFO, Switches, Virtual Link o Enlaces Redundantes</text>
+
+                <!-- Animated Signal Dots for AFDX -->
+                <circle id="pkt-afdx-a1" cx="210" cy="88" r="6" class="packet-dot" />
+                <circle id="pkt-afdx-a2" cx="485" cy="120" r="6" class="packet-dot" />
+                <circle id="pkt-afdx-b1" cx="210" cy="102" r="5" class="packet-dot-purple" />
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Inspector Panel -->
+        <aside class="inspector-panel" id="arch-inspector" aria-live="polite">
+          <span class="label" id="insp-kicker">Inspector de componente · ARINC 629</span>
+          <h3 class="subhead" id="insp-title">Unidad reemplazable en línea (LRU)</h3>
+          <div class="inspector-meta" id="insp-tags">
+            <span class="tag">Hardware / Sistema</span>
+            <span class="tag tag-neutral">Hasta 120 unidades</span>
+          </div>
+          <p class="prose-muted" id="insp-desc">
+            Cada equipo aeronáutico (LRU) conectado al bus ARINC 629 integra internamente su CPU, su memoria de datos y un bloque terminal. Nunca se conecta directamente al cable principal: utiliza un cable «stub» y un acoplador de bus.
+          </p>
+          <ul class="inspector-list" id="insp-bullets">
+            <li>Control distribuido: cada terminal gestiona de forma autónoma cuándo puede transmitir.</li>
+            <li>Aislamiento frente a fallos: un fallo eléctrico en un LRU no cortocircuita el bus central.</li>
+            <li>Capacidad multiacceso: cualquier LRU puede emitir y recibir mensajes bidireccionalmente.</li>
+          </ul>
+        </aside>
+      </div>
+    </section>
+
+    <!-- SECTION 2: HARDWARE & SOFTWARE COMPONENTS -->
+    <section id="componentes">
+      <div class="section-head">
+        <span class="label">Sección 02 · Desglose de elementos</span>
+        <h2 class="section-title">Componentes <strong>hardware y software</strong> de ambos estándares</h2>
+      </div>
+      <p class="prose">
+        Mientras ARINC 629 descansa en electrónica de acoplamiento físico específico (SIM y acopladores inductivos CMC sobre un medio compartido), AFDX traslada la complejidad hacia la conmutación Ethernet determinista mediante switches inteligentes, colas FIFO y enlaces virtuales lógicos definidos por software.
+      </p>
+
+      <div class="filter-bar">
+        <div class="field-group">
+          <label class="field-label" for="filter-bus">Estándar</label>
+          <select id="filter-bus" class="select-input" onchange="filterComponentsTable()">
+            <option value="all">Todos los buses (ARINC 629 + AFDX)</option>
+            <option value="629">Solo ARINC 629</option>
+            <option value="afdx">Solo AFDX (ARINC 664)</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="filter-layer">Naturaleza del componente</label>
+          <select id="filter-layer" class="select-input" onchange="filterComponentsTable()">
+            <option value="all">Hardware y Software</option>
+            <option value="Hardware">Hardware</option>
+            <option value="Software / Lógica">Software / Lógica</option>
+          </select>
+        </div>
+        <span class="label" id="comp-count-label">Mostrando 8 componentes</span>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Estándar</th>
+              <th>Componente</th>
+              <th>Tipo</th>
+              <th>Función técnica principal</th>
+            </tr>
+          </thead>
+          <tbody id="components-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SECTION 3: PROTOCOLS & PHYSICAL LAYER LABS -->
+    <section id="protocolos">
+      <div class="section-head">
+        <span class="label">Sección 03 · Protocolos de acceso y capa física</span>
+        <h2 class="section-title">Acceso aleatorio con doublets (<strong>CSMA/CA</strong>) frente a ancho de banda garantizado (<strong>BAG y Virtual Links</strong>)</h2>
+      </div>
+
+      <div class="protocol-grid">
+        <!-- Lab A: ARINC 629 Manchester 2 & Doublets -->
+        <article class="lab-card">
+          <div>
+            <span class="label">ARINC 629 · Capa física y protocolo</span>
+            <h3 class="subhead">Codificación Manchester II, doublets y atenuación por distancia</h3>
+            <p class="prose-muted">
+              El módulo SIM transforma los bits digitales en <strong>doublets</strong> (impulsos armónicos de tensión en los flancos) bajo formato Manchester II, y opera con acceso aleatorio <strong>CSMA/CA</strong>. Un detalle físico clave: <strong>la amplitud del doublet recibido indica la distancia desde la que se emitió</strong>, permitiendo identificar al transmisor.
+            </p>
+          </div>
+
+          <div class="lab-controls">
+            <div class="field-group">
+              <label class="field-label" for="input-bits-629">Secuencia de bits (máx. 8 bits)</label>
+              <input id="input-bits-629" class="text-input" type="text" maxlength="8" value="10110010" oninput="updateSignal629()" />
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="slider-dist-629">Distancia emisor–receptor (m)</label>
+              <div class="range-row">
+                <input id="slider-dist-629" type="range" min="5" max="100" step="5" value="25" oninput="syncDistFromSlider(this.value)" />
+                <input id="num-dist-629" class="text-input" type="number" min="5" max="100" step="5" value="25" style="width: 78px;" oninput="syncDistFromNumber(this.value)" />
+              </div>
+            </div>
+          </div>
+
+          <div class="plot-box">
+            <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom: var(--space-xs);">
+              <span class="subhead" style="margin:0; font-size:0.9375rem;">Forma de onda: Digital → Manchester II → Doublets (SIM)</span>
+              <span class="label" id="doublet-amp-readout">Amplitud recibida: 82%</span>
+            </div>
+            <svg id="svg-signal-629" class="schematic-svg" viewBox="0 0 560 225" role="img" aria-label="Gráfico interactivo de codificación Manchester II y doublets en ARINC 629"></svg>
+          </div>
+        </article>
+
+        <!-- Lab B: AFDX Virtual Links & BAG -->
+        <article class="lab-card">
+          <div>
+            <span class="label">AFDX (ARINC 664) · Determinismo</span>
+            <h3 class="subhead">Enlaces virtuales (VL), colas FIFO y Bandwidth Allocation Gap (BAG)</h3>
+            <p class="prose-muted">
+              Para convertir Ethernet IEEE 802.3 en una red determinista, cada enlace lógico unidireccional (<strong>Virtual Link</strong>) tiene asignado un <strong>BAG</strong> (<em>hueco en el ancho de banda</em>) que fija el intervalo mínimo entre dos tramas consecutivas en potencias de dos: <strong>1, 2, 8, 16, 32, 64 o 128 ms</strong>.
+            </p>
+          </div>
+
+          <div class="lab-controls">
+            <div class="field-group">
+              <label class="field-label" for="select-bag">Valor BAG permitido (ms)</label>
+              <select id="select-bag" class="select-input" onchange="updateAfdxBag()">
+                <option value="1">1 ms</option>
+                <option value="2">2 ms</option>
+                <option value="8" selected>8 ms</option>
+                <option value="16">16 ms</option>
+                <option value="32">32 ms</option>
+                <option value="64">64 ms</option>
+                <option value="128">128 ms</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="select-afdx-speed">Velocidad física del enlace</label>
+              <select id="select-afdx-speed" class="select-input" onchange="updateAfdxBag()">
+                <option value="10">10 Mbps (Full-Duplex)</option>
+                <option value="100" selected>100 Mbps (Full-Duplex)</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="slider-frame-bytes">Tamaño trama (bytes)</label>
+              <div class="range-row">
+                <input id="slider-frame-bytes" type="range" min="64" max="1518" step="32" value="1024" oninput="syncFrameFromSlider(this.value)" />
+                <input id="num-frame-bytes" class="text-input" type="number" min="64" max="1518" step="1" value="1024" style="width: 86px;" oninput="syncFrameFromNumber(this.value)" />
+              </div>
+            </div>
+          </div>
+
+          <div class="plot-box">
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:var(--space-xs); margin-bottom: var(--space-xs);">
+              <span class="subhead" style="margin:0; font-size:0.9375rem;">Cronograma determinista de un Virtual Link</span>
+              <span class="label" id="bag-rate-readout">125 tramas/s · 1,02 Mbps (1,0% de 100 Mbps)</span>
+            </div>
+            <svg id="svg-bag-afdx" class="schematic-svg" viewBox="0 0 560 225" role="img" aria-label="Cronograma interactivo de intervalo BAG en AFDX"></svg>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- SECTION 4: WORD & FRAME ANATOMY -->
+    <section id="tramas">
+      <div class="section-head">
+        <span class="label">Sección 04 · Estructura de datos</span>
+        <h2 class="section-title">Anatomía de la <strong>palabra de 20 bits (ARINC 629)</strong> frente a la <strong>trama &gt;1500 bytes (AFDX)</strong></h2>
+      </div>
+
+      <div class="frame-container">
+        <!-- ARINC 629 Word Inspector -->
+        <div class="layer">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-end; gap:var(--space-md);">
+            <div>
+              <span class="label">ARINC 629 · Formato de palabra</span>
+              <h3 class="subhead">20 bits totales: 3 de sincronización + 16 de datos + 1 de paridad</h3>
+              <p class="prose-muted">
+                A diferencia de ARINC 429 (32 bits con etiqueta octal de 8 bits, SDI, 19 bits de datos, SSM y paridad), ARINC 629 compacta cada palabra a <strong>20 bits</strong> añadiendo <strong>3 bits de sincronización</strong> al inicio. Pulsa cualquier bit de datos (bits 4–19) para alternar entre 0 y 1 u observa cómo cambia el bit de paridad automática.
+              </p>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="input-word-dec">Cargar valor entero de 16 bits (0–65535)</label>
+              <div class="btn-group">
+                <input id="input-word-dec" class="text-input" type="number" min="0" max="65535" value="2450" style="width: 130px;" oninput="loadWordDecimal(this.value)" />
+                <button class="btn btn-secondary btn-compact" type="button" onclick="loadWordDecimal(512)">Ej. Presión (512)</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="bit-strip" id="arinc629-bit-strip" aria-label="Bits interactivos de palabra ARINC 629"></div>
+
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:var(--space-md); align-items:center; margin-top:var(--space-sm);">
+            <div class="btn-group">
+              <span class="tag tag-purple">Bits 1–3: Sincronización (3 bits)</span>
+              <span class="tag">Bits 4–19: Datos útiles (16 bits)</span>
+              <span class="tag tag-neutral">Bit 20: Paridad impar (1 bit)</span>
+            </div>
+            <span class="label" id="word629-summary">Valor datos: 2450 (0x0992) · Unos en datos: 5 · Paridad: 0</span>
+          </div>
+        </div>
+
+        <!-- AFDX Frame Inspector -->
+        <div class="layer">
+          <span class="label">AFDX (ARINC 664) · Estructura basada en Ethernet IEEE 802.3</span>
+          <h3 class="subhead">Tramas complejas de más de 1500 bytes con direccionamiento de Virtual Link</h3>
+          <p class="prose-muted">
+            AFDX abandona las palabras fijas de pocos bits y adopta tramas Ethernet completas que superan los <strong>1500 bytes</strong>, encapsulando cabeceras MAC/IP/UDP y un número de secuencia para gestionar la redundancia dual (Red A y Red B). Pulsa sobre cada campo de la trama para inspeccionar su función.
+          </p>
+
+          <div class="afdx-frame-strip" id="afdx-frame-strip" role="group" aria-label="Campos de la trama AFDX">
+            <button type="button" class="frame-field-btn is-active" onclick="selectAfdxField('preamble', this)">
+              <span class="frame-field-name">Preámbulo / SFD</span>
+              <span class="frame-field-bytes">8 bytes</span>
+            </button>
+            <button type="button" class="frame-field-btn" onclick="selectAfdxField('mac', this)">
+              <span class="frame-field-name">Cabecera MAC + VL ID</span>
+              <span class="frame-field-bytes">14 bytes</span>
+            </button>
+            <button type="button" class="frame-field-btn" onclick="selectAfdxField('ipudp', this)">
+              <span class="frame-field-name">Cabeceras IP + UDP</span>
+              <span class="frame-field-bytes">28 bytes</span>
+            </button>
+            <button type="button" class="frame-field-btn" onclick="selectAfdxField('payload', this)">
+              <span class="frame-field-name">Payload AFDX (Datos de aviónica)</span>
+              <span class="frame-field-bytes">17 – 1471 bytes</span>
+            </button>
+            <button type="button" class="frame-field-btn" onclick="selectAfdxField('seq', this)">
+              <span class="frame-field-name">Nº Secuencia</span>
+              <span class="frame-field-bytes">1 byte</span>
+            </button>
+            <button type="button" class="frame-field-btn" onclick="selectAfdxField('fcs', this)">
+              <span class="frame-field-name">FCS / CRC</span>
+              <span class="frame-field-bytes">4 bytes</span>
+            </button>
+          </div>
+
+          <div class="callout" id="afdx-field-detail" aria-live="polite">
+            <span class="label" id="afdx-field-kicker">Campo seleccionado · Preámbulo y Delimitador de Inicio (SFD)</span>
+            <p class="prose" style="margin: var(--space-xs) 0 0 0;" id="afdx-field-text">
+              Sincroniza el reloj del receptor Ethernet en el End System o Switch al inicio de cada trama entrante (7 bytes de preámbulo + 1 byte SFD) antes de leer la dirección MAC destino que codifica el identificador del Virtual Link.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: COMPARISON & QUIZ -->
+    <section id="comparativa">
+      <div class="section-head">
+        <span class="label">Sección 05 · Síntesis comparativa y autoevaluación</span>
+        <h2 class="section-title">Comparativa técnica directa: <strong>ARINC 429 vs. ARINC 629 vs. AFDX (ARINC 664)</strong></h2>
+      </div>
+
+      <div class="table-wrap" style="margin-bottom: var(--space-lg);">
+        <table>
+          <thead>
+            <tr>
+              <th>Parámetro técnico</th>
+              <th>ARINC 429 (Predecesor)</th>
+              <th>ARINC 629</th>
+              <th>AFDX (ARINC 664)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Arquitectura y sentido</strong></td>
+              <td>Unidireccional (punto a multipunto)</td>
+              <td>Bidireccional (<strong>semidúplex</strong>), bus lineal con acopladores</td>
+              <td>Bidireccional (<strong>full-duplex</strong>), red Ethernet conmutada</td>
+            </tr>
+            <tr>
+              <td><strong>Control de acceso</strong></td>
+              <td>Centralizado (1 transmisor por bus)</td>
+              <td><strong>Distribuido</strong> (CSMA/CA, sin computador central)</td>
+              <td><strong>Distribuido</strong> (Switches Store &amp; Forward + Virtual Links)</td>
+            </tr>
+            <tr>
+              <td><strong>Velocidad de transmisión</strong></td>
+              <td class="num-col">14,5 – 100 kbps</td>
+              <td class="num-col">2 Mbps</td>
+              <td class="num-col">10 – 100 Mbps</td>
+            </tr>
+            <tr>
+              <td><strong>Tamaño de palabra / trama</strong></td>
+              <td class="num-col">32 bits (19 datos)</td>
+              <td class="num-col">20 bits (16 datos, 3 sinc., 1 paridad)</td>
+              <td class="num-col">&gt; 1500 bytes (trama Ethernet)</td>
+            </tr>
+            <tr>
+              <td><strong>Máximo de receptores</strong></td>
+              <td class="num-col">20 por bus</td>
+              <td class="num-col">Hasta 120 terminales</td>
+              <td class="num-col">Ilimitados (infinitos receptores)</td>
+            </tr>
+            <tr>
+              <td><strong>Codificación / Protocolo</strong></td>
+              <td>Bipolar con retorno a cero (RZ)</td>
+              <td>Manchester II (<em>doublets</em>) + CSMA/CA</td>
+              <td>Ethernet IEEE 802.3 + Virtual Links + BAG (ms)</td>
+            </tr>
+            <tr>
+              <td><strong>Medio y cableado</strong></td>
+              <td>Par trenzado apantallado (muy abundante)</td>
+              <td>Cable central + <em>stubs</em> y acopladores CMC (o fibra)</td>
+              <td>Cables Ethernet para todo (control y datos); gran ahorro de peso</td>
+            </tr>
+            <tr>
+              <td><strong>Despliegue en aeronaves</strong></td>
+              <td>Estándar clásico en aviación comercial</td>
+              <td>Implementado únicamente en el <strong>Boeing 777</strong></td>
+              <td>Estándar moderno de Boeing y Airbus (A380, B787, A350…)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Scale Visual Comparison Chart -->
+      <div class="chart-card" style="margin-bottom: var(--space-xl);">
+        <span class="label">Escala comparativa de prestaciones</span>
+        <h3 class="subhead">Velocidad binaria máxima (Mbps) y carga útil por mensaje (bits)</h3>
+        <p class="prose-muted" style="margin-bottom: var(--space-md);">
+          Comparación cuantitativa de las especificaciones recogidas en las fuentes: el salto a AFDX resuelve el cuello de botella de ancho de banda y cableado que limitó la expansión de ARINC 629 más allá del B777.
+        </p>
+        <svg id="svg-perf-chart" class="schematic-svg" viewBox="0 0 820 185" role="img" aria-label="Gráfico de barras comparando velocidad y tamaño de trama entre ARINC 429, ARINC 629 y AFDX">
+          <!-- Velocidad Mbps -->
+          <text x="10" y="22" class="svg-txt-title">Velocidad máxima nominal (Mbps)</text>
+          <line x1="170" y1="35" x2="170" y2="120" stroke="var(--on-surface)" stroke-width="1" />
+          <line x1="170" y1="120" x2="780" y2="120" stroke="var(--outline-variant)" stroke-width="1" />
+
+          <text x="160" y="54" text-anchor="end" class="svg-txt-mono">ARINC 429</text>
+          <rect x="170" y="42" width="3" height="16" fill="var(--data-context)" />
+          <text x="180" y="54" class="svg-txt-mono">0,1 Mbps (100 kbps)</text>
+
+          <text x="160" y="82" text-anchor="end" class="svg-txt-mono">ARINC 629</text>
+          <rect x="170" y="70" width="12" height="16" fill="var(--data-2)" />
+          <text x="190" y="82" class="svg-txt-mono">2 Mbps</text>
+
+          <text x="160" y="110" text-anchor="end" class="svg-txt-mono">AFDX (664)</text>
+          <rect x="170" y="98" width="520" height="16" fill="var(--data-1)" />
+          <text x="698" y="110" class="svg-txt-accent">100 Mbps (×1000 vs. 429)</text>
+
+          <!-- Carga útil -->
+          <text x="10" y="152" class="svg-txt-title">Datos por unidad de transmisión:</text>
+          <text x="240" y="152" class="svg-txt-mono">ARINC 429: 19 bits/palabra</text>
+          <text x="445" y="152" class="svg-txt-purple">ARINC 629: 16 bits/palabra</text>
+          <text x="650" y="152" class="svg-txt-accent">AFDX: hasta ~11 768 bits (&gt;1500 B trama)</text>
+          <text x="10" y="174" class="svg-txt-sub">Nota: ARINC 429 alcanza hasta 100 kbps en modo alta velocidad; AFDX opera entre 10 y 100 Mbps full-duplex.</text>
+        </svg>
+      </div>
+
+      <!-- Interactive Self-Test -->
+      <div>
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:var(--space-sm); margin-bottom:var(--space-md);">
+          <div>
+            <span class="label">Comprobación de conceptos (tipo examen)</span>
+            <h3 class="subhead">Autoevaluación rápida sobre ARINC 629 y AFDX</h3>
+          </div>
+          <span class="label" id="quiz-score-label">Puntuación: 0 / 5 respondidas</span>
+        </div>
+
+        <div class="quiz-grid" id="quiz-container"></div>
+      </div>
+    </section>
+
+    <footer class="doc-footer">
+      <span class="label">Fuentes documentales</span>
+      <span>Contenido técnico estructurado a partir de los apuntes y esquemas de la asignatura Aviónica y Sistemas de Ayuda a la Navegación (Tema 7: Buses de comunicaciones ARINC 429, ARINC 629 y AFDX / ARINC 664, y recopilatorios de cuestiones resueltas de 4º de Ingeniería Aeroespacial).</span>
+    </footer>
+
+  </div>
+
+  <script>
+    // --- Data Definitions (backtick template literals for safe string escaping) ---
+    const ARCH_NODES = {
+      '629-lru': {
+        kicker: `Inspector de componente · ARINC 629`,
+        title: `Unidad reemplazable en línea (LRU)`,
+        tags: [`Hardware / Sistema`, `Hasta 120 receptores`],
+        desc: `Cada equipo aeronáutico conectado al bus ARINC 629 integra internamente CPU, memoria y terminal. En lugar de conectarse directamente al cable principal, cada LRU se enlaza mediante su propio cable «stub» y acoplador.`,
+        bullets: [
+          `Arquitectura multiacceso y multiusuario con control distribuido.`,
+          `Puede actuar tanto como transmisor como receptor (bidireccional semidúplex).`,
+          `Implementado comercialmente en la aviónica del Boeing 777.`
+        ]
+      },
+      '629-sim': {
+        kicker: `Inspector de componente · ARINC 629`,
+        title: `Controlador CSMA/CA y Módulo SIM`,
+        tags: [`Hardware + Protocolo`, `Manchester II`],
+        desc: `El Controlador gestiona y distribuye las señales que recibe la LRU aplicando acceso aleatorio CSMA/CA. El Serial Interface Module (SIM) sirve de interfaz físico-lógica entre el dominio digital y el bus.`,
+        bullets: [
+          `El SIM convierte datos digitales en señales analógicas tipo «doublet» (variaciones armónicas de tensión) y viceversa.`,
+          `Evita colisiones mediante escucha previa de portadora (CSMA/CA).`,
+          `La amplitud del doublet recibido permite estimar la distancia desde la que fue emitido e identificar al transmisor.`
+        ]
+      },
+      '629-cmc': {
+        kicker: `Inspector de componente · ARINC 629`,
+        title: `Acoplador de Modo Corriente (CMC) y Cable Stub`,
+        tags: [`Capa física`, `Aislamiento eléctrico`],
+        desc: `El acoplador CMC (Current Mode Coupler) extrae o inyecta la señal en el bus central sin requerir una conexión eléctrica directa intrusiva sobre la línea troncal.`,
+        bullets: [
+          `Protege el bus principal frente a cortocircuitos locales en una LRU.`,
+          `Trabaja con palabras de 20 bits a una velocidad de 2 Mbps.`,
+          `Reduce el cableado frente a ARINC 429, aunque añade complejidad en los acopladores.`
+        ]
+      },
+      '629-bus': {
+        kicker: `Inspector de componente · ARINC 629`,
+        title: `Bus de datos central global`,
+        tags: [`Medio compartido`, `Semidúplex · 2 Mbps`],
+        desc: `Único bus global compartido al que acceden todos los equipos terminales. La información viaja en ambas direcciones (un emisor a la vez en modo semidúplex) a 2 Mbps.`,
+        bullets: [
+          `Sustituyó multitud de pares unidireccionales ARINC 429 en el Boeing 777.`,
+          `Admite hasta 120 terminales/receptores conectados al mismo bus.`,
+          `Desplazado en aeronaves posteriores por el mayor ancho de banda de AFDX.`
+        ]
+      },
+      'afdx-es': {
+        kicker: `Inspector de componente · AFDX (ARINC 664)`,
+        title: `Sistema Final (End System, E/S)`,
+        tags: [`Hardware / Interfaz`, `Full-Duplex 10–100 Mbps`],
+        desc: `Cada subsistema de aviónica actúa como un End System conectado al switch AFDX. Cada señal se conecta al interruptor una sola vez, independientemente de cuántos subsistemas la consuman.`,
+        bullets: [
+          `Incorpora buffers de transmisión (TX) y recepción (RX) con política FIFO.`,
+          `Usa cableado Ethernet estándar aeronáutico para todo (datos y control).`,
+          `Permite un número ilimitado de receptores mediante Virtual Links multicast.`
+        ]
+      },
+      'afdx-switch': {
+        kicker: `Inspector de componente · AFDX (ARINC 664)`,
+        title: `Switch AFDX («Store and Forward»)`,
+        tags: [`Hardware de red`, `Determinista`],
+        desc: `Interruptor inteligente encargado del direccionamiento de paquetes Ethernet. Almacena brevemente cada trama entrante, verifica su integridad y la reenvía únicamente hacia los puertos destino asignados al Virtual Link.`,
+        bullets: [
+          `Elimina las colisiones propias del Ethernet clásico compartido.`,
+          `Garantiza servicio determinista y aislamiento de fallos entre enlaces.`,
+          `Se duplica físicamente (Switch Red A y Switch Red B) para lograr redundancia.`
+        ]
+      },
+      'afdx-vl': {
+        kicker: `Inspector de componente · AFDX (ARINC 664)`,
+        title: `Enlace Virtual (Virtual Link, VL)`,
+        tags: [`Software / Lógica`, `1 Origen → N Destinos`],
+        desc: `Un Virtual Link define una conexión lógica unidireccional desde un único End System origen hacia uno o varios End Systems destino a través de la red de switches.`,
+        bullets: [
+          `Sustituye el cableado físico punto a punto mediante direccionamiento lógico.`,
+          `Cada VL tiene asignado un BAG (1, 2, 8, 16, 32, 64 o 128 ms) que acota su ancho de banda.`,
+          `Asegura latencia acotada incluso bajo carga elevada de otros subsistemas.`
+        ]
+      },
+      'afdx-fifo': {
+        kicker: `Inspector de componente · AFDX (ARINC 664)`,
+        title: `Buffers FIFO y Control de Integridad`,
+        tags: [`Memoria / Software`, `First-In First-Out`],
+        desc: `Tanto en emisión como en recepción, los End Systems disponen de colas FIFO capaces de almacenar gran cantidad de paquetes Ethernet (>1500 bytes) mientras esperan su turno o son procesados.`,
+        bullets: [
+          `La gestión FIFO garantiza el orden estricto de llegada y salida de los datos.`,
+          `Al recibir copias redundantes por la Red A y la Red B, se valida la secuencia y se descarta el duplicado válido.`,
+          `Asegura la integridad de las comunicaciones críticas de vuelo.`
+        ]
+      },
+      'afdx-redundancy': {
+        kicker: `Inspector de componente · AFDX (ARINC 664)`,
+        title: `Redundancia Dual (Red A + Red B) Full-Duplex`,
+        tags: [`Arquitectura`, `Alta disponibilidad`],
+        desc: `AFDX duplica puertos, cables y switches creando dos redes independientes paralelas. Todas las conexiones operan en modo full-duplex (transmisión y recepción simultáneas) entre 10 y 100 Mbps.`,
+        bullets: [
+          `Si falla un enlace o un switch de la Red A, la trama llega intacta por la Red B sin pérdida de tiempo.`,
+          `Logra una reducción drástica de cableado y peso frente a ARINC 429 y 629.`,
+          `Basado en IEEE 802.3 con determinismo certificado para Boeing y Airbus.`
+        ]
+      }
+    };
+
+    const COMPONENTS_DATA = [
+      { bus: `629`, name: `Controlador de bus`, type: `Hardware`, desc: `Distribuye y gestiona las señales de la LRU aplicando acceso distribuido aleatorio CSMA/CA sin computador central.` },
+      { bus: `629`, name: `SIM (Serial Interface Module)`, type: `Hardware`, desc: `Interfaz que acondiciona la señal digital a analógica (doublets en Manchester II) y viceversa; mide amplitudes para estimar distancia.` },
+      { bus: `629`, name: `Acoplador CMC y cable Stub`, type: `Hardware`, desc: `Introduce y extrae la señal del bus central de forma no intrusiva, evitando la conexión directa del LRU al troncal.` },
+      { bus: `629`, name: `Protocolo CSMA/CA + Manchester II`, type: `Software / Lógica`, desc: `Método de acceso aleatorio con detección de portadora y evitación de colisiones sobre palabras de 20 bits (3 sinc. + 16 datos + 1 paridad).` },
+      { bus: `afdx`, name: `End System (Terminal E/S)`, type: `Hardware`, desc: `Interfaz física de cada subsistema de aviónica conectada a los puertos redundantes de los switches Ethernet full-duplex.` },
+      { bus: `afdx`, name: `Switch «Store and Forward»`, type: `Hardware`, desc: `Conmutador determinista que almacena, comprueba y direcciona paquetes Ethernet (>1500 bytes) a 10–100 Mbps sin colisiones.` },
+      { bus: `afdx`, name: `Buffers TX / RX (FIFO)`, type: `Hardware`, desc: `Memorias en emisor y receptor que almacenan gran volumen de paquetes en orden First-In First-Out.` },
+      { bus: `afdx`, name: `Virtual Links (VL) y BAG`, type: `Software / Lógica`, desc: `Enlaces lógicos unidireccionales (1 origen → N destinos) con hueco de ancho de banda garantizado (1, 2, 8, 16, 32, 64 o 128 ms).` }
+    ];
+
+    const AFDX_FIELDS = {
+      preamble: {
+        kicker: `Campo seleccionado · Preámbulo y Delimitador de Inicio (SFD) — 8 bytes`,
+        text: `Sincroniza el reloj del receptor Ethernet en el End System o Switch al inicio de cada trama entrante (7 bytes de preámbulo + 1 byte SFD) antes de leer la dirección MAC destino que codifica el identificador del Virtual Link.`
+      },
+      mac: {
+        kicker: `Campo seleccionado · Cabecera MAC + Virtual Link ID — 14 bytes`,
+        text: `Contiene las direcciones MAC origen y destino (en cuya parte inferior se codifica el Virtual Link ID de 16 bits) y el EtherType. Permite a los switches «Store and Forward» enrutar la trama de 1 origen a N destinos sin tablas dinámicas.`
+      },
+      ipudp: {
+        kicker: `Campo seleccionado · Cabeceras IP + UDP — 28 bytes`,
+        text: `Identifican los puertos lógicos de la aplicación de aviónica dentro del End System (por ejemplo, datos del ADIRU hacia el FMGC y el EFIS), permitiendo multiplexar múltiples flujos sobre un mismo enlace físico.`
+      },
+      payload: {
+        kicker: `Campo seleccionado · Payload AFDX (Datos útiles) — 17 a 1471 bytes`,
+        text: `Transporta la carga útil de datos de aviónica. Frente a los 16 bits útiles de ARINC 629, una única trama AFDX supera los 1500 bytes totales, multiplicando la capacidad para sistemas integrados modernos.`
+      },
+      seq: {
+        kicker: `Campo seleccionado · Número de Secuencia (SN) — 1 byte`,
+        text: `Específico de AFDX para gestionar la redundancia dual (Red A y Red B). El receptor compara el número de secuencia de las tramas llegadas por ambas redes, acepta la primera válida y descarta la copia redundante.`
+      },
+      fcs: {
+        kicker: `Campo seleccionado · FCS / CRC (Frame Check Sequence) — 4 bytes`,
+        text: `Código de redundancia cíclica de 32 bits que verifica la integridad bit a bit de toda la trama Ethernet en cada switch y en el End System receptor, descartando cualquier paquete corrupto.`
+      }
+    };
+
+    const QUIZ_QUESTIONS = [
+      {
+        q: `1. ¿Qué característica física del protocolo ARINC 629 permite identificar al transmisor que ha emitido una palabra en el bus?`,
+        opts: [
+          `La etiqueta octal de 8 bits al inicio de la palabra`,
+          `La amplitud del doublet recibido, que indica la distancia desde donde fue generado`,
+          `El número de secuencia asignado por el switch Store and Forward`,
+          `El algoritmo bipolar con retorno a cero de 32 bits`
+        ],
+        correct: 1,
+        explain: `Correcto: en ARINC 629 el módulo SIM genera doublets (variación armónica de tensión) y su amplitud atenúa con la distancia, permitiendo identificar la ubicación del emisor.`
+      },
+      {
+        q: `2. ¿Cuál es la estructura exacta de cada palabra en el bus ARINC 629?`,
+        opts: [
+          `32 bits totales: 19 bits de datos, 8 de etiqueta octal, SDI, SSM y paridad`,
+          `Más de 1500 bytes con cabeceras MAC, IP y UDP`,
+          `20 bits totales: 16 bits de datos, 3 de sincronización y 1 bit de paridad`,
+          `16 bits totales sin bit de paridad`
+        ],
+        correct: 2,
+        explain: `Correcto: ARINC 629 usa palabras de 20 bits (16 de datos, 3 de sincronización y 1 de paridad) con formato Manchester II.`
+      },
+      {
+        q: `3. Sobre AFDX (ARINC 664), señala la afirmación correcta respecto a su arquitectura:`,
+        opts: [
+          `Cada señal está conectada al switch una sola vez, sin importar cuántos subsistemas la requieran`,
+          `Las comunicaciones están controladas por un computador central redundante`,
+          `Utiliza el algoritmo bipolar con retorno a cero para codificar las señales`,
+          `Envía las señales de control por cable y los datos exclusivamente por fibra óptica`
+        ],
+        correct: 0,
+        explain: `Correcto: mediante los switches y Virtual Links (1 origen → N destinos), cada señal entra al switch una sola vez. Su acceso es distribuido (sin computador central) y usa cables Ethernet para todo.`
+      },
+      {
+        q: `4. ¿En qué aeronave comercial se llegó a implantar únicamente el bus ARINC 629 antes de la irrupción de AFDX?`,
+        opts: [
+          `Airbus A320`,
+          `Boeing 777`,
+          `Boeing 737 Classic`,
+          `Airbus A380`
+        ],
+        correct: 1,
+        explain: `Correcto: ARINC 629 se desarrolló específicamente para el Boeing 777, pero no se extendió a modelos posteriores por la llegada superior de ARINC 664 (AFDX).`
+      },
+      {
+        q: `5. En AFDX, ¿qué función desempeñan los buffers de transmisor/receptor y los switches?`,
+        opts: [
+          `Almacenan paquetes en colas FIFO y los encaminan en modo «Store and Forward» por Virtual Links`,
+          `Generan doublets analógicos para evitar colisiones mediante CSMA/CA`,
+          `Limitan la red a un máximo de 120 receptores en modo semidúplex`,
+          `Convierten las señales de 100 Mbps a palabras ARINC 429 de 14,5 kbps`
+        ],
+        correct: 0,
+        explain: `Correcto: los buffers FIFO guardan los paquetes en orden de llegada/salida y los switches Store and Forward aseguran una red determinista sin colisiones.`
+      }
+    ];
+
+    // --- State Variables ---
+    let currentArch = `629`;
+    let currentZoom = 1;
+    let simTimer = null;
+    let wordDataBits = new Array(16).fill(0);
+    let quizAnswers = new Array(QUIZ_QUESTIONS.length).fill(null);
+
+    // --- Section 1: Architecture Tabs, Zoom, Inspector & Simulation ---
+    function selectArchView(arch) {
+      currentArch = arch;
+      const tab629 = document.getElementById('tab-arch-629');
+      const tabAfdx = document.getElementById('tab-arch-afdx');
+      const svg629 = document.getElementById('svg-arch-629');
+      const svgAfdx = document.getElementById('svg-arch-afdx');
+      const status = document.getElementById('sim-status-text');
+
+      if (!tab629 || !tabAfdx || !svg629 || !svgAfdx) return;
+
+      if (arch === `629`) {
+        tab629.classList.add('is-active');
+        tab629.setAttribute('aria-selected', 'true');
+        tabAfdx.classList.remove('is-active');
+        tabAfdx.setAttribute('aria-selected', 'false');
+        svg629.style.display = 'block';
+        svgAfdx.style.display = 'none';
+        inspectNode('629-lru');
+      } else {
+        tabAfdx.classList.add('is-active');
+        tabAfdx.setAttribute('aria-selected', 'true');
+        tab629.classList.remove('is-active');
+        tab629.setAttribute('aria-selected', 'false');
+        svg629.style.display = 'none';
+        svgAfdx.style.display = 'block';
+        inspectNode('afdx-es');
+      }
+      if (status) status.textContent = `Listo para simular`;
+      resetZoom();
+    }
+
+    function adjustZoom(delta) {
+      currentZoom = Math.min(2.0, Math.max(0.7, Number((currentZoom + delta).toFixed(2))));
+      applyZoom();
+    }
+
+    function resetZoom() {
+      currentZoom = 1;
+      applyZoom();
+      const vp = document.getElementById('schematic-viewport');
+      if (vp) {
+        vp.scrollLeft = 0;
+        vp.scrollTop = 0;
+      }
+    }
+
+    function applyZoom() {
+      const canvas = document.getElementById('schematic-canvas');
+      const readout = document.getElementById('zoom-readout');
+      if (canvas) {
+        canvas.style.transform = `scale(${currentZoom})`;
+      }
+      if (readout) {
+        readout.textContent = `${Math.round(currentZoom * 100)}%`;
+      }
+    }
+
+    function inspectNode(nodeId) {
+      const data = ARCH_NODES[nodeId];
+      if (!data) return;
+
+      const allNodes = document.querySelectorAll('.svg-node');
+      allNodes.forEach(function (n) { n.classList.remove('is-selected'); });
+      const activeEl = document.getElementById(`node-${nodeId}`);
+      if (activeEl) activeEl.classList.add('is-selected');
+
+      const kicker = document.getElementById('insp-kicker');
+      const title = document.getElementById('insp-title');
+      const tags = document.getElementById('insp-tags');
+      const desc = document.getElementById('insp-desc');
+      const bullets = document.getElementById('insp-bullets');
+
+      if (kicker) kicker.textContent = data.kicker;
+      if (title) title.textContent = data.title;
+      if (desc) desc.textContent = data.desc;
+      if (tags) {
+        tags.innerHTML = data.tags.map(function (t, idx) {
+          return `<span class="tag ${idx > 0 ? 'tag-neutral' : ''}">${t}</span>`;
+        }).join('');
+      }
+      if (bullets) {
+        bullets.innerHTML = data.bullets.map(function (b) {
+          return `<li>${b}</li>`;
+        }).join('');
+      }
+    }
+
+    function triggerArchSimulation() {
+      if (simTimer) {
+        clearInterval(simTimer);
+        simTimer = null;
+      }
+      const status = document.getElementById('sim-status-text');
+
+      if (currentArch === `629`) {
+        const d1 = document.getElementById('pkt-629-1');
+        const d2 = document.getElementById('pkt-629-2');
+        if (!d1 || !d2) return;
+        let step = 0;
+        if (status) status.textContent = `CSMA/CA: LRU 1 verifica bus libre y emite doublets...`;
+        simTimer = setInterval(function () {
+          step += 1;
+          if (step <= 20) {
+            d1.style.opacity = '1';
+            d2.style.opacity = '0';
+            d1.setAttribute('cx', '160');
+            d1.setAttribute('cy', String(212 + step * 5));
+          } else if (step <= 55) {
+            const p = (step - 20) / 35;
+            d1.setAttribute('cy', '312');
+            d1.setAttribute('cx', String(160 + p * 250));
+            d2.style.opacity = '1';
+            d2.setAttribute('cy', '312');
+            d2.setAttribute('cx', String(160 + p * 500));
+            if (status && step === 25) status.textContent = `Propagación semidúplex hacia LRU 2 y LRU 3 (2 Mbps)...`;
+          } else if (step <= 75) {
+            const p = (step - 55) / 20;
+            d1.setAttribute('cx', '410');
+            d1.setAttribute('cy', String(312 - p * 100));
+            d2.setAttribute('cx', '660');
+            d2.setAttribute('cy', String(312 - p * 100));
+          } else {
+            d1.style.opacity = '0';
+            d2.style.opacity = '0';
+            if (status) status.textContent = `Palabra de 20 bits recibida (amplitud menor en LRU 3 por distancia).`;
+            clearInterval(simTimer);
+            simTimer = null;
+          }
+        }, 28);
+      } else {
+        const a1 = document.getElementById('pkt-afdx-a1');
+        const a2 = document.getElementById('pkt-afdx-a2');
+        const b1 = document.getElementById('pkt-afdx-b1');
+        if (!a1 || !a2 || !b1) return;
+        let step = 0;
+        if (status) status.textContent = `E/S 1 extrae trama de buffer FIFO TX hacia Red A y Red B...`;
+        simTimer = setInterval(function () {
+          step += 1;
+          if (step <= 25) {
+            const p = step / 25;
+            a1.style.opacity = '1';
+            b1.style.opacity = '1';
+            a2.style.opacity = '0';
+            a1.setAttribute('cx', String(210 + p * 125));
+            a1.setAttribute('cy', String(88 + p * 32));
+            b1.setAttribute('cx', String(210 + p * 125));
+            b1.setAttribute('cy', String(102 + p * 173));
+          } else if (step <= 42) {
+            a1.setAttribute('cx', '410');
+            a1.setAttribute('cy', '120');
+            b1.setAttribute('cx', '410');
+            b1.setAttribute('cy', '275');
+            if (status && step === 28) status.textContent = `Switches Store & Forward validan y replican Virtual Link VL-104...`;
+          } else if (step <= 70) {
+            const p = (step - 42) / 28;
+            a1.setAttribute('cx', String(485 + p * 125));
+            a1.setAttribute('cy', String(120 - p * 32));
+            a2.style.opacity = '1';
+            a2.setAttribute('cx', String(485 + p * 125));
+            a2.setAttribute('cy', String(145 + p * 141));
+            b1.setAttribute('cx', String(485 + p * 125));
+            b1.setAttribute('cy', String(275 - p * 173));
+          } else {
+            a1.style.opacity = '0';
+            a2.style.opacity = '0';
+            b1.style.opacity = '0';
+            if (status) status.textContent = `Trama >1500 B entregada en E/S 3 y E/S 4 (duplicado Red B descartado).`;
+            clearInterval(simTimer);
+            simTimer = null;
+          }
+        }, 28);
+      }
+    }
+
+    // --- Section 2: Component Matrix Filter ---
+    function filterComponentsTable() {
+      const busSel = document.getElementById('filter-bus');
+      const layerSel = document.getElementById('filter-layer');
+      const tbody = document.getElementById('components-tbody');
+      const countLbl = document.getElementById('comp-count-label');
+      if (!busSel || !layerSel || !tbody) return;
+
+      const busVal = busSel.value;
+      const layerVal = layerSel.value;
+
+      const filtered = COMPONENTS_DATA.filter(function (row) {
+        const matchBus = busVal === 'all' || row.bus === busVal;
+        const matchLayer = layerVal === 'all' || row.type === layerVal;
+        return matchBus && matchLayer;
+      });
+
+      tbody.innerHTML = filtered.map(function (row) {
+        const busLabel = row.bus === '629' ? 'ARINC 629' : 'AFDX (ARINC 664)';
+        const tagClass = row.bus === '629' ? 'tag tag-purple' : 'tag';
+        return `<tr>
+          <td><span class="${tagClass}">${busLabel}</span></td>
+          <td><strong>${row.name}</strong></td>
+          <td>${row.type}</td>
+          <td>${row.desc}</td>
+        </tr>`;
+      }).join('');
+
+      if (countLbl) {
+        countLbl.textContent = `Mostrando ${filtered.length} de ${COMPONENTS_DATA.length} componentes`;
+      }
+    }
+
+    // --- Section 3A: ARINC 629 Manchester II & Doublets Signal Lab ---
+    function syncDistFromSlider(val) {
+      const num = document.getElementById('num-dist-629');
+      if (num) num.value = val;
+      updateSignal629();
+    }
+
+    function syncDistFromNumber(val) {
+      const clamped = Math.min(100, Math.max(5, Number(val) || 25));
+      const slider = document.getElementById('slider-dist-629');
+      if (slider) slider.value = String(clamped);
+      updateSignal629();
+    }
+
+    function updateSignal629() {
+      const bitInput = document.getElementById('input-bits-629');
+      const distSlider = document.getElementById('slider-dist-629');
+      const ampLabel = document.getElementById('doublet-amp-readout');
+      const svg = document.getElementById('svg-signal-629');
+      if (!bitInput || !distSlider || !svg) return;
+
+      let bits = bitInput.value.replace(/[^01]/g, '');
+      if (bits.length === 0) bits = '10110010';
+      const dist = Number(distSlider.value) || 25;
+      const ampFactor = Math.max(0.28, 1 - (dist - 5) * 0.0072);
+      if (ampLabel) {
+        ampLabel.textContent = `Distancia: ${dist} m · Amplitud doublet: ${Math.round(ampFactor * 100)}%`;
+      }
+
+      const startX = 72;
+      const totalW = 472;
+      const stepW = totalW / bits.length;
+
+      let svgHtml = '';
+      // Row 1: Digital NRZ
+      svgHtml += `<text x="6" y="34" class="svg-txt-mono">Digital</text>`;
+      svgHtml += `<line x1="${startX}" y1="44" x2="${startX + totalW}" y2="44" stroke="var(--outline-variant)" stroke-dasharray="3 3" />`;
+
+      let digPath = '';
+      let manPath = '';
+      let dblPath = '';
+
+      for (let i = 0; i < bits.length; i++) {
+        const b = bits[i];
+        const x0 = startX + i * stepW;
+        const xMid = x0 + stepW / 2;
+        const x1 = x0 + stepW;
+
+        // Vertical grid guide
+        svgHtml += `<line x1="${x0}" y1="14" x2="${x0}" y2="210" stroke="var(--surface-container-high)" stroke-width="1" />`;
+        svgHtml += `<text x="${xMid}" y="12" text-anchor="middle" class="svg-txt-mono">${b}</text>`;
+
+        // Digital NRZ path (y=22 for 1, y=44 for 0)
+        const yDig = b === '1' ? 22 : 44;
+        digPath += (i === 0 ? `M ${x0} ${yDig}` : ` L ${x0} ${yDig}`) + ` L ${x1} ${yDig}`;
+
+        // Manchester II: IEEE/classic transition at middle of bit
+        // 1 -> Low to High transition; 0 -> High to Low transition
+        const yManA = b === '1' ? 108 : 76;
+        const yManB = b === '1' ? 76 : 108;
+        manPath += (i === 0 ? `M ${x0} ${yManA}` : ` L ${x0} ${yManA}`) + ` L ${xMid} ${yManA} L ${xMid} ${yManB} L ${x1} ${yManB}`;
+
+        // Doublet at mid-bit transition (harmonic pulse scaled by ampFactor)
+        const yBase = 168;
+        const peak = 32 * ampFactor;
+        const dir = b === '1' ? -1 : 1;
+        const wPulse = Math.min(12, stepW * 0.22);
+        dblPath += (i === 0 ? `M ${x0} ${yBase}` : ` L ${x0} ${yBase}`)
+          + ` L ${xMid - wPulse} ${yBase}`
+          + ` Q ${xMid - wPulse * 0.5} ${yBase + dir * peak}, ${xMid} ${yBase}`
+          + ` Q ${xMid + wPulse * 0.5} ${yBase - dir * peak}, ${xMid + wPulse} ${yBase}`
+          + ` L ${x1} ${yBase}`;
+      }
+
+      svgHtml += `<text x="6" y="96" class="svg-txt-mono">Manch. II</text>`;
+      svgHtml += `<line x1="${startX}" y1="92" x2="${startX + totalW}" y2="92" stroke="var(--outline-variant)" stroke-dasharray="3 3" />`;
+      svgHtml += `<text x="6" y="172" class="svg-txt-mono">Doublets</text>`;
+      svgHtml += `<line x1="${startX}" y1="168" x2="${startX + totalW}" y2="168" stroke="var(--outline)" stroke-width="1" />`;
+
+      svgHtml += `<path d="${digPath}" fill="none" stroke="var(--on-surface)" stroke-width="2" />`;
+      svgHtml += `<path d="${manPath}" fill="none" stroke="var(--data-2)" stroke-width="2" />`;
+      svgHtml += `<path d="${dblPath}" fill="none" stroke="var(--data-1)" stroke-width="2.5" />`;
+
+      svgHtml += `<text x="${startX}" y="216" class="svg-txt-sub">Transición en mitad de bit (SIM): mayor distancia = menor amplitud del doublet en el bus</text>`;
+      svg.innerHTML = svgHtml;
+    }
+
+    // --- Section 3B: AFDX BAG Timeline Visualizer ---
+    function syncFrameFromSlider(val) {
+      const num = document.getElementById('num-frame-bytes');
+      if (num) num.value = val;
+      updateAfdxBag();
+    }
+
+    function syncFrameFromNumber(val) {
+      const clamped = Math.min(1518, Math.max(64, Number(val) || 1024));
+      const slider = document.getElementById('slider-frame-bytes');
+      if (slider) slider.value = String(clamped);
+      updateAfdxBag();
+    }
+
+    function updateAfdxBag() {
+      const bagSel = document.getElementById('select-bag');
+      const speedSel = document.getElementById('select-afdx-speed');
+      const bytesSlider = document.getElementById('slider-frame-bytes');
+      const readout = document.getElementById('bag-rate-readout');
+      const svg = document.getElementById('svg-bag-afdx');
+      if (!bagSel || !speedSel || !bytesSlider || !svg) return;
+
+      const bagMs = Number(bagSel.value) || 8;
+      const speedMbps = Number(speedSel.value) || 100;
+      const frameBytes = Number(bytesSlider.value) || 1024;
+
+      const framesPerSec = 1000 / bagMs;
+      const vlMbps = (framesPerSec * frameBytes * 8) / 1e6;
+      const utilPct = Math.min(100, (vlMbps / speedMbps) * 100);
+      const txDurationUs = ((frameBytes * 8) / speedMbps); // microseconds
+
+      if (readout) {
+        readout.textContent = `${framesPerSec.toFixed(1).replace('.', ',')} tramas/s · ${vlMbps.toFixed(2).replace('.', ',')} Mbps (${utilPct.toFixed(2).replace('.', ',')}% de ${speedMbps} Mbps)`;
+      }
+
+      // Draw a 32 ms window (or proportional window) showing guaranteed BAG spacing
+      const windowMs = Math.max(bagMs * 2.5, 16);
+      const startX = 48;
+      const totalW = 492;
+      const yAxis = 155;
+      const pxPerMs = totalW / windowMs;
+      const framePx = Math.max(8, Math.min(46, (txDurationUs / 1000) * pxPerMs * 18)); // visually legible pulse
+
+      let html = '';
+      html += `<line x1="${startX}" y1="30" x2="${startX}" y2="${yAxis}" stroke="var(--outline-variant)" stroke-width="1" />`;
+      html += `<line x1="${startX}" y1="${yAxis}" x2="${startX + totalW}" y2="${yAxis}" stroke="var(--on-surface)" stroke-width="1.25" />`;
+      html += `<text x="${startX}" y="22" class="svg-txt-mono">Ventana temporal analizada: 0 a ${windowMs.toFixed(0)} ms · Duración transmisión física: ${txDurationUs.toFixed(1)} µs</text>`;
+
+      let t = 0;
+      let idx = 1;
+      while (t < windowMs - 0.1 && idx <= 12) {
+        const x = startX + t * pxPerMs;
+        // Frame rectangle
+        html += `<rect x="${x}" y="68" width="${framePx}" height="87" fill="var(--primary)" />`;
+        html += `<text x="${x + framePx / 2}" y="60" text-anchor="middle" class="svg-txt-accent">T${idx}</text>`;
+
+        // BAG interval bracket to next frame
+        if (t + bagMs < windowMs) {
+          const xNext = startX + (t + bagMs) * pxPerMs;
+          html += `<line x1="${x}" y1="112" x2="${xNext}" y2="112" stroke="var(--tertiary)" stroke-width="1.75" stroke-dasharray="4 2" />`;
+          if (xNext - x > 42) {
+            html += `<rect x="${(x + xNext) / 2 - 28}" y="102" width="56" height="18" fill="var(--positive-container)" stroke="var(--tertiary)" stroke-width="1" />`;
+            html += `<text x="${(x + xNext) / 2}" y="114" text-anchor="middle" class="svg-txt-mono">BAG ${bagMs}ms</text>`;
+          }
+        }
+        html += `<text x="${x}" y="${yAxis + 16}" class="svg-txt-mono">${t}ms</text>`;
+        t += bagMs;
+        idx += 1;
+      }
+
+      html += `<text x="${startX}" y="205" class="svg-txt-sub">Ninguna trama del Virtual Link VL-104 puede emitirse antes de cumplirse el intervalo BAG = ${bagMs} ms (cero congestión).</text>`;
+      svg.innerHTML = html;
+    }
+
+    // --- Section 4: Word 20-bit & AFDX Frame Inspector ---
+    function loadWordDecimal(val) {
+      const num = Math.min(65535, Math.max(0, Math.floor(Number(val) || 0)));
+      const input = document.getElementById('input-word-dec');
+      if (input && Number(input.value) !== num) input.value = String(num);
+      const binStr = num.toString(2).padStart(16, '0');
+      for (let i = 0; i < 16; i++) {
+        wordDataBits[i] = Number(binStr[i]);
+      }
+      renderArinc629Word();
+    }
+
+    function toggleDataBit(idx) {
+      if (idx < 0 || idx >= 16) return;
+      wordDataBits[idx] = wordDataBits[idx] === 1 ? 0 : 1;
+      const decVal = parseInt(wordDataBits.join(''), 2);
+      const input = document.getElementById('input-word-dec');
+      if (input) input.value = String(decVal);
+      renderArinc629Word();
+    }
+
+    function renderArinc629Word() {
+      const strip = document.getElementById('arinc629-bit-strip');
+      const summary = document.getElementById('word629-summary');
+      if (!strip) return;
+
+      const syncBits = [1, 0, 1];
+      const onesCount = wordDataBits.reduce(function (acc, b) { return acc + b; }, 0);
+      // Odd parity: total 1s across data + parity is odd
+      const parityBit = onesCount % 2 === 0 ? 1 : 0;
+
+      let html = '';
+      // 3 Sync bits
+      for (let s = 0; s < 3; s++) {
+        html += `<div class="bit-cell bit-sync" title="Bit de sincronización ${s + 1}">
+          <span class="bit-idx">S${s + 1}</span>
+          <span class="bit-val">${syncBits[s]}</span>
+        </div>`;
+      }
+      // 16 Data bits (clickable)
+      for (let d = 0; d < 16; d++) {
+        const val = wordDataBits[d];
+        html += `<button type="button" class="bit-cell bit-data ${val === 1 ? 'is-one' : ''}" onclick="toggleDataBit(${d})" aria-label="Bit de datos ${d + 4}, valor ${val}">
+          <span class="bit-idx">D${15 - d}</span>
+          <span class="bit-val">${val}</span>
+        </button>`;
+      }
+      // 1 Parity bit
+      html += `<div class="bit-cell bit-parity" title="Bit de paridad calculado automáticamente">
+        <span class="bit-idx">PAR</span>
+        <span class="bit-val">${parityBit}</span>
+      </div>`;
+
+      strip.innerHTML = html;
+
+      if (summary) {
+        const decVal = parseInt(wordDataBits.join(''), 2);
+        const hexStr = decVal.toString(16).toUpperCase().padStart(4, '0');
+        summary.textContent = `Valor datos: ${decVal} (0x${hexStr}) · Unos en datos: ${onesCount} · Bit de paridad (impar): ${parityBit}`;
+      }
+    }
+
+    function selectAfdxField(fieldKey, btnEl) {
+      const info = AFDX_FIELDS[fieldKey];
+      if (!info) return;
+      const allBtns = document.querySelectorAll('.frame-field-btn');
+      allBtns.forEach(function (b) { b.classList.remove('is-active'); });
+      if (btnEl) btnEl.classList.add('is-active');
+
+      const kicker = document.getElementById('afdx-field-kicker');
+      const text = document.getElementById('afdx-field-text');
+      if (kicker) kicker.textContent = info.kicker;
+      if (text) text.textContent = info.text;
+    }
+
+    // --- Section 5: Interactive Self-Test Quiz ---
+    function renderQuiz() {
+      const container = document.getElementById('quiz-container');
+      if (!container) return;
+
+      container.innerHTML = QUIZ_QUESTIONS.map(function (item, qIdx) {
+        const optsHtml = item.opts.map(function (optText, oIdx) {
+          return `<button type="button" class="quiz-opt" id="q-${qIdx}-opt-${oIdx}" onclick="answerQuiz(${qIdx}, ${oIdx})">${optText}</button>`;
+        }).join('');
+        return `<article class="quiz-card">
+          <p class="subhead" style="font-size:0.9375rem; margin:0;">${item.q}</p>
+          <div class="quiz-options">${optsHtml}</div>
+          <div class="quiz-feedback" id="q-${qIdx}-fb" aria-live="polite"></div>
+        </article>`;
+      }).join('');
+    }
+
+    function answerQuiz(qIdx, oIdx) {
+      const item = QUIZ_QUESTIONS[qIdx];
+      if (!item) return;
+      quizAnswers[qIdx] = (oIdx === item.correct);
+
+      for (let i = 0; i < item.opts.length; i++) {
+        const btn = document.getElementById(`q-${qIdx}-opt-${i}`);
+        if (!btn) continue;
+        btn.classList.remove('is-correct', 'is-wrong');
+        if (i === item.correct) {
+          btn.classList.add('is-correct');
+        } else if (i === oIdx && oIdx !== item.correct) {
+          btn.classList.add('is-wrong');
+        }
+      }
+
+      const fb = document.getElementById(`q-${qIdx}-fb`);
+      if (fb) {
+        fb.classList.add('is-visible');
+        fb.classList.remove('is-ok', 'is-fail');
+        fb.classList.add(oIdx === item.correct ? 'is-ok' : 'is-fail');
+        fb.textContent = oIdx === item.correct
+          ? item.explain
+          : `Respuesta incorrecta. ${item.explain}`;
+      }
+
+      const answeredCount = quizAnswers.filter(function (v) { return v !== null; }).length;
+      const correctCount = quizAnswers.filter(function (v) { return v === true; }).length;
+      const scoreLbl = document.getElementById('quiz-score-label');
+      if (scoreLbl) {
+        scoreLbl.textContent = `Puntuación: ${correctCount} correctas de ${answeredCount} respondidas (total ${QUIZ_QUESTIONS.length})`;
+      }
+    }
+
+    // --- Initial Boot ---
+    document.addEventListener('DOMContentLoaded', function () {
+      filterComponentsTable();
+      updateSignal629();
+      updateAfdxBag();
+      loadWordDecimal(2450);
+      renderQuiz();
+    });
+  </script>
+</body>
+</html>

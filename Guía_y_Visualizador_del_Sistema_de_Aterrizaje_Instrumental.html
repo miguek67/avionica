@@ -1,0 +1,2025 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="dashboard">
+  <meta name="design-style" content="aurora">
+  <title>Sistema de Aterrizaje Instrumental (ILS) — Consola de Estudio de Aviónica</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+
+      /* Aurora: deep oceanic mineral-slate surfaces */
+      --background: #0c1214;
+      --surface-container-low: #111a1e;
+      --surface-container: #152024;
+      --surface-container-high: #1c2a30;
+
+      /* Text */
+      --on-surface: #edf3f5;
+      --on-surface-variant: #94a8b0;
+
+      /* Borders */
+      --outline: #38515c;
+      --outline-variant: #213138;
+
+      /* Accents */
+      --primary: #63c7d6;
+      --on-primary: #081214;
+      --primary-container: #163840;
+      --on-primary-container: #c7f0f7;
+      --secondary: #5d7882;
+      --tertiary: #87d69b;
+      --error: #f27474;
+      --on-error: #1a0606;
+
+      /* Data series */
+      --data-1: #63c7d6;
+      --data-2: #87d69b;
+      --data-3: #e8b954;
+      --data-4: #f08c70;
+      --data-context: #415861;
+
+      /* Avionics domain tokens */
+      --marker-om: #4ea8de;
+      --marker-mm: #e8b954;
+      --marker-im: #edf3f5;
+      --lobe-90: #63c7d6;
+      --lobe-150: #f08c70;
+      --bezel-bg: #080d0f;
+      --bezel-ring: #2c414a;
+      --cdi-tick: #6e8a96;
+      --ground-plane: #2d444d;
+
+      /* Tints */
+      --sage-tint: color-mix(in srgb, var(--tertiary) 13%, transparent);
+      --cyan-tint: color-mix(in srgb, var(--primary) 13%, transparent);
+      --amber-tint: color-mix(in srgb, var(--data-3) 14%, transparent);
+      --coral-tint: color-mix(in srgb, var(--data-4) 14%, transparent);
+      --error-tint: color-mix(in srgb, var(--error) 14%, transparent);
+      --blue-tint: color-mix(in srgb, var(--marker-om) 16%, transparent);
+      --white-tint: color-mix(in srgb, var(--on-surface) 14%, transparent);
+
+      /* Fonts */
+      --font-headline: 'Instrument Sans', sans-serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+      --font-label: 'Geist Mono', monospace;
+
+      /* Shape */
+      --rounded: 0.5rem;
+      --rounded-lg: 0.75rem;
+      --rounded-full: 9999px;
+
+      /* Effects */
+      --hairline: 1px solid var(--outline-variant);
+      --hairline-strong: 1px solid var(--outline);
+      --panel-gradient: linear-gradient(180deg, #162226 0%, #111a1e 100%);
+      --heading-tracking: -0.025em;
+      --label-tracking: 0.06em;
+
+      /* Shared semantic & focus */
+      --positive: var(--tertiary);
+      --warning: var(--data-3);
+      --focus: var(--primary);
+
+      /* Compact ergonomic Dashboard Type Scale */
+      --display-size: clamp(1.375rem, 1.15rem + 0.75vw, 1.75rem);
+      --headline-size: clamp(1.125rem, 1.02rem + 0.35vw, 1.25rem);
+      --subhead-size: clamp(0.95rem, 0.92rem + 0.15vw, 1.0625rem);
+      --body-size: 0.9375rem;
+      --label-size: 0.75rem;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    /* Focus visibility */
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-md);
+      padding: var(--space-md) var(--space-lg);
+      max-width: 1240px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Header */
+    .page-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-md);
+      padding-bottom: var(--space-sm);
+      border-bottom: var(--hairline);
+    }
+    .page-header-copy {
+      max-width: 68ch;
+    }
+    .page-title {
+      margin: 0 0 var(--space-xs) 0;
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 600;
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.12;
+      color: var(--on-surface);
+    }
+    .page-subtitle {
+      margin: 0;
+      font-size: var(--body-size);
+      color: var(--on-surface-variant);
+      max-width: 65ch;
+    }
+    .header-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+    .jump-btn {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 0 var(--space-md);
+      border-radius: var(--rounded);
+      border: var(--hairline-strong);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .jump-btn:hover {
+      background: var(--surface-container-high);
+    }
+
+    /* Typography helpers */
+    .section-heading {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 600;
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.16;
+      color: var(--on-surface);
+    }
+    .section-sub {
+      margin: var(--space-xs) 0 0 0;
+      font-size: var(--body-size);
+      color: var(--on-surface-variant);
+      max-width: 70ch;
+    }
+    .data-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+      display: block;
+    }
+    .mono {
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Aurora Panels & Wells */
+    .panel {
+      background: var(--panel-gradient);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+    }
+    .well {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+    }
+
+    /* KPI Summary Strip */
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+    .kpi-tile {
+      background: var(--panel-gradient);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-sm) var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .kpi-value {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: var(--heading-tracking);
+      color: var(--on-surface);
+    }
+    .kpi-meta {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--tertiary);
+    }
+    .kpi-meta--cyan { color: var(--primary); }
+    .kpi-meta--amber { color: var(--data-3); }
+    .kpi-meta--muted { color: var(--on-surface-variant); }
+
+    /* Simulator Section */
+    .sim-section {
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .section-head-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-sm);
+    }
+    .sim-grid {
+      display: grid;
+      grid-template-columns: minmax(290px, 340px) minmax(0, 1fr);
+      gap: var(--space-md);
+      align-items: stretch;
+    }
+    .cdi-column {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .cdi-instrument-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--space-sm);
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+    }
+    .cdi-svg {
+      width: 204px;
+      height: 204px;
+      display: block;
+    }
+
+    /* Marker Beacon Annunciators */
+    .beacon-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-sm);
+      width: 100%;
+    }
+    .beacon-lamp {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      border: var(--hairline);
+      background: var(--surface-container-low);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      transition: background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out);
+      text-align: center;
+      min-height: 44px;
+    }
+    .beacon-lamp strong {
+      font-weight: 600;
+      letter-spacing: var(--label-tracking);
+    }
+    .beacon-lamp small {
+      font-size: 0.6875rem;
+      opacity: 0.85;
+    }
+    .beacon-lamp.is-om {
+      background: var(--blue-tint);
+      color: var(--marker-om);
+      box-shadow: inset 0 0 0 1px var(--marker-om);
+    }
+    .beacon-lamp.is-mm {
+      background: var(--amber-tint);
+      color: var(--marker-mm);
+      box-shadow: inset 0 0 0 1px var(--marker-mm);
+    }
+    .beacon-lamp.is-im {
+      background: var(--white-tint);
+      color: var(--marker-im);
+      box-shadow: inset 0 0 0 1px var(--marker-im);
+    }
+
+    /* Controls */
+    .presets-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+    .preset-btn {
+      flex: 1 1 auto;
+      min-height: 44px;
+      padding: 0 var(--space-sm);
+      border-radius: var(--rounded);
+      border: var(--hairline-strong);
+      background: var(--surface-container);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .preset-btn:hover {
+      background: var(--surface-container-high);
+    }
+    .preset-btn.is-active {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      box-shadow: inset 0 0 0 1px var(--primary);
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .control-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+    }
+    .control-top label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+    }
+    .control-val {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--primary);
+      font-variant-numeric: tabular-nums;
+    }
+    input[type="range"] {
+      width: 100%;
+      height: 28px;
+      margin: 0;
+      accent-color: var(--primary);
+      cursor: pointer;
+      background: transparent;
+    }
+    .slider-ticks {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-label);
+      font-size: 0.6875rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Right Telemetry & Geometry Column */
+    .viz-column {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .diagrams-pair {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+    .diagram-well {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .diagram-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .diagram-svg {
+      width: 100%;
+      height: auto;
+      min-height: 156px;
+      max-height: 178px;
+      display: block;
+    }
+
+    /* Modulation & DDM Telemetry */
+    .telemetry-pair {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+    .mod-card {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .mod-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .bar-row {
+      display: grid;
+      grid-template-columns: 58px minmax(0, 1fr) 52px;
+      align-items: center;
+      gap: var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+    }
+    .bar-track {
+      height: 8px;
+      background: var(--surface-container-high);
+      border-radius: var(--rounded-full);
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: var(--rounded-full);
+      transition: width var(--dur-micro) var(--ease-out);
+    }
+    .bar-fill--90 { background: var(--lobe-90); }
+    .bar-fill--150 { background: var(--lobe-150); }
+    .ddm-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: var(--space-xs);
+      border-top: var(--hairline);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+    }
+
+    /* Pilot Command Banner */
+    .command-banner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      border: var(--hairline);
+      background: var(--surface-container-low);
+    }
+    .command-banner.is-stabilized {
+      background: var(--sage-tint);
+      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tertiary) 40%, transparent);
+    }
+    .command-banner.is-correcting {
+      background: var(--amber-tint);
+      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--data-3) 40%, transparent);
+    }
+    .command-title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--subhead-size);
+      color: var(--on-surface);
+    }
+    .command-detail {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+
+    /* Reference 3-column Architecture Cards */
+    .ref-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .ref-card {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .ref-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      padding-bottom: var(--space-xs);
+      border-bottom: var(--hairline);
+    }
+    .ref-card h3 {
+      margin: 2px 0 0 0;
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      color: var(--on-surface);
+    }
+    .status-chip {
+      background: var(--sage-tint);
+      color: var(--tertiary);
+      border: 1px solid color-mix(in srgb, var(--tertiary) 35%, transparent);
+      border-radius: var(--rounded);
+      padding: 2px var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      white-space: nowrap;
+    }
+    .status-chip--cyan {
+      background: var(--cyan-tint);
+      color: var(--primary);
+      border-color: color-mix(in srgb, var(--primary) 35%, transparent);
+    }
+    .status-chip--amber {
+      background: var(--amber-tint);
+      color: var(--data-3);
+      border-color: color-mix(in srgb, var(--data-3) 35%, transparent);
+    }
+    .spec-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+    }
+    .spec-list li strong {
+      color: var(--on-surface);
+      font-weight: 600;
+    }
+    .exam-trap {
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      background: var(--coral-tint);
+      border-left: 3px solid var(--data-4);
+      font-size: 0.84rem;
+      color: var(--on-surface);
+    }
+    .exam-trap strong {
+      color: var(--data-4);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: var(--label-tracking);
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    /* Compact Table */
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+    .data-table th {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: var(--label-tracking);
+      color: var(--on-surface-variant);
+      text-align: left;
+      padding: 6px 6px;
+      border-bottom: var(--hairline-strong);
+    }
+    .data-table td {
+      padding: 6px 6px;
+      border-bottom: var(--hairline);
+      color: var(--on-surface);
+      vertical-align: middle;
+    }
+    .data-table td.num, .data-table th.num {
+      text-align: right;
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+    }
+    .lamp-dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: var(--rounded-full);
+      margin-right: 5px;
+      vertical-align: middle;
+    }
+    .lamp-dot--om { background: var(--marker-om); }
+    .lamp-dot--mm { background: var(--marker-mm); }
+    .lamp-dot--im { background: var(--marker-im); }
+
+    /* Mini technical SVGs inside ref cards */
+    .mini-schematic {
+      width: 100%;
+      height: auto;
+      display: block;
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-xs);
+    }
+
+    /* Formula & Problem Workbench */
+    .exam-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+      gap: var(--space-md);
+      align-items: start;
+    }
+    .formula-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .formula-item {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+    }
+    .formula-math {
+      font-family: var(--font-label);
+      font-size: 0.875rem;
+      color: var(--primary);
+      margin: 4px 0;
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+    .formula-note {
+      margin: 0;
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+    }
+
+    .calc-stack {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .calc-card {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .calc-inputs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: var(--space-sm);
+      align-items: end;
+    }
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .field-group label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+    .field-group input {
+      min-height: 44px;
+      padding: 0 var(--space-sm);
+      border-radius: var(--rounded);
+      border: var(--hairline-strong);
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: var(--body-size);
+      font-variant-numeric: tabular-nums;
+      width: 100%;
+    }
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 0 var(--space-md);
+      border-radius: var(--rounded);
+      border: none;
+      background: var(--primary);
+      color: var(--on-primary);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: opacity var(--dur-micro) var(--ease-out);
+    }
+    .btn-primary:hover { opacity: 0.9; }
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 0 var(--space-md);
+      border-radius: var(--rounded);
+      border: var(--hairline-strong);
+      background: transparent;
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .btn-secondary:hover { background: var(--surface-container-high); }
+
+    .calc-result {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .calc-answer {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 600;
+      color: var(--tertiary);
+      font-variant-numeric: tabular-nums;
+    }
+    .calc-steps {
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+    }
+    .calc-error {
+      color: var(--error);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+    }
+
+    /* Exam Quiz Section */
+    .quiz-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+    .quiz-card {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .quiz-q {
+      margin: 0;
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: var(--on-surface);
+    }
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .quiz-opt {
+      display: flex;
+      align-items: center;
+      text-align: left;
+      min-height: 44px;
+      padding: 6px var(--space-sm);
+      border-radius: var(--rounded);
+      border: var(--hairline);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: 0.84rem;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .quiz-opt:hover { background: var(--surface-container-high); }
+    .quiz-opt.is-correct {
+      background: var(--sage-tint);
+      color: var(--tertiary);
+      box-shadow: inset 0 0 0 1px var(--tertiary);
+    }
+    .quiz-opt.is-wrong {
+      background: var(--error-tint);
+      color: var(--error);
+      box-shadow: inset 0 0 0 1px var(--error);
+    }
+    .quiz-feedback {
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+      min-height: 1.2em;
+    }
+
+    /* Footer */
+    .page-footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      padding-top: var(--space-md);
+      border-top: var(--hairline);
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 960px) {
+      .kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .sim-grid { grid-template-columns: 1fr; }
+      .exam-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .page-grid { padding: var(--space-sm); }
+      .kpi-strip { grid-template-columns: 1fr; }
+      .diagrams-pair { grid-template-columns: 1fr; }
+      .telemetry-pair { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-grid">
+    <!-- Compact Cockpit Header -->
+    <header class="page-header">
+      <div class="page-header-copy">
+        <h1 class="page-title">Sistema de Aterrizaje Instrumental (ILS)</h1>
+        <p class="page-subtitle">Consola interactiva de aviónica para preparación de examen: localizador VHF, senda de descenso UHF, radiobalizas de 75 MHz, simulador de agujas cruzadas CDI y formulario resuelto.</p>
+      </div>
+      <nav class="header-nav" aria-label="Navegación rápida de secciones">
+        <button type="button" class="jump-btn" onclick="scrollToSection('sec-sim')">Simulador CDI</button>
+        <button type="button" class="jump-btn" onclick="scrollToSection('sec-subsistemas')">Subsistemas</button>
+        <button type="button" class="jump-btn" onclick="scrollToSection('sec-examen')">Fórmulas y Test</button>
+      </nav>
+    </header>
+
+    <!-- 4-Tile KPI Overview -->
+    <section class="kpi-strip" aria-label="Parámetros nominales del ILS">
+      <div class="kpi-tile">
+        <span class="data-label">Localizador (LOC)</span>
+        <span class="kpi-value">108.10–111.95 MHz</span>
+        <span class="kpi-meta kpi-meta--cyan">VHF · 40 canales impares · 300 m tras pista</span>
+      </div>
+      <div class="kpi-tile">
+        <span class="data-label">Senda de descenso (GP)</span>
+        <span class="kpi-value">328.6–335.6 MHz</span>
+        <span class="kpi-meta kpi-meta--amber">UHF · Rampa nominal 3.0° · Apareada con LOC</span>
+      </div>
+      <div class="kpi-tile">
+        <span class="data-label">Radiobalizas (MB)</span>
+        <span class="kpi-value">75.00 MHz</span>
+        <span class="kpi-meta">OM 400 Hz · MM 1300 Hz · IM 3000 Hz</span>
+      </div>
+      <div class="kpi-tile">
+        <span class="data-label">Condición de eje y rampa</span>
+        <span class="kpi-value">DDM = 0 (m = 20%)</span>
+        <span class="kpi-meta kpi-meta--muted">Polarización horizontal · m₉₀ = m₁₅₀</span>
+      </div>
+    </section>
+
+    <!-- Section 1: Interactive Approach & CDI Simulator -->
+    <section id="sec-sim" class="panel sim-section">
+      <div class="section-head-row">
+        <div>
+          <h2 class="section-heading">Simulador de aproximación, indicador CDI y modulación 90/150 Hz</h2>
+          <p class="section-sub">Desplaza la aeronave lateralmente, en altura o a lo largo de la aproximación para observar la deflexión de las agujas en cabina y las radiobalizas activas.</p>
+        </div>
+        <button type="button" class="btn-secondary" id="btn-reset-sim" onclick="resetSimulator(this)">Centrar aproximación</button>
+      </div>
+
+      <div class="sim-grid">
+        <!-- Left Column: CDI Instrument + Marker Lamps + Controls -->
+        <div class="cdi-column">
+          <div class="cdi-instrument-box">
+            <span class="data-label">Indicador CDI de cabina (NAV 1 · ILS)</span>
+            <svg class="cdi-svg" viewBox="0 0 220 220" role="img" aria-label="Indicador CDI con agujas cruzadas de localizador y senda de descenso">
+              <!-- Outer Bezel -->
+              <circle cx="110" cy="110" r="102" fill="var(--bezel-bg)" stroke="var(--bezel-ring)" stroke-width="3"/>
+              <circle cx="110" cy="110" r="94" fill="var(--background)" stroke="var(--outline-variant)" stroke-width="1"/>
+              <!-- Center Reference Donut -->
+              <circle cx="110" cy="110" r="11" fill="none" stroke="var(--on-surface)" stroke-width="1.6"/>
+              <!-- Horizontal Scale Dots (LOC: 5 dots each side = +/-2.5 deg) -->
+              <line x1="28" y1="110" x2="192" y2="110" stroke="var(--outline-variant)" stroke-width="1"/>
+              <circle cx="42" cy="110" r="2.2" fill="var(--cdi-tick)"/>
+              <circle cx="56" cy="110" r="2.2" fill="var(--cdi-tick)"/>
+              <circle cx="70" cy="110" r="2.2" fill="var(--cdi-tick)"/>
+              <circle cx="84" cy="110" r="2.2" fill="var(--cdi-tick)"/>
+              <circle cx="136" cy="110" r="2.2" fill="var(--cdi-tick)"/>
+              <circle cx="150" cy="110" r="2.2" fill="var(--cdi-tick)"/>
+              <circle cx="164" cy="110" r="2.2" fill="var(--cdi-tick)"/>
+              <circle cx="178" cy="110" r="2.2" fill="var(--cdi-tick)"/>
+              <!-- Vertical Scale Dots (GP: 5 dots each side = +/-0.7 deg) -->
+              <line x1="110" y1="28" x2="110" y2="192" stroke="var(--outline-variant)" stroke-width="1"/>
+              <circle cx="110" cy="42" r="2.2" fill="var(--cdi-tick)"/>
+              <circle cx="110" cy="56" r="2.2" fill="var(--cdi-tick)"/>
+              <circle cx="110" cy="70" r="2.2" fill="var(--cdi-tick)"/>
+              <circle cx="110" cy="84" r="2.2" fill="var(--cdi-tick)"/>
+              <circle cx="110" cy="136" r="2.2" fill="var(--cdi-tick)"/>
+              <circle cx="110" cy="150" r="2.2" fill="var(--cdi-tick)"/>
+              <circle cx="110" cy="164" r="2.2" fill="var(--cdi-tick)"/>
+              <circle cx="110" cy="178" r="2.2" fill="var(--cdi-tick)"/>
+              <!-- Labels -->
+              <text x="110" y="24" text-anchor="middle" fill="var(--on-surface-variant)" font-family="Geist Mono, monospace" font-size="9">GS UP</text>
+              <text x="110" y="202" text-anchor="middle" fill="var(--on-surface-variant)" font-family="Geist Mono, monospace" font-size="9">GS DN</text>
+              <text x="22" y="113" text-anchor="middle" fill="var(--on-surface-variant)" font-family="Geist Mono, monospace" font-size="9">L</text>
+              <text x="198" y="113" text-anchor="middle" fill="var(--on-surface-variant)" font-family="Geist Mono, monospace" font-size="9">R</text>
+              <!-- LOC Vertical Needle (moves left/right) -->
+              <line id="cdi-loc-needle" x1="110" y1="32" x2="110" y2="188" stroke="var(--primary)" stroke-width="3.2" stroke-linecap="round"/>
+              <!-- GP Horizontal Needle (moves up/down) -->
+              <line id="cdi-gp-needle" x1="32" y1="110" x2="188" y2="110" stroke="var(--data-3)" stroke-width="3.2" stroke-linecap="round"/>
+              <!-- Center intersection marker -->
+              <circle cx="110" cy="110" r="2.5" fill="var(--on-surface)"/>
+            </svg>
+
+            <div class="beacon-strip" aria-label="Indicadores luminosos de radiobalizas">
+              <div id="lamp-om" class="beacon-lamp">
+                <strong>OM</strong>
+                <small>Azul · 400 Hz</small>
+              </div>
+              <div id="lamp-mm" class="beacon-lamp">
+                <strong>MM</strong>
+                <small>Ámbar · 1300 Hz</small>
+              </div>
+              <div id="lamp-im" class="beacon-lamp">
+                <strong>IM</strong>
+                <small>Blanca · 3000 Hz</small>
+              </div>
+            </div>
+          </div>
+
+          <!-- Controls Well -->
+          <div class="well" style="display: flex; flex-direction: column; gap: var(--space-sm);">
+            <span class="data-label">Escenarios rápidos de examen</span>
+            <div class="presets-grid">
+              <button type="button" class="preset-btn is-active" id="preset-center" onclick="applyPreset('center')">Centrado</button>
+              <button type="button" class="preset-btn" id="preset-left" onclick="applyPreset('left')">Desv. Izq</button>
+              <button type="button" class="preset-btn" id="preset-right" onclick="applyPreset('right')">Desv. Der</button>
+              <button type="button" class="preset-btn" id="preset-high" onclick="applyPreset('high')">Alto</button>
+              <button type="button" class="preset-btn" id="preset-low" onclick="applyPreset('low')">Bajo</button>
+              <button type="button" class="preset-btn" id="preset-mm" onclick="applyPreset('mm')">Sobre MM</button>
+            </div>
+
+            <div class="control-group">
+              <div class="control-top">
+                <label for="slider-loc">Desviación lateral LOC (α)</label>
+                <span class="control-val" id="val-loc">0.0° (En eje)</span>
+              </div>
+              <input type="range" id="slider-loc" min="-2.5" max="2.5" step="0.1" value="0" oninput="onSimSliderChange()">
+              <div class="slider-ticks"><span>-2.5° (Izq 90 Hz)</span><span>0°</span><span>+2.5° (Der 150 Hz)</span></div>
+            </div>
+
+            <div class="control-group">
+              <div class="control-top">
+                <label for="slider-gp">Desviación senda GP (Δφ)</label>
+                <span class="control-val" id="val-gp">0.00° (φ = 3.00°)</span>
+              </div>
+              <input type="range" id="slider-gp" min="-0.7" max="0.7" step="0.05" value="0" oninput="onSimSliderChange()">
+              <div class="slider-ticks"><span>-0.7° (Bajo 150 Hz)</span><span>3.0°</span><span>+0.7° (Alto 90 Hz)</span></div>
+            </div>
+
+            <div class="control-group">
+              <div class="control-top">
+                <label for="slider-dist">Distancia al umbral (d)</label>
+                <span class="control-val" id="val-dist">3500 m</span>
+              </div>
+              <input type="range" id="slider-dist" min="100" max="7600" step="50" value="3500" oninput="onSimSliderChange()">
+              <div class="slider-ticks"><span>IM 300 m</span><span>MM 1000 m</span><span>OM 7000 m</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Dual Live Geometry + Telemetry -->
+        <div class="viz-column">
+          <div class="diagrams-pair">
+            <!-- Top-down Localizer Geometry -->
+            <div class="diagram-well">
+              <div class="diagram-header">
+                <span class="data-label">Planta · Localizador (108.1–111.95 MHz)</span>
+                <span class="mono" style="font-size: var(--label-size); color: var(--primary);" id="loc-angle-badge">α = 0.0°</span>
+              </div>
+              <svg class="diagram-svg" viewBox="0 0 320 175" role="img" aria-label="Vista en planta de los lóbulos de 90 Hz y 150 Hz del localizador">
+                <!-- Runway -->
+                <rect x="24" y="75" width="76" height="24" rx="2" fill="var(--surface-container-high)" stroke="var(--outline)" stroke-width="1"/>
+                <line x1="28" y1="87" x2="96" y2="87" stroke="var(--on-surface-variant)" stroke-dasharray="5 4" stroke-width="1.2"/>
+                <text x="62" y="69" text-anchor="middle" fill="var(--on-surface-variant)" font-family="Geist Mono, monospace" font-size="8.5">PISTA</text>
+                <!-- LOC Antenna 300 m behind runway end -->
+                <line x1="12" y1="73" x2="12" y2="101" stroke="var(--primary)" stroke-width="2.5"/>
+                <circle cx="12" cy="87" r="3" fill="var(--primary)"/>
+                <text x="14" y="114" fill="var(--primary)" font-family="Geist Mono, monospace" font-size="8">LOC (300 m)</text>
+                <!-- 90 Hz Upper/Left Lobe (Looking toward runway from approach = top of diagram is Left) -->
+                <path d="M 100 87 Q 200 18 302 36 Q 230 82 100 87 Z" fill="var(--cyan-tint)" stroke="var(--lobe-90)" stroke-width="1.4"/>
+                <text x="235" y="47" fill="var(--lobe-90)" font-family="Geist Mono, monospace" font-size="9" font-weight="600">90 Hz (Izq)</text>
+                <!-- 150 Hz Lower/Right Lobe -->
+                <path d="M 100 87 Q 200 156 302 138 Q 230 92 100 87 Z" fill="var(--coral-tint)" stroke="var(--lobe-150)" stroke-width="1.4"/>
+                <text x="235" y="136" fill="var(--lobe-150)" font-family="Geist Mono, monospace" font-size="9" font-weight="600">150 Hz (Der)</text>
+                <!-- Extended Centerline -->
+                <line x1="100" y1="87" x2="310" y2="87" stroke="var(--tertiary)" stroke-dasharray="4 3" stroke-width="1.2"/>
+                <!-- Live Aircraft Marker -->
+                <g id="svg-ac-loc" transform="translate(210, 87)">
+                  <polygon points="-9,0 5,-6 3,0 5,6" fill="var(--on-surface)" stroke="var(--primary)" stroke-width="1"/>
+                </g>
+              </svg>
+            </div>
+
+            <!-- Side-view Glide Path Geometry -->
+            <div class="diagram-well">
+              <div class="diagram-header">
+                <span class="data-label">Perfil · Senda de descenso y balizas</span>
+                <span class="mono" style="font-size: var(--label-size); color: var(--data-3);" id="gp-alt-badge">h ≈ 183 m</span>
+              </div>
+              <svg class="diagram-svg" viewBox="0 0 320 175" role="img" aria-label="Perfil vertical de la senda de descenso a 3 grados y conos de radiobalizas">
+                <!-- Ground -->
+                <line x1="10" y1="146" x2="310" y2="146" stroke="var(--outline)" stroke-width="1.5"/>
+                <!-- Runway segment -->
+                <rect x="20" y="143" width="54" height="5" fill="var(--secondary)"/>
+                <!-- GP Mast near touchdown -->
+                <line x1="56" y1="146" x2="56" y2="122" stroke="var(--data-3)" stroke-width="2"/>
+                <circle cx="56" cy="126" r="2.2" fill="var(--data-3)"/>
+                <text x="48" y="160" text-anchor="middle" fill="var(--data-3)" font-family="Geist Mono, monospace" font-size="8">Mástil GP</text>
+                <!-- Marker Cones (IM=300m, MM=1000m, OM=7000m compressed schematically) -->
+                <polygon points="105,146 99,112 111,112" fill="var(--white-tint)" stroke="var(--marker-im)" stroke-width="0.9"/>
+                <text x="105" y="160" text-anchor="middle" fill="var(--marker-im)" font-family="Geist Mono, monospace" font-size="8">IM</text>
+                <polygon points="150,146 141,92 159,92" fill="var(--amber-tint)" stroke="var(--marker-mm)" stroke-width="0.9"/>
+                <text x="150" y="160" text-anchor="middle" fill="var(--marker-mm)" font-family="Geist Mono, monospace" font-size="8">MM</text>
+                <polygon points="270,146 258,42 282,42" fill="var(--blue-tint)" stroke="var(--marker-om)" stroke-width="0.9"/>
+                <text x="270" y="160" text-anchor="middle" fill="var(--marker-om)" font-family="Geist Mono, monospace" font-size="8">OM</text>
+                <!-- 90 Hz Upper Lobe & 150 Hz Lower Lobe -->
+                <path d="M 74 143 Q 195 38 304 34 L 298 66 Z" fill="var(--cyan-tint)" stroke="var(--lobe-90)" stroke-width="1.1"/>
+                <path d="M 74 143 L 298 66 L 306 108 Q 190 132 74 143 Z" fill="var(--coral-tint)" stroke="var(--lobe-150)" stroke-width="1.1"/>
+                <text x="214" y="42" fill="var(--lobe-90)" font-family="Geist Mono, monospace" font-size="8.5" font-weight="600">90 Hz (Sup)</text>
+                <text x="218" y="114" fill="var(--lobe-150)" font-family="Geist Mono, monospace" font-size="8.5" font-weight="600">150 Hz (Inf)</text>
+                <!-- Nominal 3 deg Glide Path Line -->
+                <line x1="74" y1="143" x2="306" y2="62" stroke="var(--tertiary)" stroke-dasharray="4 3" stroke-width="1.4"/>
+                <!-- Live Aircraft Marker -->
+                <g id="svg-ac-gp" transform="translate(185, 104)">
+                  <polygon points="-9,0 5,-5 3,0 5,5" fill="var(--on-surface)" stroke="var(--data-3)" stroke-width="1"/>
+                </g>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Real-Time Modulation & DDM Cards -->
+          <div class="telemetry-pair">
+            <div class="mod-card">
+              <div class="mod-head">
+                <span class="data-label">Modulación Localizador (LOC)</span>
+                <span class="mono" style="font-size: var(--label-size); color: var(--primary);" id="loc-ddm-badge">DDM = 0.000</span>
+              </div>
+              <div class="bar-row">
+                <span style="color: var(--lobe-90);">90 Hz</span>
+                <div class="bar-track"><div id="bar-loc-90" class="bar-fill bar-fill--90" style="width: 50%;"></div></div>
+                <span id="txt-loc-90" style="text-align: right;">20.0%</span>
+              </div>
+              <div class="bar-row">
+                <span style="color: var(--lobe-150);">150 Hz</span>
+                <div class="bar-track"><div id="bar-loc-150" class="bar-fill bar-fill--150" style="width: 50%;"></div></div>
+                <span id="txt-loc-150" style="text-align: right;">20.0%</span>
+              </div>
+              <div class="ddm-foot">
+                <span style="color: var(--on-surface-variant);">Corrección aguja vertical:</span>
+                <strong id="cmd-loc" style="color: var(--tertiary);">Centrado en eje</strong>
+              </div>
+            </div>
+
+            <div class="mod-card">
+              <div class="mod-head">
+                <span class="data-label">Modulación Senda (GP)</span>
+                <span class="mono" style="font-size: var(--label-size); color: var(--data-3);" id="gp-ddm-badge">DDM = 0.000</span>
+              </div>
+              <div class="bar-row">
+                <span style="color: var(--lobe-90);">90 Hz</span>
+                <div class="bar-track"><div id="bar-gp-90" class="bar-fill bar-fill--90" style="width: 50%;"></div></div>
+                <span id="txt-gp-90" style="text-align: right;">20.0%</span>
+              </div>
+              <div class="bar-row">
+                <span style="color: var(--lobe-150);">150 Hz</span>
+                <div class="bar-track"><div id="bar-gp-150" class="bar-fill bar-fill--150" style="width: 50%;"></div></div>
+                <span id="txt-gp-150" style="text-align: right;">20.0%</span>
+              </div>
+              <div class="ddm-foot">
+                <span style="color: var(--on-surface-variant);">Corrección aguja horizontal:</span>
+                <strong id="cmd-gp" style="color: var(--tertiary);">En senda (3.00°)</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- Combined Pilot Command Banner -->
+          <div id="pilot-banner" class="command-banner is-stabilized" role="status" aria-live="polite">
+            <div>
+              <div class="command-title" id="banner-title">Aproximación estabilizada — En eje y en senda nominal</div>
+              <div class="command-detail" id="banner-detail">m₉₀ = m₁₅₀ = 20.0% en ambos canales · DDM = 0 · Diferencia nula en detectores de envolvente.</div>
+            </div>
+            <span class="status-chip" id="banner-chip">DDM = 0</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Technical Architecture of the 3 ILS Subsystems -->
+    <section id="sec-subsistemas" style="display: grid; gap: var(--space-sm);">
+      <div>
+        <h2 class="section-heading">Arquitectura técnica de los tres subsistemas del ILS</h2>
+        <p class="section-sub">Parámetros radioeléctricos, geometría de antenas, procesamiento en el receptor de a bordo y puntos críticos de examen.</p>
+      </div>
+
+      <div class="ref-grid">
+        <!-- Card 1: Localizer -->
+        <article class="panel ref-card">
+          <div class="ref-card-header">
+            <div>
+              <span class="data-label">Subsistema 1 · Guiado horizontal</span>
+              <h3>Localizador (Localizer - LOC)</h3>
+            </div>
+            <span class="status-chip status-chip--cyan">VHF</span>
+          </div>
+          <ul class="spec-list">
+            <li><strong>Banda de frecuencias:</strong> <span class="mono">108.10 – 111.95 MHz</span> (40 canales: múltiplos impares de 100 kHz y sus canales adyacentes +50 kHz, p. ej. <span class="mono">108.10, 108.15, 108.30, 108.35…</span>).</li>
+            <li><strong>Ubicación y polarización:</strong> Array de dipolos con reflectores a <span class="mono">300 m</span> tras el final de la pista, alineado con su eje. <strong>Polarización horizontal</strong>.</li>
+            <li><strong>Modulación y DDM:</strong> Dos haces AM modulados con <span class="mono">90 Hz</span> (sector izquierdo) y <span class="mono">150 Hz</span> (sector derecho), índice nominal <span class="mono">m = 0.20</span> (20%). En el eje: <span class="mono">m₉₀ = m₁₅₀ ⇒ DDM = 0</span>.</li>
+            <li><strong>Receptor NAV compartido:</strong> Comparte banda VHF con el <strong>VOR</strong>; reutiliza etapas RF y FI, separando los tonos con filtros paso-banda de 90 y 150 Hz antes del restador hacia el CDI.</li>
+          </ul>
+          <!-- Mini Block Diagram of NAV Receiver -->
+          <svg class="mini-schematic" viewBox="0 0 340 78" role="img" aria-label="Esquema de bloques del receptor NAV compartido para VOR e ILS">
+            <rect x="6" y="22" width="54" height="32" rx="4" fill="var(--surface-container)" stroke="var(--outline)"/>
+            <text x="33" y="36" text-anchor="middle" fill="var(--on-surface)" font-family="Geist Mono, monospace" font-size="8">RF + FI</text>
+            <text x="33" y="47" text-anchor="middle" fill="var(--primary)" font-family="Geist Mono, monospace" font-size="7">VHF NAV</text>
+            <line x1="60" y1="38" x2="74" y2="38" stroke="var(--secondary)" stroke-width="1.2"/>
+            <rect x="74" y="22" width="54" height="32" rx="4" fill="var(--surface-container)" stroke="var(--outline)"/>
+            <text x="101" y="36" text-anchor="middle" fill="var(--on-surface)" font-family="Geist Mono, monospace" font-size="8">Demod.</text>
+            <text x="101" y="47" text-anchor="middle" fill="var(--on-surface-variant)" font-family="Geist Mono, monospace" font-size="7">AM</text>
+            <line x1="128" y1="38" x2="142" y2="38" stroke="var(--secondary)" stroke-width="1.2"/>
+            <line x1="142" y1="18" x2="142" y2="58" stroke="var(--secondary)" stroke-width="1.2"/>
+            <line x1="142" y1="18" x2="154" y2="18" stroke="var(--secondary)" stroke-width="1.2"/>
+            <line x1="142" y1="58" x2="154" y2="58" stroke="var(--secondary)" stroke-width="1.2"/>
+            <rect x="154" y="6" width="66" height="24" rx="4" fill="var(--cyan-tint)" stroke="var(--lobe-90)"/>
+            <text x="187" y="21" text-anchor="middle" fill="var(--lobe-90)" font-family="Geist Mono, monospace" font-size="8">BP 90 Hz −</text>
+            <rect x="154" y="46" width="66" height="24" rx="4" fill="var(--coral-tint)" stroke="var(--lobe-150)"/>
+            <text x="187" y="61" text-anchor="middle" fill="var(--lobe-150)" font-family="Geist Mono, monospace" font-size="8">BP 150 Hz +</text>
+            <line x1="220" y1="18" x2="236" y2="18" stroke="var(--secondary)" stroke-width="1.2"/>
+            <line x1="220" y1="58" x2="236" y2="58" stroke="var(--secondary)" stroke-width="1.2"/>
+            <line x1="236" y1="18" x2="236" y2="58" stroke="var(--secondary)" stroke-width="1.2"/>
+            <rect x="246" y="22" width="40" height="32" rx="4" fill="var(--surface-container)" stroke="var(--outline)"/>
+            <text x="266" y="36" text-anchor="middle" fill="var(--on-surface)" font-family="Geist Mono, monospace" font-size="8">MUX</text>
+            <text x="266" y="47" text-anchor="middle" fill="var(--on-surface-variant)" font-family="Geist Mono, monospace" font-size="6.5">ILS/VOR</text>
+            <line x1="236" y1="38" x2="246" y2="38" stroke="var(--secondary)" stroke-width="1.2"/>
+            <line x1="286" y1="38" x2="298" y2="38" stroke="var(--primary)" stroke-width="1.2"/>
+            <rect x="298" y="24" width="36" height="28" rx="4" fill="var(--primary-container)" stroke="var(--primary)"/>
+            <text x="316" y="41" text-anchor="middle" fill="var(--on-primary-container)" font-family="Geist Mono, monospace" font-size="9" font-weight="600">CDI</text>
+          </svg>
+          <div class="exam-trap">
+            <strong>Trampa frecuente de examen</strong>
+            El localizador NO utiliza plano conductor de tierra ni antenas imagen; esa técnica pertenece exclusivamente al mástil de la senda de descenso.
+          </div>
+        </article>
+
+        <!-- Card 2: Glide Path -->
+        <article class="panel ref-card">
+          <div class="ref-card-header">
+            <div>
+              <span class="data-label">Subsistema 2 · Guiado vertical</span>
+              <h3>Senda de Descenso (Glide Path)</h3>
+            </div>
+            <span class="status-chip status-chip--amber">UHF</span>
+          </div>
+          <ul class="spec-list">
+            <li><strong>Banda y apareamiento:</strong> <span class="mono">328.6 – 335.6 MHz</span> (UHF), canales apareados automáticamente al sintonizar el localizador. <strong>Polarización horizontal</strong>.</li>
+            <li><strong>Ubicación y rampa:</strong> Mástil vertical en el <strong>lateral del punto de contacto</strong> (fuera de pista). Ángulo nominal <span class="mono">φ₀ ≈ 3°</span> (<span class="mono">90 Hz</span> arriba, <span class="mono">150 Hz</span> abajo).</li>
+            <li><strong>Antenas CSB y SBO:</strong> Dos dipolos con reflectores traseros. <strong>CSB</strong> emite portadora + ambos tonos en fase; <strong>SBO</strong> emite doble banda lateral sin portadora y tono de <span class="mono">90 Hz</span> desfasado <span class="mono">180°</span>.</li>
+            <li><strong>Teoría de imágenes y nulo:</strong> El suelo conductor frente al mástil genera antenas imagen (<span class="mono">−H</span>). La senda se fija en el primer nulo de radiación de SBO: <span class="mono">sin(φ₀) = λ / (2H)</span>.</li>
+          </ul>
+          <!-- Mini Image Theory Mast Diagram -->
+          <svg class="mini-schematic" viewBox="0 0 340 88" role="img" aria-label="Diagrama de mástil de senda de descenso con antena física e imagen sobre plano conductor">
+            <!-- Ground plane -->
+            <line x1="12" y1="48" x2="328" y2="48" stroke="var(--ground-plane)" stroke-width="2"/>
+            <text x="278" y="43" text-anchor="middle" fill="var(--on-surface-variant)" font-family="Geist Mono, monospace" font-size="7.5">Plano conductor (σ → ∞)</text>
+            <!-- Real Mast & Image Mast -->
+            <line x1="48" y1="14" x2="48" y2="48" stroke="var(--data-3)" stroke-width="2"/>
+            <line x1="48" y1="48" x2="48" y2="80" stroke="var(--secondary)" stroke-dasharray="3 2" stroke-width="1.5"/>
+            <circle cx="48" cy="18" r="3" fill="var(--data-3)"/>
+            <circle cx="48" cy="78" r="3" fill="none" stroke="var(--secondary)" stroke-width="1.5"/>
+            <text x="56" y="21" fill="var(--data-3)" font-family="Geist Mono, monospace" font-size="8">Antena SBO (+H)</text>
+            <text x="56" y="79" fill="var(--on-surface-variant)" font-family="Geist Mono, monospace" font-size="8">Imagen (−H)</text>
+            <!-- Null Angle Ray -->
+            <line x1="48" y1="48" x2="318" y2="14" stroke="var(--tertiary)" stroke-dasharray="4 3" stroke-width="1.5"/>
+            <path d="M 118 48 A 70 70 0 0 0 115 39" fill="none" stroke="var(--tertiary)" stroke-width="1.4"/>
+            <text x="160" y="31" fill="var(--tertiary)" font-family="Geist Mono, monospace" font-size="8.5" font-weight="600">Nulo SBO: φ₀ ≈ 3° → sin(φ₀) = λ/(2H)</text>
+          </svg>
+          <div class="exam-trap">
+            <strong>Clave de funcionamiento CSB + SBO</strong>
+            Sobre φ₀ el campo SBO se anula; solo llega la señal CSB (con m₉₀ = m₁₅₀ = 0.2), logrando centrado vertical exacto independiente de la distancia.
+          </div>
+        </article>
+
+        <!-- Card 3: Marker Beacons & DME -->
+        <article class="panel ref-card">
+          <div class="ref-card-header">
+            <div>
+              <span class="data-label">Subsistema 3 · Referencia de distancia</span>
+              <h3>Radiobalizas (75 MHz) y DME</h3>
+            </div>
+            <span class="status-chip">75 MHz</span>
+          </div>
+          <ul class="spec-list">
+            <li><strong>Principio:</strong> Balizas direccionales en <span class="mono">75 MHz</span> que radian verticalmente un haz estrecho con tono modulado e identificación Morse al sobrevolarlas.</li>
+            <li><strong>Sustitución por DME:</strong> En aproximaciones modernas, un transpondedor <strong>DME</strong> (<span class="mono">960–1215 MHz</span> UHF) asociado al ILS ofrece distancia continua oblicua, sustituyendo a OM/MM.</li>
+          </ul>
+          <table class="data-table" aria-label="Tabla comparativa de radiobalizas marcadoras del ILS">
+            <thead>
+              <tr>
+                <th>Baliza</th>
+                <th>Color / Morse</th>
+                <th class="num">Tono</th>
+                <th class="num">Dist.</th>
+                <th class="num">Alt. (3°)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>OM</strong> Exterior</td>
+                <td><span class="lamp-dot lamp-dot--om"></span>Azul (— —)</td>
+                <td class="num">400 Hz</td>
+                <td class="num">~7000 m</td>
+                <td class="num">~300 m</td>
+              </tr>
+              <tr>
+                <td><strong>MM</strong> Media</td>
+                <td><span class="lamp-dot lamp-dot--mm"></span>Ámbar (• —)</td>
+                <td class="num">1300 Hz</td>
+                <td class="num">~1000 m</td>
+                <td class="num">~60 m (DH I)</td>
+              </tr>
+              <tr>
+                <td><strong>IM</strong> Interior</td>
+                <td><span class="lamp-dot lamp-dot--im"></span>Blanca (• • •)</td>
+                <td class="num">3000 Hz</td>
+                <td class="num">~300 m</td>
+                <td class="num">~30 m (DH II)</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="well" style="padding: var(--space-sm); font-size: 0.8125rem; color: var(--on-surface-variant);">
+            <strong style="color: var(--on-surface);">Nota normativa de examen:</strong> En el problema clásico de ILS Categoría II, <span class="mono">IM</span> se sitúa a <span class="mono">1000 ft</span> (<span class="mono">h = 100 ft</span>) y <span class="mono">MM</span> a <span class="mono">3000 ft</span> (<span class="mono">h = 200 ft</span>), definiendo las alturas de decisión en rampa.
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Section 3: Exam Formula Sheet & Solved Interactive Problems -->
+    <section id="sec-examen" style="display: grid; gap: var(--space-sm);">
+      <div>
+        <h2 class="section-heading">Formulario clave para examen y problemas de cálculo resueltos</h2>
+        <p class="section-sub">Ecuaciones de modulación, DDM y calculadoras interactivas precargadas con los enunciados reales de examen de Aviónica.</p>
+      </div>
+
+      <div class="exam-grid">
+        <!-- Left: Formula Sheet -->
+        <div class="panel formula-list">
+          <span class="data-label">Formulario de síntesis</span>
+
+          <div class="formula-item">
+            <span class="data-label">1. Señal recibida en eje / CSB (AM)</span>
+            <div class="formula-math">v_RX(t) = V_p · [1 + m·cos(ω₉₀t) + m·cos(ω₁₅₀t)] · cos(ω_p t)</div>
+            <p class="formula-note">Con índice nominal m = m_i / 2 = 0.20 (20% por tono). Si m₉₀ = m₁₅₀, el avión está centrado.</p>
+          </div>
+
+          <div class="formula-item">
+            <span class="data-label">2. Señal SBO en senda de descenso (DBL sin portadora)</span>
+            <div class="formula-math">e_SBO(t) = f_a,SBO(φ) · E'_p · [−cos(ω₉₀t) + cos(ω₁₅₀t)] · cos(ω_p t)</div>
+            <p class="formula-note">El tono de 90 Hz está desfasado 180° respecto al de 150 Hz para reforzar un lóbulo y cancelar el opuesto fuera de φ₀.</p>
+          </div>
+
+          <div class="formula-item">
+            <span class="data-label">3. Diferencia de Profundidad de Modulación (DDM)</span>
+            <div class="formula-math">DDM = |m₁₅₀ − m₉₀|   ⇒   En trayectoria: DDM = 0</div>
+            <p class="formula-note">El detector restador (+150 Hz − 90 Hz) genera una corriente proporcional a DDM que deflexiona la aguja del CDI.</p>
+          </div>
+
+          <div class="formula-item">
+            <span class="data-label">4. Condición del nulo SBO (altura de mástil GP)</span>
+            <div class="formula-math">sin(φ₀) = λ / (2H)   ⇒   H = c / (2 · f · sin(φ₀))</div>
+            <p class="formula-note">Por teoría de imágenes sobre plano conductor, la separación entre antena real (+H) e imagen (−H) es 2H.</p>
+          </div>
+
+          <div class="formula-item">
+            <span class="data-label">5. Ángulo de senda mediante marcadores (IM / MM)</span>
+            <div class="formula-math">θ = arctan( (h_MM − h_IM) / (d_MM − d_IM) )</div>
+            <p class="formula-note">Permite verificar la pendiente de la senda de descenso conocida la altura de sobrevuelo en dos radiobalizas.</p>
+          </div>
+        </div>
+
+        <!-- Right: 2 Solved Calculators -->
+        <div class="calc-stack">
+          <!-- Calculator A: Marker Trigonometry -->
+          <div class="panel calc-card">
+            <div class="section-head-row">
+              <div>
+                <span class="data-label">Problema resuelto 1 · Trigonometría de marcadores (Pregunta 51)</span>
+                <h3 style="margin: 2px 0 0 0; font-family: var(--font-headline); font-size: var(--subhead-size);">Ángulo de la senda de descenso (θ)</h3>
+              </div>
+              <button type="button" class="btn-secondary" style="min-height: 44px;" onclick="loadExamProblem1()">Datos examen</button>
+            </div>
+            <p style="margin: 0; font-size: 0.84rem; color: var(--on-surface-variant);">
+              Las radiobalizas IM y MM de un ILS Cat II están a <span class="mono">1000 ft</span> y <span class="mono">3000 ft</span> de la pista, y un avión en senda las sobrevuela a <span class="mono">100 ft</span> y <span class="mono">200 ft</span> respectivamente.
+            </p>
+            <div class="calc-inputs">
+              <div class="field-group">
+                <label for="inp-dim">Dist. IM (ft)</label>
+                <input type="number" id="inp-dim" value="1000" min="0" step="100" oninput="calcMarkerAngle()">
+              </div>
+              <div class="field-group">
+                <label for="inp-him">Altura IM (ft)</label>
+                <input type="number" id="inp-him" value="100" min="0" step="10" oninput="calcMarkerAngle()">
+              </div>
+              <div class="field-group">
+                <label for="inp-dmm">Dist. MM (ft)</label>
+                <input type="number" id="inp-dmm" value="3000" min="100" step="100" oninput="calcMarkerAngle()">
+              </div>
+              <div class="field-group">
+                <label for="inp-hmm">Altura MM (ft)</label>
+                <input type="number" id="inp-hmm" value="200" min="0" step="10" oninput="calcMarkerAngle()">
+              </div>
+            </div>
+            <div class="calc-result" id="res-prob1-box">
+              <div>
+                <span class="data-label">Ángulo resultante</span>
+                <div class="calc-answer" id="res-prob1-val">θ = 2.86°</div>
+              </div>
+              <div class="calc-steps" id="res-prob1-steps">θ = arctan((200 − 100) / (3000 − 1000)) = arctan(0.0500)</div>
+            </div>
+          </div>
+
+          <!-- Calculator B: Glide Path Mast Height -->
+          <div class="panel calc-card">
+            <div class="section-head-row">
+              <div>
+                <span class="data-label">Problema resuelto 2 · Teoría de imágenes (Nulo SBO)</span>
+                <h3 style="margin: 2px 0 0 0; font-family: var(--font-headline); font-size: var(--subhead-size);">Altura del mástil de senda de descenso (H)</h3>
+              </div>
+              <button type="button" class="btn-secondary" style="min-height: 44px;" onclick="loadExamProblem2()">Nominal 332 MHz</button>
+            </div>
+            <p style="margin: 0; font-size: 0.84rem; color: var(--on-surface-variant);">
+              Calcula λ y la altura física <span class="mono">H</span> de la antena SBO sobre el plano conductor de tierra para situar el nulo exactamente en la rampa <span class="mono">φ₀</span>.
+            </p>
+            <div class="calc-inputs">
+              <div class="field-group">
+                <label for="inp-freq">Frecuencia GP (MHz)</label>
+                <input type="number" id="inp-freq" value="332.0" min="328.6" max="335.6" step="0.2" oninput="calcMastHeight()">
+              </div>
+              <div class="field-group">
+                <label for="inp-phi">Ángulo rampa φ₀ (°)</label>
+                <input type="number" id="inp-phi" value="3.0" min="2.0" max="4.5" step="0.1" oninput="calcMastHeight()">
+              </div>
+            </div>
+            <div class="calc-result" id="res-prob2-box">
+              <div>
+                <span class="data-label">Altura de antena SBO</span>
+                <div class="calc-answer" id="res-prob2-val">H = 8.63 m</div>
+              </div>
+              <div class="calc-steps" id="res-prob2-steps">λ = 0.903 m · H = 0.903 / (2 · sin(3.0°)) = 8.63 m</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: Quick Avionics Exam Self-Check -->
+    <section class="panel" style="display: grid; gap: var(--space-sm);">
+      <div class="section-head-row">
+        <div>
+          <h2 class="section-heading">Autoevaluación tipo test (preguntas reales de examen)</h2>
+          <p class="section-sub">Comprueba tu dominio de bandas, arquitectura de antenas y operación ILS/VOR. Puntuación guardada automáticamente.</p>
+        </div>
+        <div style="display: flex; align-items: center; gap: var(--space-sm);">
+          <span class="status-chip" id="quiz-score-badge">0 / 6 aciertos</span>
+          <button type="button" class="btn-secondary" id="btn-reset-quiz" onclick="resetQuiz(this)">Reiniciar test</button>
+        </div>
+      </div>
+      <div class="quiz-grid" id="quiz-container"></div>
+    </section>
+
+    <footer class="page-footer">
+      <span>Fuente técnica: Apuntes de Aviónica y Sistemas de Ayuda a la Navegación (4º GIA, Dpto. Ingeniería Electrónica — Prof. Francisco Colodro Ruiz) y banco de preguntas de examen.</span>
+      <span class="mono">ILS · LOC VHF / GP UHF / MB 75 MHz</span>
+    </footer>
+  </main>
+
+  <api-shim></api-shim>
+  <script>
+    const SIM_DEFAULTS = {
+      locDeg: 0,
+      gpDeg: 0,
+      distM: 3500
+    };
+
+    const EXAM_QUESTIONS = [
+      {
+        id: `q1`,
+        prompt: `1. ¿En qué banda de frecuencias opera el localizador del ILS?`,
+        options: [
+          `VHF (108.10 – 111.95 MHz)`,
+          `UHF (328.6 – 335.6 MHz)`,
+          `MF (620 – 860 kHz)`,
+          `LF (120 – 200 kHz)`
+        ],
+        correct: 0,
+        explanation: `Correcto: el localizador opera en VHF (108–112 MHz, concretamente 40 canales impares entre 108.10 y 111.95 MHz), compartiendo banda con el VOR.`
+      },
+      {
+        id: `q2`,
+        prompt: `2. Marque cuál de las siguientes frases sobre el ILS es INCORRECTA:`,
+        options: [
+          `El localizador permite alinear al avión con el eje de la pista`,
+          `La senda de descenso modula una portadora con tonos de 90 y 150 Hz`,
+          `Por la presencia de un plano conductor en el localizador, su array incluye antenas imagen`,
+          `En la senda de descenso, la profundidad de modulación de ambos tonos es igual`
+        ],
+        correct: 2,
+        explanation: `Exacto: esa frase es FALSA porque el plano conductor de tierra y las antenas imagen se emplean en el mástil de la senda de descenso (GP), no en el localizador.`
+      },
+      {
+        id: `q3`,
+        prompt: `3. ¿Dónde se sitúa el conjunto de antenas de la senda de descenso (Glide Path)?`,
+        options: [
+          `En el punto de contacto sobre el eje de la pista`,
+          `En el lateral del punto de contacto fuera de la pista`,
+          `A 300 m tras el final de la pista sobre su eje`,
+          `En la vertical de la radiobaliza media (MM)`
+        ],
+        correct: 1,
+        explanation: `Correcto: el mástil de GP se instala en el lateral del punto de contacto fuera de pista (el que va a 300 m tras el final de la pista es el localizador).`
+      },
+      {
+        id: `q4`,
+        prompt: `4. ¿En qué banda de frecuencias opera la senda de descenso del ILS y cómo se sintoniza?`,
+        options: [
+          `VHF (75 MHz), sintonía independiente`,
+          `UHF (328.6 – 335.6 MHz), canales apareados con el localizador`,
+          `UHF (960 – 1215 MHz), igual que el DME`,
+          `SHF (5.0 – 5.2 GHz), enlace de microondas`
+        ],
+        correct: 1,
+        explanation: `Correcto: opera en UHF (328.6–335.6 MHz) y sus frecuencias están apareadas; al seleccionar el canal VHF del localizador queda seleccionado el canal UHF de GP.`
+      },
+      {
+        id: `q5`,
+        prompt: `5. Si un avión en aproximación vuela POR DEBAJO de la senda de descenso de 3°:`,
+        options: [
+          `Predomina el tono de 90 Hz (m₉₀ > m₁₅₀) y la aguja horizontal baja`,
+          `Predomina el tono de 150 Hz (m₁₅₀ > m₉₀) y la aguja horizontal sube`,
+          `Ambos tonos mantienen m = 20% y solo cambia la fase de la portadora`,
+          `Se enciende automáticamente la luz azul de la radiobaliza interior`
+        ],
+        correct: 1,
+        explanation: `Correcto: el lóbulo inferior de la senda está modulado a 150 Hz; al volar bajo domina 150 Hz y la aguja del CDI sube indicando al piloto ascender.`
+      },
+      {
+        id: `q6`,
+        prompt: `6. Al sobrevolar la radiobaliza media (MM) en aproximación ILS, el receptor identifica:`,
+        options: [
+          `Tono de 400 Hz y luz azul`,
+          `Tono de 1300 Hz y luz ámbar`,
+          `Tono de 3000 Hz y luz blanca`,
+          `Tono de 1020 Hz y lectura de radial TO/FROM`
+        ],
+        correct: 1,
+        explanation: `Correcto: todas las balizas operan a 75 MHz; OM enciende luz azul (400 Hz), MM luz ámbar (1300 Hz) e IM luz blanca (3000 Hz).`
+      }
+    ];
+
+    let appState = {
+      locDeg: SIM_DEFAULTS.locDeg,
+      gpDeg: SIM_DEFAULTS.gpDeg,
+      distM: SIM_DEFAULTS.distM,
+      prob1: { dim: 1000, him: 100, dmm: 3000, hmm: 200 },
+      prob2: { freq: 332.0, phi: 3.0 },
+      quizAnswers: {}
+    };
+
+    function scrollToSection(id) {
+      const target = document.getElementById(id);
+      if (target) {
+        target.scrollIntoView({ behavior: `smooth`, block: `start` });
+      }
+    }
+
+    function clamp(val, min, max) {
+      return Math.min(max, Math.max(min, val));
+    }
+
+    function updateSimulator() {
+      const locSlider = document.getElementById(`slider-loc`);
+      const gpSlider = document.getElementById(`slider-gp`);
+      const distSlider = document.getElementById(`slider-dist`);
+      if (!locSlider || !gpSlider || !distSlider) return;
+
+      const locDeg = parseFloat(locSlider.value);
+      const gpDeg = parseFloat(gpSlider.value);
+      const distM = parseFloat(distSlider.value);
+
+      appState.locDeg = locDeg;
+      appState.gpDeg = gpDeg;
+      appState.distM = distM;
+
+      // Update numeric slider labels
+      const valLoc = document.getElementById(`val-loc`);
+      const valGp = document.getElementById(`val-gp`);
+      const valDist = document.getElementById(`val-dist`);
+
+      let locSideTxt = `En eje`;
+      if (locDeg < -0.05) locSideTxt = `Izq (90 Hz)`;
+      else if (locDeg > 0.05) locSideTxt = `Der (150 Hz)`;
+      if (valLoc) valLoc.textContent = `${locDeg > 0 ? `+` : ``}${locDeg.toFixed(1)}° (${locSideTxt})`;
+
+      const realPhi = 3.0 + gpDeg;
+      if (valGp) valGp.textContent = `${gpDeg > 0 ? `+` : ``}${gpDeg.toFixed(2)}° (φ = ${realPhi.toFixed(2)}°)`;
+      if (valDist) valDist.textContent = `${distM} m`;
+
+      // Update CDI Needles (fly-to-the-needle convention)
+      // LOC: full scale +/- 2.5 deg => +/- 60 px deflection. Right (+locDeg) => needle moves LEFT (-x).
+      const locOffsetPx = clamp((-locDeg / 2.5) * 60, -64, 64);
+      const locNeedle = document.getElementById(`cdi-loc-needle`);
+      if (locNeedle) {
+        const xPos = (110 + locOffsetPx).toFixed(1);
+        locNeedle.setAttribute(`x1`, xPos);
+        locNeedle.setAttribute(`x2`, xPos);
+      }
+
+      // GP: full scale +/- 0.7 deg => +/- 60 px deflection. High (+gpDeg) => needle moves DOWN (+y).
+      const gpOffsetPx = clamp((gpDeg / 0.7) * 60, -64, 64);
+      const gpNeedle = document.getElementById(`cdi-gp-needle`);
+      if (gpNeedle) {
+        const yPos = (110 + gpOffsetPx).toFixed(1);
+        gpNeedle.setAttribute(`y1`, yPos);
+        gpNeedle.setAttribute(`y2`, yPos);
+      }
+
+      // Update Live Geometry Aircraft Markers
+      const acLoc = document.getElementById(`svg-ac-loc`);
+      if (acLoc) {
+        // Map distM [100..7600] to x [108..300]
+        const xLoc = 108 + ((distM - 100) / 7500) * 192;
+        // Map locDeg [-2.5..+2.5] to y [87 - 42 .. 87 + 42] (negative deg is Left = top in diagram)
+        const yLoc = 87 + (locDeg / 2.5) * 42;
+        acLoc.setAttribute(`transform`, `translate(${xLoc.toFixed(1)}, ${yLoc.toFixed(1)})`);
+      }
+
+      const acGp = document.getElementById(`svg-ac-gp`);
+      const gpAltBadge = document.getElementById(`gp-alt-badge`);
+      const locAngleBadge = document.getElementById(`loc-angle-badge`);
+      const actualAltM = distM * Math.tan((realPhi * Math.PI) / 180);
+
+      if (gpAltBadge) gpAltBadge.textContent = `h ≈ ${Math.round(actualAltM)} m`;
+      if (locAngleBadge) locAngleBadge.textContent = `α = ${locDeg > 0 ? `+` : ``}${locDeg.toFixed(1)}°`;
+
+      if (acGp) {
+        const xGp = 82 + ((distM - 100) / 7500) * 218;
+        // Nominal line at xGp goes linearly from (74, 143) to (306, 62)
+        const t = (xGp - 74) / (306 - 74);
+        const yNominal = 143 + t * (62 - 143);
+        // Vertical deviation +/- 0.7 deg shifts +/- 24 px (High = -y)
+        const yGp = clamp(yNominal - (gpDeg / 0.7) * 24, 22, 140);
+        acGp.setAttribute(`transform`, `translate(${xGp.toFixed(1)}, ${yGp.toFixed(1)})`);
+      }
+
+      // Marker Beacons activation windows
+      const isOM = distM >= 6600 && distM <= 7400;
+      const isMM = distM >= 850 && distM <= 1150;
+      const isIM = distM >= 200 && distM <= 400;
+
+      const lampOm = document.getElementById(`lamp-om`);
+      const lampMm = document.getElementById(`lamp-mm`);
+      const lampIm = document.getElementById(`lamp-im`);
+      if (lampOm) lampOm.classList.toggle(`is-om`, isOM);
+      if (lampMm) lampMm.classList.toggle(`is-mm`, isMM);
+      if (lampIm) lampIm.classList.toggle(`is-im`, isIM);
+
+      // Modulation Depths (nominal m = 20%, full-scale LOC DDM = 0.155, GP DDM = 0.175)
+      const locDeltaM = (locDeg / 2.5) * 7.75; // % half-diff around 20%
+      const locM90 = clamp(20 - locDeltaM, 4, 36);
+      const locM150 = clamp(20 + locDeltaM, 4, 36);
+      const locDDM = Math.abs(locM150 - locM90) / 100;
+
+      const gpDeltaM = (-gpDeg / 0.7) * 8.75; // Above (+gpDeg) => 90 Hz > 150 Hz
+      const gpM90 = clamp(20 - gpDeltaM, 4, 36);
+      const gpM150 = clamp(20 + gpDeltaM, 4, 36);
+      const gpDDM = Math.abs(gpM150 - gpM90) / 100;
+
+      setBar(`bar-loc-90`, `txt-loc-90`, locM90);
+      setBar(`bar-loc-150`, `txt-loc-150`, locM150);
+      setBar(`bar-gp-90`, `txt-gp-90`, gpM90);
+      setBar(`bar-gp-150`, `txt-gp-150`, gpM150);
+
+      const locDdmBadge = document.getElementById(`loc-ddm-badge`);
+      const gpDdmBadge = document.getElementById(`gp-ddm-badge`);
+      if (locDdmBadge) locDdmBadge.textContent = `DDM = ${locDDM.toFixed(3)}`;
+      if (gpDdmBadge) gpDdmBadge.textContent = `DDM = ${gpDDM.toFixed(3)}`;
+
+      // Pilot Commands
+      const cmdLoc = document.getElementById(`cmd-loc`);
+      const cmdGp = document.getElementById(`cmd-gp`);
+      let locAction = `Centrado en eje`;
+      let locColor = `var(--tertiary)`;
+      if (locDeg > 0.05) {
+        locAction = `Aguja a IZQ → Virar izquierda`;
+        locColor = `var(--data-4)`;
+      } else if (locDeg < -0.05) {
+        locAction = `Aguja a DER → Virar derecha`;
+        locColor = `var(--primary)`;
+      }
+      if (cmdLoc) {
+        cmdLoc.textContent = locAction;
+        cmdLoc.style.color = locColor;
+      }
+
+      let gpAction = `En senda (3.00°)`;
+      let gpColor = `var(--tertiary)`;
+      if (gpDeg > 0.02) {
+        gpAction = `Aguja ABAJO → Descender`;
+        gpColor = `var(--primary)`;
+      } else if (gpDeg < -0.02) {
+        gpAction = `Aguja ARRIBA → Ascender / reducir descenso`;
+        gpColor = `var(--data-4)`;
+      }
+      if (cmdGp) {
+        cmdGp.textContent = gpAction;
+        cmdGp.style.color = gpColor;
+      }
+
+      // Integrated Pilot Banner
+      const banner = document.getElementById(`pilot-banner`);
+      const bannerTitle = document.getElementById(`banner-title`);
+      const bannerDetail = document.getElementById(`banner-detail`);
+      const bannerChip = document.getElementById(`banner-chip`);
+
+      const isCentered = Math.abs(locDeg) <= 0.05 && Math.abs(gpDeg) <= 0.02;
+      let markerTxt = ``;
+      if (isOM) markerTxt = ` · Sobre Baliza Exterior (OM, luz azul, 400 Hz)`;
+      else if (isMM) markerTxt = ` · Sobre Baliza Media (MM, luz ámbar, 1300 Hz)`;
+      else if (isIM) markerTxt = ` · Sobre Baliza Interior (IM, luz blanca, 3000 Hz)`;
+
+      if (banner) {
+        banner.classList.toggle(`is-stabilized`, isCentered);
+        banner.classList.toggle(`is-correcting`, !isCentered);
+      }
+      if (isCentered) {
+        if (bannerTitle) bannerTitle.textContent = `Aproximación estabilizada — En eje y senda nominal${markerTxt}`;
+        if (bannerDetail) bannerDetail.textContent = `m₉₀ = m₁₅₀ = 20.0% en ambos receptores · Diferencia nula en los filtros de envolvente.`;
+        if (bannerChip) {
+          bannerChip.textContent = `DDM = 0`;
+          bannerChip.className = `status-chip`;
+        }
+      } else {
+        const parts = [];
+        if (locDeg > 0.05) parts.push(`desviado a la derecha (domina 150 Hz LOC, corregir a izquierda)`);
+        else if (locDeg < -0.05) parts.push(`desviado a la izquierda (domina 90 Hz LOC, corregir a derecha)`);
+        if (gpDeg > 0.02) parts.push(`alto sobre rampa (domina 90 Hz GP, descender)`);
+        else if (gpDeg < -0.02) parts.push(`bajo la rampa (domina 150 Hz GP, subir)`);
+
+        if (bannerTitle) bannerTitle.textContent = `Corrección requerida${markerTxt}`;
+        if (bannerDetail) bannerDetail.textContent = `Avión ${parts.join(` y `)}.`;
+        if (bannerChip) {
+          bannerChip.textContent = `DDM ≠ 0`;
+          bannerChip.className = `status-chip status-chip--amber`;
+        }
+      }
+    }
+
+    function setBar(barId, txtId, pctVal) {
+      const bar = document.getElementById(barId);
+      const txt = document.getElementById(txtId);
+      if (bar) {
+        const widthPct = clamp((pctVal / 40) * 100, 5, 100);
+        bar.style.width = `${widthPct.toFixed(1)}%`;
+      }
+      if (txt) txt.textContent = `${pctVal.toFixed(1)}%`;
+    }
+
+    function onSimSliderChange() {
+      clearPresetHighlights();
+      updateSimulator();
+      persistState();
+    }
+
+    function clearPresetHighlights() {
+      const ids = [`preset-center`, `preset-left`, `preset-right`, `preset-high`, `preset-low`, `preset-mm`];
+      ids.forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove(`is-active`);
+      });
+    }
+
+    function applyPreset(name) {
+      const locSlider = document.getElementById(`slider-loc`);
+      const gpSlider = document.getElementById(`slider-gp`);
+      const distSlider = document.getElementById(`slider-dist`);
+      if (!locSlider || !gpSlider || !distSlider) return;
+
+      clearPresetHighlights();
+      const btn = document.getElementById(`preset-${name}`);
+      if (btn) btn.classList.add(`is-active`);
+
+      if (name === `center`) {
+        locSlider.value = 0; gpSlider.value = 0; distSlider.value = 3500;
+      } else if (name === `left`) {
+        locSlider.value = -1.4; gpSlider.value = 0; distSlider.value = 4200;
+      } else if (name === `right`) {
+        locSlider.value = 1.5; gpSlider.value = 0; distSlider.value = 4200;
+      } else if (name === `high`) {
+        locSlider.value = 0; gpSlider.value = 0.45; distSlider.value = 3800;
+      } else if (name === `low`) {
+        locSlider.value = 0; gpSlider.value = -0.45; distSlider.value = 3800;
+      } else if (name === `mm`) {
+        locSlider.value = 0; gpSlider.value = 0; distSlider.value = 1000;
+      }
+
+      updateSimulator();
+      persistState();
+    }
+
+    function resetSimulator() {
+      applyPreset(`center`);
+    }
+
+    // Calculators
+    function calcMarkerAngle() {
+      const dImEl = document.getElementById(`inp-dim`);
+      const hImEl = document.getElementById(`inp-him`);
+      const dMmEl = document.getElementById(`inp-dmm`);
+      const hMmEl = document.getElementById(`inp-hmm`);
+      const valEl = document.getElementById(`res-prob1-val`);
+      const stepsEl = document.getElementById(`res-prob1-steps`);
+      if (!dImEl || !hImEl || !dMmEl || !hMmEl || !valEl || !stepsEl) return;
+
+      const dIm = parseFloat(dImEl.value);
+      const hIm = parseFloat(hImEl.value);
+      const dMm = parseFloat(dMmEl.value);
+      const hMm = parseFloat(hMmEl.value);
+
+      if (isNaN(dIm) || isNaN(hIm) || isNaN(dMm) || isNaN(hMm) || dMm <= dIm) {
+        valEl.textContent = `Error en datos`;
+        valEl.className = `calc-error`;
+        stepsEl.textContent = `La distancia de MM debe ser mayor que la de IM para evitar división por cero o ángulo negativo.`;
+        return;
+      }
+
+      appState.prob1 = { dim: dIm, him: hIm, dmm: dMm, hmm: hMm };
+      const dh = hMm - hIm;
+      const dd = dMm - dIm;
+      const slope = dh / dd;
+      const thetaDeg = (Math.atan(slope) * 180) / Math.PI;
+
+      valEl.className = `calc-answer`;
+      valEl.textContent = `θ = ${thetaDeg.toFixed(2)}°`;
+      stepsEl.textContent = `θ = arctan((${hMm} − ${hIm}) / (${dMm} − ${dIm})) = arctan(${dh} / ${dd}) = ${thetaDeg.toFixed(2)}°`;
+      persistState();
+    }
+
+    function loadExamProblem1() {
+      const dImEl = document.getElementById(`inp-dim`);
+      const hImEl = document.getElementById(`inp-him`);
+      const dMmEl = document.getElementById(`inp-dmm`);
+      const hMmEl = document.getElementById(`inp-hmm`);
+      if (dImEl) dImEl.value = 1000;
+      if (hImEl) hImEl.value = 100;
+      if (dMmEl) dMmEl.value = 3000;
+      if (hMmEl) hMmEl.value = 200;
+      calcMarkerAngle();
+    }
+
+    function calcMastHeight() {
+      const freqEl = document.getElementById(`inp-freq`);
+      const phiEl = document.getElementById(`inp-phi`);
+      const valEl = document.getElementById(`res-prob2-val`);
+      const stepsEl = document.getElementById(`res-prob2-steps`);
+      if (!freqEl || !phiEl || !valEl || !stepsEl) return;
+
+      const freqMHz = parseFloat(freqEl.value);
+      const phiDeg = parseFloat(phiEl.value);
+
+      if (isNaN(freqMHz) || isNaN(phiDeg) || freqMHz <= 0 || phiDeg <= 0 || phiDeg >= 90) {
+        valEl.textContent = `Valores inválidos`;
+        valEl.className = `calc-error`;
+        stepsEl.textContent = `Introduce una frecuencia UHF positiva y un ángulo de senda entre 0° y 90°.`;
+        return;
+      }
+
+      appState.prob2 = { freq: freqMHz, phi: phiDeg };
+      const c = 3e8;
+      const lambda = c / (freqMHz * 1e6);
+      const sinPhi = Math.sin((phiDeg * Math.PI) / 180);
+      const heightH = lambda / (2 * sinPhi);
+
+      valEl.className = `calc-answer`;
+      valEl.textContent = `H = ${heightH.toFixed(2)} m`;
+      stepsEl.textContent = `λ = ${lambda.toFixed(3)} m · H = ${lambda.toFixed(3)} / (2 · sin(${phiDeg.toFixed(1)}°)) = ${heightH.toFixed(2)} m`;
+      persistState();
+    }
+
+    function loadExamProblem2() {
+      const freqEl = document.getElementById(`inp-freq`);
+      const phiEl = document.getElementById(`inp-phi`);
+      if (freqEl) freqEl.value = 332.0;
+      if (phiEl) phiEl.value = 3.0;
+      calcMastHeight();
+    }
+
+    // Quiz Rendering & Interaction
+    function renderQuiz() {
+      const container = document.getElementById(`quiz-container`);
+      if (!container) return;
+
+      let html = ``;
+      EXAM_QUESTIONS.forEach((q) => {
+        const chosen = appState.quizAnswers[q.id];
+        const hasAnswered = typeof chosen === `number`;
+        let optsHtml = ``;
+        q.options.forEach((opt, idx) => {
+          let cls = `quiz-opt`;
+          if (hasAnswered) {
+            if (idx === q.correct) cls += ` is-correct`;
+            else if (idx === chosen) cls += ` is-wrong`;
+          }
+          optsHtml += `<button type="button" class="${cls}" onclick="answerQuiz('${q.id}', ${idx})">${opt}</button>`;
+        });
+
+        let fbText = `Selecciona una opción para verificar.`;
+        let fbColor = `var(--on-surface-variant)`;
+        if (hasAnswered) {
+          fbText = chosen === q.correct ? q.explanation : `Incorrecto. ${q.explanation}`;
+          fbColor = chosen === q.correct ? `var(--tertiary)` : `var(--error)`;
+        }
+
+        html += `
+          <div class="quiz-card">
+            <p class="quiz-q">${q.prompt}</p>
+            <div class="quiz-options">${optsHtml}</div>
+            <div class="quiz-feedback" style="color: ${fbColor};">${fbText}</div>
+          </div>
+        `;
+      });
+
+      container.innerHTML = html;
+      updateQuizScore();
+    }
+
+    function answerQuiz(qId, optIdx) {
+      appState.quizAnswers[qId] = optIdx;
+      const resetBtn = document.getElementById(`btn-reset-quiz`);
+      if (resetBtn) {
+        resetBtn.dataset.armed = `false`;
+        resetBtn.textContent = `Reiniciar test`;
+      }
+      renderQuiz();
+      persistState();
+    }
+
+    function updateQuizScore() {
+      const badge = document.getElementById(`quiz-score-badge`);
+      if (!badge) return;
+      let score = 0;
+      EXAM_QUESTIONS.forEach((q) => {
+        if (appState.quizAnswers[q.id] === q.correct) score += 1;
+      });
+      badge.textContent = `${score} / ${EXAM_QUESTIONS.length} aciertos`;
+    }
+
+    function resetQuiz(btn) {
+      if (btn && btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `Confirmar reinicio`;
+        return;
+      }
+      if (btn) {
+        btn.dataset.armed = `false`;
+        btn.textContent = `Reiniciar test`;
+      }
+      appState.quizAnswers = {};
+      renderQuiz();
+      persistState();
+    }
+
+    // State Persistence via notebookAppApi
+    async function persistState() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+          await window.notebookAppApi.setAppState(appState);
+        }
+      } catch (err) {
+        // Silent fallback when running outside host
+      }
+    }
+
+    async function initApp() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === `object`) {
+            if (typeof saved.locDeg === `number`) appState.locDeg = saved.locDeg;
+            if (typeof saved.gpDeg === `number`) appState.gpDeg = saved.gpDeg;
+            if (typeof saved.distM === `number`) appState.distM = saved.distM;
+            if (saved.prob1) appState.prob1 = saved.prob1;
+            if (saved.prob2) appState.prob2 = saved.prob2;
+            if (saved.quizAnswers) appState.quizAnswers = saved.quizAnswers;
+          }
+        }
+      } catch (err) {
+        // Use default initial state
+      }
+
+      const locSlider = document.getElementById(`slider-loc`);
+      const gpSlider = document.getElementById(`slider-gp`);
+      const distSlider = document.getElementById(`slider-dist`);
+      if (locSlider) locSlider.value = appState.locDeg;
+      if (gpSlider) gpSlider.value = appState.gpDeg;
+      if (distSlider) distSlider.value = appState.distM;
+
+      const dImEl = document.getElementById(`inp-dim`);
+      const hImEl = document.getElementById(`inp-him`);
+      const dMmEl = document.getElementById(`inp-dmm`);
+      const hMmEl = document.getElementById(`inp-hmm`);
+      if (dImEl && appState.prob1) dImEl.value = appState.prob1.dim;
+      if (hImEl && appState.prob1) hImEl.value = appState.prob1.him;
+      if (dMmEl && appState.prob1) dMmEl.value = appState.prob1.dmm;
+      if (hMmEl && appState.prob1) hMmEl.value = appState.prob1.hmm;
+
+      const freqEl = document.getElementById(`inp-freq`);
+      const phiEl = document.getElementById(`inp-phi`);
+      if (freqEl && appState.prob2) freqEl.value = appState.prob2.freq;
+      if (phiEl && appState.prob2) phiEl.value = appState.prob2.phi;
+
+      updateSimulator();
+      calcMarkerAngle();
+      calcMastHeight();
+      renderQuiz();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener(`DOMContentLoaded`, initApp);
+  </script>
+</body>
+</html>

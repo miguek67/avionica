@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aviónica y Sistemas de Ayuda a la Navegación — Portal Interactivo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b1116;
+      --surface: #121b22;
+      --surface-hover: #18252f;
+      --border: #233340;
+      --border-strong: #344c5e;
+      --text: #edf3f7;
+      --text-muted: #93a7b5;
+      --accent: #58c4dc;
+      --accent-soft: rgba(88, 196, 220, 0.14);
+      --amber: #e6b450;
+      --amber-soft: rgba(230, 180, 80, 0.14);
+      --green: #68d391;
+      --green-soft: rgba(104, 211, 145, 0.14);
+      --font-head: 'Instrument Sans', system-ui, sans-serif;
+      --font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-body);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 2.5rem 1.25rem 4rem;
+    }
+
+    header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 1.75rem;
+      margin-bottom: 2rem;
+    }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 0.5rem;
+      display: block;
+    }
+
+    h1 {
+      font-family: var(--font-head);
+      font-size: clamp(1.8rem, 1.3rem + 2vw, 2.75rem);
+      font-weight: 600;
+      margin: 0 0 0.6rem;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      max-width: 65ch;
+      margin: 0;
+      font-size: 1rem;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2rem;
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .filter-btn {
+      background: var(--surface);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 0.45rem 0.95rem;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      cursor: pointer;
+      transition: all 140ms ease;
+    }
+
+    .filter-btn:hover {
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    .filter-btn.is-active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+
+    .search-input {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 0.55rem 0.9rem;
+      font-family: var(--font-body);
+      font-size: 0.9rem;
+      min-width: 240px;
+      flex: 0 1 300px;
+    }
+
+    .search-input:focus {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+
+    .section-group {
+      margin-bottom: 2.5rem;
+    }
+
+    .group-title {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin: 0 0 1rem;
+      padding-bottom: 0.45rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 1rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.25rem;
+      text-decoration: none;
+      color: inherit;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      transition: transform 150ms ease, border-color 150ms ease, background-color 150ms ease;
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+      background: var(--surface-hover);
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .tag {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 0.2rem 0.55rem;
+      border-radius: 0.35rem;
+    }
+
+    .tag--fta { background: var(--amber-soft); color: var(--amber); }
+    .tag--arch { background: var(--green-soft); color: var(--green); }
+    .tag--radio { background: var(--accent-soft); color: var(--accent); }
+
+    .arrow {
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      transition: transform 150ms ease, color 150ms ease;
+    }
+
+    .card:hover .arrow {
+      transform: translateX(3px);
+      color: var(--accent);
+    }
+
+    .card h2 {
+      font-family: var(--font-head);
+      font-size: 1.15rem;
+      font-weight: 600;
+      margin: 0;
+      line-height: 1.3;
+    }
+
+    .card p {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      flex: 1;
+    }
+
+    .card-meta {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      padding-top: 0.65rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 3rem 1rem;
+      color: var(--text-muted);
+      border: 1px dashed var(--border);
+      border-radius: 0.75rem;
+    }
+
+    footer {
+      margin-top: 3rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <span class="eyebrow">4º Grado en Ingeniería Aeroespacial · ETSI Sevilla</span>
+      <h1>Aviónica y Sistemas de Ayuda a la Navegación</h1>
+      <p class="subtitle">
+        Índice centralizado de simuladores, guías interactivas y ejercicios resueltos de examen. Todos los módulos se abren directamente en el navegador.
+      </p>
+    </header>
+
+    <div class="toolbar">
+      <div class="filters" role="group" aria-label="Filtrar por bloque">
+        <button class="filter-btn is-active" data-cat="all" onclick="setFilter('all', this)">Todos</button>
+        <button class="filter-btn" data-cat="fta" onclick="setFilter('fta', this)">Árboles de Fallos (FTA)</button>
+        <button class="filter-btn" data-cat="arch" onclick="setFilter('arch', this)">Arquitecturas Aviónica</button>
+        <button class="filter-btn" data-cat="radio" onclick="setFilter('radio', this)">Radionavegación y Antenas</button>
+      </div>
+      <input type="search" id="search-box" class="search-input" placeholder="Buscar tema (ej. ILS, VOR, FBW, RAT...)" oninput="renderCatalog()">
+    </div>
+
+    <main id="catalog-root"></main>
+
+    <footer>
+      <span>Portal estático autocontenido · Actualizado automáticamente al añadir nuevos HTML</span>
+      <span id="total-count" style="font-family: var(--font-mono);"></span>
+    </footer>
+  </div>
+
+  <script>
+    // =========================================================================
+    // PARA AÑADIR UNA PÁGINA NUEVA: copia un bloque { ... } y pon el nombre
+    // exacto del archivo .html en "file".
+    // =========================================================================
+    const PAGES = [
+      // --- BLOQUE 1: ÁRBOLES DE FALLOS (FTA) ---
+      {
+        category: 'fta',
+        categoryName: 'Árboles de Fallos (FTA) y Fiabilidad',
+        tag: 'Guía + Taller',
+        tagClass: 'tag--fta',
+        title: 'De Esquemas Funcionales a Árboles de Fallos',
+        desc: 'Método en 4 pasos para traducir bloques serie/paralelo y SPOF a puertas OR/AND, caso eléctrico con RAT y taller para los 8 esquemas del boletín.',
+        meta: 'Puertas OR/AND · SPOF · CS-25.1309',
+        file: 'De_Esquemas_de_Aviónica_a_Árboles_de_Fallos.html'
+      },
+      {
+        category: 'fta',
+        categoryName: 'Árboles de Fallos (FTA) y Fiabilidad',
+        tag: 'Ejemplos Examen',
+        tagClass: 'tag--fta',
+        title: 'Problemas de Árbol de Fallos (Ejemplos de Examen)',
+        desc: 'Álgebra booleana, simulador del sistema eléctrico con RAT, arquitecturas ADIRU/FCC/APU y estación interactiva para resolver los 8 esquemas del PDF.',
+        meta: 'ADIRU · 4×FCC · APU ECB · Estación PDF',
+        file: 'Problemas_de_Árbol_de_Fallos_(Ejemplos_de_Examen).html'
+      },
+      {
+        category: 'fta',
+        categoryName: 'Árboles de Fallos (FTA) y Fiabilidad',
+        tag: 'Ejercicio Guiado',
+        tagClass: 'tag--fta',
+        title: 'Árbol de Fallos: Computación Fly-By-Wire (FBW)',
+        desc: 'Resolución paso a paso con verificación automática, fórmulas KaTeX y laboratorio de sliders para probar pérdida de respaldo o bus común.',
+        meta: 'FBW · 3 Canales · Lab Logarítmico',
+        file: 'Ejercicio_Interactivo_FTA_FBW_KaTeX_2.html'
+      },
+
+      // --- BLOQUE 2: ARQUITECTURAS FUNCIONALES ---
+      {
+        category: 'arch',
+        categoryName: 'Arquitecturas Funcionales de Aviónica',
+        tag: '7 Casos + FTA',
+        tagClass: 'tag--arch',
+        title: 'Ejercicios Resueltos de Diseño de Arquitecturas Aviónicas',
+        desc: 'Los 7 diseños funcionales de examen (Flaps, Tren, Antihielo, Presurización, FMS, Temp. Motor, UAV) con esquemas SVG interactivos + FTA eléctrico.',
+        meta: '7 Bloques · ARINC 429/629 · Autoevaluación',
+        file: 'Ejercicios_Resueltos_de_Diseño_de_Arquitecturas_Aviónicas.html'
+      },
+
+      // --- BLOQUE 3: RADIONAVEGACIÓN Y ANTENAS ---
+      {
+        category: 'radio',
+        categoryName: 'Radionavegación y Antenas',
+        tag: 'Consola + CDI',
+        tagClass: 'tag--radio',
+        title: 'Guía y Visualizador del Sistema de Aterrizaje Instrumental (ILS)',
+        desc: 'Simulador de agujas cruzadas CDI, modulación 90/150 Hz (DDM), radiobalizas 75 MHz, calculadoras de ángulo de senda y altura de mástil GP.',
+        meta: 'LOC VHF · GP UHF · Radiobalizas · Test',
+        file: 'Guía_y_Visualizador_del_Sistema_de_Aterrizaje_Instrumental.html'
+      },
+      {
+        category: 'radio',
+        categoryName: 'Radionavegación y Antenas',
+        tag: 'Simulador Dual',
+        tagClass: 'tag--radio',
+        title: 'Comparativa VOR Convencional vs. VOR Doppler (D-VOR)',
+        desc: 'Cardioide giratorio a 30 rps frente a corona de 56 antenas conmutadas a 840 Hz, calculadora de radio a ≈ 6,7 m, receptor único y test de examen.',
+        meta: 'C-VOR · D-VOR · Espectro · OBS/CDI',
+        file: 'Comparativa_VOR_Convencional_vs._VOR_Doppler.html'
+      },
+      {
+        category: 'radio',
+        categoryName: 'Radionavegación y Antenas',
+        tag: 'Atlas 2D / 3D',
+        tagClass: 'tag--radio',
+        title: 'Visualizador de Antenas, Teoría de Imágenes y Arrays',
+        desc: 'Teoría de imágenes sobre plano conductor (monopolo λ/4), formación del cardioide ADF con desfasador 90° e interferencia en arrays de 2 dipolos λ/2.',
+        meta: 'Imágenes σ=∞ · Cardioide ADF · Array λ/2',
+        file: 'Visualizador_Interactivo_de_Antenas,_Teoría_de_Imágenes_y_.html'
+      }
+    ];
+
+    let activeCategory = 'all';
+
+    function setFilter(cat, btn) {
+      activeCategory = cat;
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('is-active'));
+      if (btn) btn.classList.add('is-active');
+      renderCatalog();
+    }
+
+    function renderCatalog() {
+      const root = document.getElementById('catalog-root');
+      const countEl = document.getElementById('total-count');
+      const query = (document.getElementById('search-box').value || '').toLowerCase().trim();
+
+      const filtered = PAGES.filter(p => {
+        const matchCat = activeCategory === 'all' || p.category === activeCategory;
+        const matchText = !query ||
+          p.title.toLowerCase().includes(query) ||
+          p.desc.toLowerCase().includes(query) ||
+          p.meta.toLowerCase().includes(query);
+        return matchCat && matchText;
+      });
+
+      if (countEl) {
+        countEl.textContent = `${filtered.length} de ${PAGES.length} módulos`;
+      }
+
+      if (filtered.length === 0) {
+        root.innerHTML = `<div class="empty-state">No hay módulos que coincidan con «${query}».</div>`;
+        return;
+      }
+
+      // Group by categoryName preserving order
+      const groups = {};
+      filtered.forEach(p => {
+        if (!groups[p.categoryName]) groups[p.categoryName] = [];
+        groups[p.categoryName].push(p);
+      });
+
+      root.innerHTML = Object.entries(groups).map(([groupName, items]) => `
+        <section class="section-group">
+          <h2 class="group-title">
+            <span>${groupName}</span>
+            <span>${items.length} ${items.length === 1 ? 'módulo' : 'módulos'}</span>
+          </h2>
+          <div class="cards-grid">
+            ${items.map(item => `
+              <a class="card" href="${encodeURI(item.file)}">
+                <div class="card-top">
+                  <span class="tag ${item.tagClass}">${item.tag}</span>
+                  <span class="arrow">→</span>
+                </div>
+                <h2>${item.title}</h2>
+                <p>${item.desc}</p>
+                <div class="card-meta">${item.meta}</div>
+              </a>
+            `).join('')}
+          </div>
+        </section>
+      `).join('');
+    }
+
+    renderCatalog();
+  </script>
+</body>
+</html>

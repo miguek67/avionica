@@ -1,0 +1,2302 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="carbon">
+  <title>De esquema funcional a árbol de fallos — Guía metodológica (4º GIA)</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,100..700;1,100..700&family=IBM+Plex+Mono:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/contrib/auto-render.min.js"></script>
+
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces (Carbon) */
+      --background: #ffffff;
+      --surface-container-low: #f4f4f4;
+      --surface-container: #f4f4f4;
+      --surface-container-high: #e0e0e0;
+
+      /* Ink */
+      --on-surface: #161616;
+      --on-surface-variant: #525252;
+
+      /* Rules */
+      --outline: #8d8d8d;
+      --outline-variant: #e0e0e0;
+
+      /* Accents */
+      --primary: #0f62fe;
+      --on-primary: #ffffff;
+      --primary-container: #d0e2ff;
+      --on-primary-container: #161616;
+      --secondary: #6f6f6f;
+      --tertiary: #198038;
+      --error: #da1e28;
+      --on-error: #ffffff;
+
+      /* Data series */
+      --data-1: #0f62fe;
+      --data-2: #6929c4;
+      --data-3: #005d5d;
+      --data-4: #9f1853;
+      --data-context: #8d8d8d;
+
+      /* Semantic extensions */
+      --positive: #198038;
+      --positive-container: #defbe6;
+      --warning: #805600;
+      --warning-container: #fcf4d6;
+      --error-container: #fff1f1;
+      --focus: #0f62fe;
+
+      /* Fonts */
+      --font-headline: 'IBM Plex Sans', sans-serif;
+      --font-body: 'IBM Plex Sans', sans-serif;
+      --font-label: 'IBM Plex Mono', monospace;
+
+      /* Shape */
+      --rounded: 0.125rem;
+      --rounded-lg: 0.25rem;
+      --rounded-full: 0.75rem;
+
+      /* Style effects */
+      --shadow-1: 0 2px 6px rgb(0 0 0 / 0.1);
+      --shadow-2: 0 4px 12px rgb(0 0 0 / 0.12);
+      --rule: 1px solid var(--outline-variant);
+      --field-rule: 1px solid var(--outline);
+      --indicator: 2px solid var(--primary);
+
+      /* Narrative type scale */
+      --display-size: clamp(2rem, 1.35rem + 2.6vw, 3.25rem);
+      --headline-size: clamp(1.45rem, 1.15rem + 1.2vw, 2rem);
+      --subhead-size: clamp(1.125rem, 1rem + 0.45vw, 1.35rem);
+      --body-size: clamp(1rem, 0.96rem + 0.18vw, 1.0625rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    header { position: static !important; }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-2xl);
+      padding: var(--space-lg);
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Typography helpers */
+    .label-mono {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--on-surface-variant);
+      font-weight: 500;
+    }
+
+    .prose {
+      max-width: 66ch;
+      margin: 0;
+    }
+    .prose + .prose {
+      margin-top: var(--space-md);
+    }
+
+    h1, h2, h3, h4 {
+      font-family: var(--font-headline);
+      color: var(--on-surface);
+      margin: 0;
+    }
+
+    .hero-title {
+      font-size: var(--display-size);
+      font-weight: 300;
+      line-height: 1.15;
+      letter-spacing: 0;
+      margin-top: var(--space-sm);
+      max-width: 24ch;
+    }
+    .hero-title strong { font-weight: 600; }
+
+    .section-head {
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-sm);
+      margin-bottom: var(--space-lg);
+    }
+    .section-title {
+      font-size: var(--headline-size);
+      font-weight: 300;
+      line-height: 1.2;
+      margin-top: var(--space-xs);
+    }
+    .section-title strong { font-weight: 600; }
+
+    .sub-title {
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      line-height: 1.25;
+    }
+
+    /* Top index header */
+    .index-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      padding-bottom: var(--space-md);
+      border-bottom: var(--rule);
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      height: 24px;
+      padding: 0 var(--space-sm);
+      border-radius: var(--rounded-full);
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+      font-family: var(--font-body);
+      font-size: var(--label-size);
+      font-weight: 400;
+      white-space: nowrap;
+    }
+    .tag--neutral {
+      background-color: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+    .tag--positive {
+      background-color: var(--positive-container);
+      color: var(--positive);
+    }
+    .tag--error {
+      background-color: var(--error-container);
+      color: var(--error);
+    }
+
+    /* Carbon flat layers */
+    .layer {
+      background-color: var(--surface-container);
+      border-radius: 0;
+      padding: var(--space-lg);
+    }
+    .layer .layer {
+      background-color: var(--surface-container-high);
+      padding: var(--space-md);
+    }
+
+    /* Notifications / callouts */
+    .notice {
+      background-color: var(--surface-container);
+      border-left: 3px solid var(--primary);
+      padding: var(--space-md) var(--space-lg);
+      margin-top: var(--space-lg);
+    }
+    .notice--warning {
+      border-left-color: var(--warning);
+      background-color: var(--warning-container);
+    }
+    .notice--error {
+      border-left-color: var(--error);
+      background-color: var(--error-container);
+    }
+    .notice--positive {
+      border-left-color: var(--positive);
+      background-color: var(--positive-container);
+    }
+    .notice-title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: 0.9375rem;
+      margin-bottom: var(--space-xs);
+    }
+
+    /* KPI / Key metric tiles */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-md);
+      margin-top: var(--space-lg);
+    }
+    .kpi-tile {
+      background-color: var(--surface-container);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      border-bottom: 2px solid transparent;
+    }
+    .kpi-tile--active {
+      border-bottom: var(--indicator);
+    }
+    .kpi-val {
+      font-family: var(--font-label);
+      font-weight: 400;
+      font-size: 1.35rem;
+      line-height: 1.2;
+      color: var(--on-surface);
+    }
+    .kpi-help {
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Buttons (Carbon) */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+    .btn {
+      font-family: var(--font-body);
+      font-size: 0.9375rem;
+      font-weight: 400;
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-lg) var(--space-sm) var(--space-md);
+      border-radius: 0;
+      border: 1px solid transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-start;
+      text-align: left;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .btn--primary {
+      background-color: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn--primary:hover {
+      background-color: color-mix(in srgb, var(--primary), var(--on-surface) 22%);
+    }
+    .btn--secondary {
+      background-color: var(--background);
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+    .btn--secondary:hover {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .btn--ghost {
+      background-color: var(--surface-container);
+      color: var(--on-surface);
+      border-color: var(--outline-variant);
+    }
+    .btn--ghost:hover {
+      background-color: var(--surface-container-high);
+    }
+    .btn--active {
+      background-color: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    /* Tab strip (Carbon 2px blue indicator) */
+    .tab-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      border-bottom: var(--rule);
+      margin-bottom: var(--space-lg);
+    }
+    .tab-btn {
+      background: transparent;
+      border: 0;
+      border-bottom: 2px solid transparent;
+      padding: var(--space-sm) var(--space-xs);
+      min-height: 44px;
+      font-family: var(--font-body);
+      font-size: 0.9375rem;
+      font-weight: 400;
+      color: var(--on-surface-variant);
+      cursor: pointer;
+      transition: color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .tab-btn:hover {
+      color: var(--on-surface);
+    }
+    .tab-btn.is-active {
+      color: var(--on-surface);
+      font-weight: 600;
+      border-bottom: var(--indicator);
+    }
+
+    /* Dual schematic/tree layout */
+    .dual-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-lg);
+    }
+    .diagram-panel {
+      background-color: var(--background);
+      border: var(--rule);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .diagram-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      padding-bottom: var(--space-xs);
+      border-bottom: var(--rule);
+    }
+    .svg-stage {
+      width: 100%;
+      min-height: 280px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .svg-stage svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* Interactive SVG node classes */
+    .svg-node {
+      cursor: pointer;
+      transition: opacity var(--dur-micro) var(--ease-out);
+    }
+    .svg-node:hover .node-box,
+    .svg-node:focus-visible .node-box {
+      stroke: var(--primary);
+      stroke-width: 2.5;
+    }
+    .node-box {
+      fill: var(--background);
+      stroke: var(--on-surface);
+      stroke-width: 1.5;
+    }
+    .node-box--ok {
+      fill: var(--positive-container);
+      stroke: var(--positive);
+      stroke-width: 2;
+    }
+    .node-box--fault {
+      fill: var(--error-container);
+      stroke: var(--error);
+      stroke-width: 2.5;
+    }
+    .node-box--selected {
+      fill: var(--primary-container);
+      stroke: var(--primary);
+      stroke-width: 2.5;
+    }
+    .node-box--muted {
+      fill: var(--surface-container);
+      stroke: var(--outline-variant);
+      stroke-width: 1.2;
+    }
+    .gate-shape {
+      fill: var(--surface-container);
+      stroke: var(--on-surface);
+      stroke-width: 1.8;
+    }
+    .gate-shape--or {
+      fill: var(--error-container);
+      stroke: var(--error);
+    }
+    .gate-shape--and {
+      fill: var(--primary-container);
+      stroke: var(--primary);
+    }
+    .gate-shape--ok {
+      fill: var(--positive-container);
+      stroke: var(--positive);
+    }
+    .gate-shape--selected {
+      stroke-width: 3;
+    }
+    .wire {
+      fill: none;
+      stroke: var(--on-surface);
+      stroke-width: 1.8;
+    }
+    .wire--ok {
+      stroke: var(--positive);
+      stroke-width: 2.4;
+    }
+    .wire--fault {
+      stroke: var(--error);
+      stroke-width: 2.4;
+      stroke-dasharray: 5 3;
+    }
+    .wire--muted {
+      stroke: var(--outline-variant);
+      stroke-width: 1.4;
+    }
+    .svg-text {
+      font-family: var(--font-body);
+      fill: var(--on-surface);
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .svg-mono {
+      font-family: var(--font-label);
+      fill: var(--on-surface-variant);
+      font-size: 10.5px;
+    }
+    .svg-gate-label {
+      font-family: var(--font-label);
+      fill: var(--on-surface);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    /* Stepper / 4-step walkthrough */
+    .step-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .step-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      border-top: var(--rule);
+    }
+    .step-item {
+      border: 0;
+      border-bottom: var(--rule);
+      border-left: 3px solid transparent;
+      background-color: var(--background);
+      padding: var(--space-md);
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .step-item:hover {
+      background-color: var(--surface-container);
+    }
+    .step-item.is-active {
+      background-color: var(--surface-container);
+      border-left: 3px solid var(--primary);
+    }
+    .step-item-head {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .step-num {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      padding: 2px 6px;
+      background-color: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+    .step-item.is-active .step-num {
+      background-color: var(--primary);
+      color: var(--on-primary);
+    }
+
+    /* Form controls (Carbon) */
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-md);
+      align-items: end;
+    }
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .field-label {
+      font-size: var(--label-size);
+      font-family: var(--font-label);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface-variant);
+    }
+    .field-select,
+    .field-input {
+      height: 40px;
+      width: 100%;
+      background-color: var(--background);
+      border: 0;
+      border-bottom: var(--field-rule);
+      padding: 0 var(--space-md);
+      font-family: var(--font-body);
+      font-size: 0.9375rem;
+      color: var(--on-surface);
+      border-radius: 0;
+    }
+    .field-select {
+      padding-right: var(--space-xl);
+    }
+
+    /* Diagnostic / Quiz list */
+    .diag-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .diag-card {
+      background-color: var(--surface-container);
+      padding: var(--space-lg);
+      display: grid;
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .diag-answer {
+      background-color: var(--background);
+      border-left: 3px solid var(--outline);
+      padding: var(--space-md);
+      min-height: 92px;
+    }
+    .diag-answer--correct {
+      border-left-color: var(--positive);
+    }
+    .diag-answer--wrong {
+      border-left-color: var(--error);
+    }
+
+    /* Tables */
+    .data-table-wrap {
+      overflow-x: auto;
+    }
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9375rem;
+    }
+    table.data-table th {
+      background-color: var(--surface-container-high);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface-variant);
+      text-align: left;
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--rule);
+    }
+    table.data-table td {
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--rule);
+      vertical-align: top;
+    }
+    table.data-table tr:nth-child(even) td {
+      background-color: var(--surface-container);
+    }
+
+    /* Checklist */
+    .checklist {
+      display: flex;
+      flex-direction: column;
+      border-top: var(--rule);
+    }
+    .check-row {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-md);
+      padding: var(--space-md) 0;
+      border-bottom: var(--rule);
+      cursor: pointer;
+    }
+    .check-box {
+      width: 20px;
+      height: 20px;
+      margin-top: 3px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* Formula display box */
+    .math-block {
+      background-color: var(--background);
+      border: var(--rule);
+      padding: var(--space-md);
+      overflow-x: auto;
+      margin: var(--space-md) 0;
+    }
+
+    .footer-note {
+      border-top: var(--rule);
+      padding-top: var(--space-lg);
+      padding-bottom: var(--space-xl);
+      color: var(--on-surface-variant);
+      font-size: 0.875rem;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    /* Responsive breakpoints */
+    @media (max-width: 900px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .dual-grid { grid-template-columns: 1fr; }
+      .step-layout { grid-template-columns: 1fr; }
+      .controls-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .diag-card { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .page-grid { padding: var(--space-md); gap: var(--space-xl); }
+      .kpi-grid { grid-template-columns: 1fr; }
+      .controls-grid { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-grid">
+
+    <!-- HERO / ENCABEZADO -->
+    <header>
+      <div class="index-bar">
+        <span class="label-mono">ETSI Universidad de Sevilla · 4º Ingeniería Aeroespacial · Aviónica</span>
+        <span class="tag">Boletín: Ejemplos problemas árbol de fallos.pdf</span>
+      </div>
+
+      <h1 class="hero-title">Cómo traducir un esquema funcional a un <strong>árbol de fallos</strong></h1>
+
+      <p class="prose" style="margin-top: var(--space-md); color: var(--on-surface-variant);">
+        Guía metodológica centrada en el paso crítico del examen: convertir bloques físicos en serie, redundancias en paralelo y puntos únicos de fallo en puertas lógicas <code>OR</code> y <code>AND</code> con sus probabilidades mapeadas, por encima de la aritmética final.
+      </p>
+
+      <div class="notice">
+        <div class="notice-title">Alcance de esta guía respecto al boletín en PDF</div>
+        <p class="prose">
+          El documento <em>«Ejemplos problemas árbol de fallos.pdf»</em> plantea ocho esquemas gráficos bajo el enunciado <em>«Diseña el diagrama lógico de probabilidad de fallo catastrófico de los siguientes esquemas»</em>. Dado que esas ocho figuras son imágenes sin transcripción textual en las fuentes, esta guía no inventa su trazado particular: sistematiza el método exacto de traducción esquema-a-árbol, desarrolla el caso completo documentado en los apuntes de la asignatura (doble sistema eléctrico con RAT) y ofrece un taller interactivo para reproducir y verificar cualquiera de los ocho esquemas del boletín.
+        </p>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-tile kpi-tile--active">
+          <span class="label-mono">Bloques en serie / SPOF</span>
+          <span class="kpi-val">Puerta OR</span>
+          <span class="kpi-help">Falla el camino si falla cualquiera: $P_{\text{OR}} \approx \sum P_i$</span>
+        </div>
+        <div class="kpi-tile">
+          <span class="label-mono">Ramas en paralelo</span>
+          <span class="kpi-val">Puerta AND</span>
+          <span class="kpi-help">Falla solo si fallan todas a la vez: $P_{\text{AND}} = \prod P_i$</span>
+        </div>
+        <div class="kpi-tile">
+          <span class="label-mono">Criterio catastrófico</span>
+          <span class="kpi-val">$1{,}0 \times 10^{-9}$</span>
+          <span class="kpi-help">Límite máximo admisible: $P_{\text{top}} \le 1{,}0 \times 10^{-9}$</span>
+        </div>
+        <div class="kpi-tile">
+          <span class="label-mono">Láminas del boletín</span>
+          <span class="kpi-val">8 esquemas</span>
+          <span class="kpi-help">Progreso guardado en tu cuaderno: <span id="progress-kpi">0 / 8</span></span>
+        </div>
+      </div>
+    </header>
+
+    <!-- SECCIÓN 1: INTUICIÓN INVERTIDA -->
+    <section aria-labelledby="sec-1-title">
+      <div class="section-head">
+        <span class="label-mono">01 · Principio fundamental de conversión</span>
+        <h2 id="sec-1-title" class="section-title">La inversión lógica del árbol de fallos: <strong>serie es OR y paralelo es AND</strong></h2>
+      </div>
+
+      <p class="prose">
+        El error más frecuente al pasar de un esquema físico a un árbol de fallos consiste en asociar «serie» con <code>AND</code> y «paralelo» con <code>OR</code>. En un diagrama de bloques funcional representamos <strong>éxito</strong> (por dónde pasa la señal o la potencia), mientras que en el árbol de fallos representamos <strong>fallo</strong> (qué combinación de averías interrumpe la función). Al invertir el punto de vista de éxito a fallo, las conectivas lógicas también se invierten.
+      </p>
+
+      <div class="btn-row" style="margin: var(--space-md) 0;">
+        <button type="button" class="btn btn--secondary" onclick="toggleSimFault('A')">Alternar fallo en bloque A</button>
+        <button type="button" class="btn btn--secondary" onclick="toggleSimFault('B')">Alternar fallo en bloque B</button>
+        <button type="button" class="btn btn--ghost" onclick="resetSimFaults()">Restablecer ambos bloques</button>
+      </div>
+
+      <div class="dual-grid">
+        <div class="diagram-panel">
+          <div class="diagram-header">
+            <span class="sub-title">Caso A · Dependencia en serie ($A \rightarrow B$)</span>
+            <span id="badge-serie" class="tag tag--positive">Operativo</span>
+          </div>
+          <div id="svg-serie-stage" class="svg-stage"></div>
+          <div id="diag-serie-text" class="layer"></div>
+        </div>
+
+        <div class="diagram-panel">
+          <div class="diagram-header">
+            <span class="sub-title">Caso B · Redundancia en paralelo ($A \parallel B$)</span>
+            <span id="badge-paralelo" class="tag tag--positive">Operativo</span>
+          </div>
+          <div id="svg-paralelo-stage" class="svg-stage"></div>
+          <div id="diag-paralelo-text" class="layer"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 2: MÉTODO EN 4 PASOS -->
+    <section aria-labelledby="sec-2-title">
+      <div class="section-head">
+        <span class="label-mono">02 · Método sistemático de examen</span>
+        <h2 id="sec-2-title" class="section-title">Los cuatro pasos para convertir cualquier esquema en <strong>árbol de fallos</strong></h2>
+      </div>
+
+      <p class="prose">
+        Ante cualquiera de los ocho esquemas del boletín, sigue siempre el mismo orden descendente: primero fija el evento catastrófico superior, después descompón la estructura física en ramas independientes y cadenas serie, y por último traslada las tasas o probabilidades a los eventos básicos. Pulsa cada paso para ver cómo crece el árbol a partir del esquema.
+      </p>
+
+      <div class="step-layout" style="margin-top: var(--space-lg);">
+        <div class="step-list" role="tablist" aria-label="Pasos de conversión esquema a árbol">
+          <button type="button" class="step-item is-active" id="step-btn-1" onclick="setMethodStep(1)">
+            <div class="step-item-head">
+              <span class="step-num">PASO 1</span>
+              <strong>Definir el Evento Tope</strong>
+            </div>
+            <span style="font-size: 0.9375rem; color: var(--on-surface-variant);">
+              Identifica qué pérdida funcional total constituye el fallo catastrófico del esquema ($P_{\text{top}} \le 1{,}0 \times 10^{-9}$).
+            </span>
+          </button>
+
+          <button type="button" class="step-item" id="step-btn-2" onclick="setMethodStep(2)">
+            <div class="step-item-head">
+              <span class="step-num">PASO 2</span>
+              <strong>Detectar redundancias paralelas (AND)</strong>
+            </div>
+            <span style="font-size: 0.9375rem; color: var(--on-surface-variant);">
+              Localiza los caminos alternativos capaces de mantener la función por sí solos; convergen en puertas <code>AND</code>.
+            </span>
+          </button>
+
+          <button type="button" class="step-item" id="step-btn-3" onclick="setMethodStep(3)">
+            <div class="step-item-head">
+              <span class="step-num">PASO 3</span>
+              <strong>Detectar series y elementos únicos (OR)</strong>
+            </div>
+            <span style="font-size: 0.9375rem; color: var(--on-surface-variant);">
+              Cada rama serie interna y cualquier elemento único compartido (SPOF) se traduce en una puerta <code>OR</code>.
+            </span>
+          </button>
+
+          <button type="button" class="step-item" id="step-btn-4" onclick="setMethodStep(4)">
+            <div class="step-item-head">
+              <span class="step-num">PASO 4</span>
+              <strong>Mapear eventos básicos y tasas ($P_i$)</strong>
+            </div>
+            <span style="font-size: 0.9375rem; color: var(--on-surface-variant);">
+              Asigna cada bloque físico indivisible a un círculo hoja con su probabilidad $P_i$ o tasa $\lambda_i$ antes de operar.
+            </span>
+          </button>
+        </div>
+
+        <div class="diagram-panel">
+          <div class="diagram-header">
+            <span id="method-stage-title" class="sub-title">Paso 1 · Del propósito del esquema al Evento Tope</span>
+            <button type="button" class="btn btn--primary" style="min-height: 36px; padding: var(--space-xs) var(--space-md);" onclick="nextMethodStep()">Siguiente paso</button>
+          </div>
+          <div id="method-svg-stage" class="svg-stage" style="min-height: 350px;"></div>
+          <div id="method-explain" class="layer"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 3: CASO DOCUMENTADO COMPLETO (SISTEMA ELÉCTRICO + RAT) -->
+    <section aria-labelledby="sec-3-title">
+      <div class="section-head">
+        <span class="label-mono">03 · Caso de referencia del curso</span>
+        <h2 id="sec-3-title" class="section-title">Anatomía de un caso completo: <strong>dos canales de generación, buses y RAT</strong></h2>
+      </div>
+
+      <p class="prose">
+        En los ejercicios resueltos de la asignatura aparece el problema prototipo de potencia eléctrica embarcada: la aeronave dispone de <strong>dos sistemas de generación independientes</strong> (cada uno con un generador de $P_{\text{gen}} = 5{,}0 \times 10^{-4}$ y una unidad de control GCU de $P_{\text{GCU}} = 2{,}0 \times 10^{-4}$), <strong>dos buses principales independientes</strong> y un sistema de emergencia independiente mediante turbina de aire de impacto (<strong>RAT</strong>, con $P_{\text{RAT}} = 1{,}0 \times 10^{-3}$).
+      </p>
+      <p class="prose">
+        Haz clic sobre cualquier bloque del esquema físico o sobre cualquier puerta del árbol para inspeccionar la regla exacta de traducción. Además, puedes activar o desactivar dos modificaciones estructurales para observar cómo alteran la topología del árbol antes incluso de mirar los números.
+      </p>
+
+      <div class="btn-row" style="margin: var(--space-md) 0;">
+        <button type="button" class="btn btn--active" id="case-btn-rat" onclick="toggleCaseOption('rat')">RAT instalada ($P_{\text{RAT}} = 1{,}0 \times 10^{-3}$)</button>
+        <button type="button" class="btn btn--ghost" id="case-btn-spof" onclick="toggleCaseOption('spof')">Añadir bus único común aguas abajo (SPOF)</button>
+        <button type="button" class="btn btn--ghost" id="case-btn-busp" onclick="toggleCaseOption('busp')">Incluir fallo explícito en buses ($P_{\text{bus}} = 1{,}0 \times 10^{-4}$)</button>
+      </div>
+
+      <div class="dual-grid">
+        <div class="diagram-panel">
+          <div class="diagram-header">
+            <span class="sub-title">Esquema funcional del sistema eléctrico</span>
+            <span class="label-mono">Clic en bloque para inspeccionar</span>
+          </div>
+          <div id="case-schematic-stage" class="svg-stage" style="min-height: 360px;"></div>
+        </div>
+
+        <div class="diagram-panel">
+          <div class="diagram-header">
+            <span class="sub-title">Árbol de fallos lógico traducido</span>
+            <span id="case-compliance-tag" class="tag tag--positive">Cumple $P_{\text{total}} \le 10^{-9}$</span>
+          </div>
+          <div id="case-tree-stage" class="svg-stage" style="min-height: 360px;"></div>
+        </div>
+      </div>
+
+      <div id="case-inspector" class="notice" style="margin-top: var(--space-md);"></div>
+
+      <div class="math-block" id="case-math-summary"></div>
+    </section>
+
+    <!-- SECCIÓN 4: CATÁLOGO DE ARQUETIPOS -->
+    <section aria-labelledby="sec-4-title">
+      <div class="section-head">
+        <span class="label-mono">04 · Patrones topológicos de examen</span>
+        <h2 id="sec-4-title" class="section-title">Los seis arquetipos de esquemas y su <strong>traducción directa a puertas</strong></h2>
+      </div>
+
+      <p class="prose">
+        Aunque los esquemas gráficos cambien de dominio (potencia eléctrica, buses de datos, actuación hidráulica, control de vuelo PFCC/ADIRU o sensores de motor y APU), casi todos los diagramas se reducen a seis patrones estructurales. Selecciona cada arquetipo para comparar el esquema físico frente a su árbol lógico y localizar la trampa habitual.
+      </p>
+
+      <div class="tab-strip" role="tablist" aria-label="Arquetipos de esquemas">
+        <button type="button" class="tab-btn is-active" onclick="selectArchetype(0, this)">1. Serie pura</button>
+        <button type="button" class="tab-btn" onclick="selectArchetype(1, this)">2. Paralelo dual</button>
+        <button type="button" class="tab-btn" onclick="selectArchetype(2, this)">3. Dos canales serie</button>
+        <button type="button" class="tab-btn" onclick="selectArchetype(3, this)">4. Principal + reserva</button>
+        <button type="button" class="tab-btn" onclick="selectArchetype(4, this)">5. Redundancia + SPOF</button>
+        <button type="button" class="tab-btn" onclick="selectArchetype(5, this)">6. Triple canal / lógica APU</button>
+      </div>
+
+      <div class="dual-grid">
+        <div class="diagram-panel">
+          <div class="diagram-header">
+            <span id="arch-schem-title" class="sub-title">Esquema físico</span>
+            <span class="label-mono">Entrada del problema</span>
+          </div>
+          <div id="arch-schem-stage" class="svg-stage" style="min-height: 290px;"></div>
+        </div>
+
+        <div class="diagram-panel">
+          <div class="diagram-header">
+            <span id="arch-tree-title" class="sub-title">Árbol de fallos equivalente</span>
+            <span class="label-mono">Solución lógica</span>
+          </div>
+          <div id="arch-tree-stage" class="svg-stage" style="min-height: 290px;"></div>
+        </div>
+      </div>
+
+      <div id="arch-details" class="layer" style="margin-top: var(--space-md);"></div>
+    </section>
+
+    <!-- SECCIÓN 5: TALLER INTERACTIVO PARA LOS 8 ESQUEMAS -->
+    <section aria-labelledby="sec-5-title">
+      <div class="section-head">
+        <span class="label-mono">05 · Taller de traducción esquema → árbol</span>
+        <h2 id="sec-5-title" class="section-title">Configura la topología de cualquiera de los <strong>ocho esquemas del boletín</strong></h2>
+      </div>
+
+      <p class="prose">
+        Usa este constructor mientras trabajas sobre el documento <em>«Ejemplos problemas árbol de fallos.pdf»</em>. Elige el número de esquema del boletín que estás resolviendo, ajusta sus ramas paralelas, bloques en serie, presencia de nodo único compartido (SPOF) o rama de emergencia, y obtén al instante el árbol traducido, la justificación puerta a puerta y su comprobación simbólica.
+      </p>
+
+      <div class="layer" style="margin-top: var(--space-md);">
+        <div class="controls-grid">
+          <div class="field-group">
+            <label for="wb-scheme" class="field-label">Lámina del boletín en curso</label>
+            <select id="wb-scheme" class="field-select" onchange="updateWorkbench()">
+              <option value="1">Esquema 1 (boletín PDF)</option>
+              <option value="2">Esquema 2 (boletín PDF)</option>
+              <option value="3">Esquema 3 (boletín PDF)</option>
+              <option value="4">Esquema 4 (boletín PDF)</option>
+              <option value="5">Esquema 5 (boletín PDF)</option>
+              <option value="6">Esquema 6 (boletín PDF)</option>
+              <option value="7">Esquema 7 (boletín PDF)</option>
+              <option value="8">Esquema 8 (boletín PDF)</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label for="wb-branches" class="field-label">Ramas principales en paralelo ($N$)</label>
+            <select id="wb-branches" class="field-select" onchange="updateWorkbench()">
+              <option value="1">1 rama (sin redundancia)</option>
+              <option value="2" selected>2 ramas paralelas</option>
+              <option value="3">3 ramas paralelas</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label for="wb-series" class="field-label">Bloques en serie por rama ($k$)</label>
+            <select id="wb-series" class="field-select" onchange="updateWorkbench()">
+              <option value="1">1 bloque por rama</option>
+              <option value="2" selected>2 bloques en serie por rama</option>
+              <option value="3">3 bloques en serie por rama</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label for="wb-spof" class="field-label">Elemento único compartido (SPOF)</label>
+            <select id="wb-spof" class="field-select" onchange="updateWorkbench()">
+              <option value="none" selected>Ninguno (sin cuello de botella)</option>
+              <option value="downstream">Sí: bus / nodo único aguas abajo</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label for="wb-emerg" class="field-label">Sistema de emergencia en paralelo</label>
+            <select id="wb-emerg" class="field-select" onchange="updateWorkbench()">
+              <option value="no">No</option>
+              <option value="yes" selected>Sí (reserva independiente, tipo RAT)</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label for="wb-pblock" class="field-label">Probabilidad típica por bloque ($P_b$)</label>
+            <select id="wb-pblock" class="field-select" onchange="updateWorkbench()">
+              <option value="1e-2">0,01 (alta)</option>
+              <option value="1e-3">0,001 (media)</option>
+              <option value="5e-4" selected>0,0005 (estándar)</option>
+              <option value="1e-4">0,0001 (baja)</option>
+            </select>
+            <span id="wb-pblock-latex" class="label-mono" style="margin-top: var(--space-xs);">$P_b = 5{,}0 \times 10^{-4}$</span>
+          </div>
+        </div>
+
+        <div class="btn-row" style="margin-top: var(--space-md);">
+          <button type="button" class="btn btn--primary" onclick="markSchemeCompleted()">Marcar esquema actual como resuelto</button>
+          <button type="button" class="btn btn--ghost" onclick="resetWorkbenchPreset()">Cargar patrón eléctrico (2 ramas × 2 bloques + emergencia)</button>
+          <span id="wb-saved-status" class="label-mono" style="color: var(--positive);"></span>
+        </div>
+      </div>
+
+      <div class="dual-grid" style="margin-top: var(--space-lg);">
+        <div class="diagram-panel">
+          <div class="diagram-header">
+            <span class="sub-title">Esquema configurado</span>
+            <span id="wb-tag-schem" class="tag tag--neutral">2 ramas · 2 serie</span>
+          </div>
+          <div id="wb-schem-stage" class="svg-stage" style="min-height: 320px;"></div>
+        </div>
+
+        <div class="diagram-panel">
+          <div class="diagram-header">
+            <span class="sub-title">Árbol de fallos traducido</span>
+            <span id="wb-tag-pass" class="tag tag--positive">Normativa OK</span>
+          </div>
+          <div id="wb-tree-stage" class="svg-stage" style="min-height: 320px;"></div>
+        </div>
+      </div>
+
+      <div id="wb-explanation" class="notice" style="margin-top: var(--space-md);"></div>
+    </section>
+
+    <!-- SECCIÓN 6: DIAGNÓSTICO DE ERRORES Y CHECKLIST -->
+    <section aria-labelledby="sec-6-title">
+      <div class="section-head">
+        <span class="label-mono">06 · Verificación rápida de examen</span>
+        <h2 id="sec-6-title" class="section-title">¿Puerta OR o puerta AND? <strong>Cinco trampas habituales al traducir</strong></h2>
+      </div>
+
+      <p class="prose">
+        Antes de dar por terminado un árbol de fallos del boletín, pon a prueba tu criterio frente a las cinco situaciones donde más puntos se pierden por una puerta invertida o un punto único olvidado.
+      </p>
+
+      <div id="quiz-container" class="diag-list" style="margin-top: var(--space-lg);"></div>
+
+      <div class="layer" style="margin-top: var(--space-xl);">
+        <span class="label-mono">Cuaderno de seguimiento · Boletín PDF</span>
+        <h3 class="sub-title" style="margin-top: var(--space-xs); margin-bottom: var(--space-md);">
+          Control de los ocho esquemas y lista de comprobación final
+        </h3>
+
+        <p class="prose" style="margin-bottom: var(--space-md); color: var(--on-surface-variant);">
+          Marca cada lámina de <em>«Ejemplos problemas árbol de fallos.pdf»</em> conforme verifiques su Evento Tope, sus puertas <code>OR</code>/<code>AND</code> y el mapeo de sus eventos básicos.
+        </p>
+
+        <div class="data-table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Esquema</th>
+                <th>Topología que identificaste</th>
+                <th>Regla de comprobación</th>
+                <th>Completado</th>
+              </tr>
+            </thead>
+            <tbody id="schemes-table-body"></tbody>
+          </table>
+        </div>
+
+        <div class="btn-row" style="margin-top: var(--space-md);">
+          <button type="button" class="btn btn--ghost" id="btn-reset-progress" onclick="handleResetProgress(this)">Reiniciar progreso del cuaderno</button>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer-note">
+      <div>
+        <strong>Fuentes del curso empleadas:</strong> <em>Ejemplos problemas árbol de fallos.pdf</em> (ETSI Universidad de Sevilla, 4º Ingeniería Aeroespacial), ejercicios resueltos de análisis y diseño de sistemas de aviónica (caso de potencia eléctrica con dos generadores, GCU, buses y RAT; árbol de fallos térmico de motor), y apuntes de sistemas críticos de aviónica (PFCC, ADIRU y detección de fallos en ECB de la APU).
+      </div>
+      <div>
+        Nota metodológica: las expresiones lógicas y de fiabilidad asumen eventos básicos independientes y probabilidades pequeñas ($P_i \ll 1$), por lo que para puertas <code>OR</code> se aplica la aproximación estándar de primer orden $P_{\text{OR}} \approx \sum P_i$ (cota conservadora frente a $1 - \prod (1 - P_i)$).
+      </div>
+    </footer>
+
+  </main>
+
+  <api-shim></api-shim>
+
+  <script>
+    /* =========================================================
+       UTILIDADES DE RENDERIZADO LATEX Y SVG SEGURO
+       ========================================================= */
+    function renderMath(target) {
+      if (!target || typeof renderMathInElement !== 'function') return;
+      renderMathInElement(target, {
+        delimiters: [
+          { left: '$$', right: '$$', display: true },
+          { left: '$', right: '$', display: false }
+        ],
+        throwOnError: false
+      });
+    }
+
+    function svgSub(base, sub) {
+      return `${base}<tspan dy="3" font-size="80%">${sub}</tspan><tspan dy="-3">&#8203;</tspan>`;
+    }
+
+    function svgSci(mantissa, exp) {
+      return `${mantissa}·10<tspan dy="-4" font-size="80%">${exp}</tspan><tspan dy="4">&#8203;</tspan>`;
+    }
+
+    function drawOrGate(cx, cy, cls, labelText) {
+      const topY = cy - 20;
+      const botY = cy + 16;
+      const d = `M ${cx} ${topY} C ${cx + 14} ${cy - 12}, ${cx + 22} ${cy + 1}, ${cx + 22} ${botY} Q ${cx} ${cy + 6}, ${cx - 22} ${botY} C ${cx - 22} ${cy + 1}, ${cx - 14} ${cy - 12}, ${cx} ${topY} Z`;
+      return `
+        <path class="gate-shape ${cls}" d="${d}" />
+        <text x="${cx}" y="${cy + 3}" text-anchor="middle" class="svg-gate-label">${labelText || 'OR'}</text>
+      `;
+    }
+
+    function drawAndGate(cx, cy, cls, labelText) {
+      const d = `M ${cx - 20} ${cy + 16} L ${cx - 20} ${cy - 2} A 20 20 0 0 1 ${cx + 20} ${cy - 2} L ${cx + 20} ${cy + 16} Z`;
+      return `
+        <path class="gate-shape ${cls}" d="${d}" />
+        <text x="${cx}" y="${cy + 4}" text-anchor="middle" class="svg-gate-label">${labelText || 'AND'}</text>
+      `;
+    }
+
+    function drawEventRect(cx, cy, w, h, line1, line2, boxCls, onClickAttr) {
+      const x = cx - w / 2;
+      const y = cy - h / 2;
+      const clickAttr = onClickAttr ? `tabindex="0" role="button" onclick="${onClickAttr}" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();${onClickAttr};}"` : '';
+      return `
+        <g class="svg-node" ${clickAttr}>
+          <rect x="${x}" y="${y}" width="${w}" height="${h}" class="node-box ${boxCls || ''}" />
+          <text x="${cx}" y="${line2 ? cy - 2 : cy + 4}" text-anchor="middle" class="svg-text">${line1}</text>
+          ${line2 ? `<text x="${cx}" y="${cy + 12}" text-anchor="middle" class="svg-mono">${line2}</text>` : ''}
+        </g>
+      `;
+    }
+
+    function drawBasicCircle(cx, cy, r, title, probSvg, boxCls, onClickAttr) {
+      const clickAttr = onClickAttr ? `tabindex="0" role="button" onclick="${onClickAttr}" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();${onClickAttr};}"` : '';
+      return `
+        <g class="svg-node" ${clickAttr}>
+          <circle cx="${cx}" cy="${cy}" r="${r}" class="node-box ${boxCls || ''}" />
+          <text x="${cx}" y="${cy + 4}" text-anchor="middle" class="svg-text">${title}</text>
+          ${probSvg ? `<text x="${cx}" y="${cy + r + 14}" text-anchor="middle" class="svg-mono">${probSvg}</text>` : ''}
+        </g>
+      `;
+    }
+
+    /* =========================================================
+       SECCIÓN 1: SIMULADOR SERIE (OR) VS PARALELO (AND)
+       ========================================================= */
+    const simState = { faultA: false, faultB: false };
+
+    function toggleSimFault(block) {
+      if (block === 'A') simState.faultA = !simState.faultA;
+      if (block === 'B') simState.faultB = !simState.faultB;
+      renderSimSection();
+    }
+
+    function resetSimFaults() {
+      simState.faultA = false;
+      simState.faultB = false;
+      renderSimSection();
+    }
+
+    function renderSimSection() {
+      const fA = simState.faultA;
+      const fB = simState.faultB;
+      const serieFailed = fA || fB;
+      const paraleloFailed = fA && fB;
+
+      const serieSvg = `
+        <svg viewBox="0 0 460 270" aria-label="Comparación esquema en serie y puerta OR">
+          <text x="12" y="18" class="svg-mono">ESQUEMA FÍSICO EN SERIE</text>
+          <line x1="28" y1="54" x2="90" y2="54" class="wire ${fA ? 'wire--fault' : 'wire--ok'}" />
+          <line x1="200" y1="54" x2="260" y2="54" class="wire ${(fA || fB) ? 'wire--fault' : 'wire--ok'}" />
+          <line x1="370" y1="54" x2="432" y2="54" class="wire ${serieFailed ? 'wire--fault' : 'wire--ok'}" />
+          <text x="18" y="46" class="svg-mono">IN</text>
+          <text x="412" y="46" class="svg-mono">OUT</text>
+          ${drawEventRect(145, 54, 110, 38, 'Bloque A', fA ? 'AVERIADO' : 'OPERATIVO', fA ? 'node-box--fault' : 'node-box--ok', `toggleSimFault('A')`)}
+          ${drawEventRect(315, 54, 110, 38, 'Bloque B', fB ? 'AVERIADO' : 'OPERATIVO', fB ? 'node-box--fault' : 'node-box--ok', `toggleSimFault('B')`)}
+
+          <line x1="12" y1="98" x2="448" y2="98" stroke="var(--outline-variant)" stroke-width="1" />
+          <text x="12" y="116" class="svg-mono">ÁRBOL DE FALLOS EQUIVALENTE (PUERTA OR)</text>
+
+          ${drawEventRect(230, 138, 180, 34, 'Fallo de función', serieFailed ? 'EVENTO ACTIVO' : 'SIN FALLO', serieFailed ? 'node-box--fault' : 'node-box--ok', '')}
+          <line x1="230" y1="155" x2="230" y2="174" class="wire ${serieFailed ? 'wire--fault' : ''}" />
+          ${drawOrGate(230, 194, serieFailed ? 'gate-shape--or' : 'gate-shape--or', 'OR')}
+          <path d="M 220 206 V 222 H 145 V 226" class="wire ${fA ? 'wire--fault' : ''}" />
+          <path d="M 240 206 V 222 H 315 V 226" class="wire ${fB ? 'wire--fault' : ''}" />
+          ${drawBasicCircle(145, 245, 19, 'Fallo A', '', fA ? 'node-box--fault' : 'node-box--ok', `toggleSimFault('A')`)}
+          ${drawBasicCircle(315, 245, 19, 'Fallo B', '', fB ? 'node-box--fault' : 'node-box--ok', `toggleSimFault('B')`)}
+        </svg>
+      `;
+
+      const parSvg = `
+        <svg viewBox="0 0 460 270" aria-label="Comparación esquema en paralelo y puerta AND">
+          <text x="12" y="18" class="svg-mono">ESQUEMA FÍSICO EN PARALELO</text>
+          <path d="M 28 54 H 75 V 36 H 175" class="wire ${fA ? 'wire--fault' : 'wire--ok'}" />
+          <path d="M 285 36 H 385 V 54 H 432" class="wire ${fA ? 'wire--fault' : 'wire--ok'}" />
+          <path d="M 28 54 H 75 V 74 H 175" class="wire ${fB ? 'wire--fault' : 'wire--ok'}" />
+          <path d="M 285 74 H 385 V 54 H 432" class="wire ${fB ? 'wire--fault' : 'wire--ok'}" />
+          <text x="18" y="46" class="svg-mono">IN</text>
+          <text x="412" y="46" class="svg-mono">OUT</text>
+          ${drawEventRect(230, 36, 110, 28, 'Rama A', fA ? 'AVERIADA' : 'ACTIVA', fA ? 'node-box--fault' : 'node-box--ok', `toggleSimFault('A')`)}
+          ${drawEventRect(230, 74, 110, 28, 'Rama B', fB ? 'AVERIADA' : 'ACTIVA', fB ? 'node-box--fault' : 'node-box--ok', `toggleSimFault('B')`)}
+
+          <line x1="12" y1="98" x2="448" y2="98" stroke="var(--outline-variant)" stroke-width="1" />
+          <text x="12" y="116" class="svg-mono">ÁRBOL DE FALLOS EQUIVALENTE (PUERTA AND)</text>
+
+          ${drawEventRect(230, 138, 180, 34, 'Pérdida total', paraleloFailed ? 'EVENTO ACTIVO' : 'RESPALDADA', paraleloFailed ? 'node-box--fault' : 'node-box--ok', '')}
+          <line x1="230" y1="155" x2="230" y2="174" class="wire ${paraleloFailed ? 'wire--fault' : ''}" />
+          ${drawAndGate(230, 194, paraleloFailed ? 'gate-shape--or' : 'gate-shape--and', 'AND')}
+          <path d="M 220 210 V 222 H 145 V 226" class="wire ${fA ? 'wire--fault' : ''}" />
+          <path d="M 240 210 V 222 H 315 V 226" class="wire ${fB ? 'wire--fault' : ''}" />
+          ${drawBasicCircle(145, 245, 19, 'Fallo A', '', fA ? 'node-box--fault' : 'node-box--ok', `toggleSimFault('A')`)}
+          ${drawBasicCircle(315, 245, 19, 'Fallo B', '', fB ? 'node-box--fault' : 'node-box--ok', `toggleSimFault('B')`)}
+        </svg>
+      `;
+
+      const serieStage = document.getElementById('svg-serie-stage');
+      const parStage = document.getElementById('svg-paralelo-stage');
+      if (serieStage) serieStage.innerHTML = serieSvg;
+      if (parStage) parStage.innerHTML = parSvg;
+
+      const badgeSerie = document.getElementById('badge-serie');
+      const badgePar = document.getElementById('badge-paralelo');
+      if (badgeSerie) {
+        badgeSerie.className = `tag ${serieFailed ? 'tag--error' : 'tag--positive'}`;
+        badgeSerie.textContent = serieFailed ? 'Fallo catastrófico' : 'Operativo';
+      }
+      if (badgePar) {
+        badgePar.className = `tag ${paraleloFailed ? 'tag--error' : 'tag--positive'}`;
+        badgePar.textContent = paraleloFailed ? 'Fallo catastrófico' : (fA || fB ? 'Degradado (1 rama viva)' : 'Operativo');
+      }
+
+      const diagSerie = document.getElementById('diag-serie-text');
+      const diagPar = document.getElementById('diag-paralelo-text');
+      if (diagSerie) {
+        diagSerie.innerHTML = `
+          <strong>Traducción:</strong> Como $A$ y $B$ están en serie, basta con que falle uno para interrumpir el camino. Por eso el árbol usa una puerta <code>OR</code>:
+          $$P_{\\text{serie}} = P(A \\cup B) \\approx P_A + P_B$$
+          <span style="color: var(--on-surface-variant); font-size: 0.9375rem;">
+            ${serieFailed ? `Fallo activado: con al menos un bloque averiado, la salida queda cortada.` : `Pulsa sobre el bloque A o el bloque B para comprobar cómo un único fallo basta para activar la puerta OR.`}
+          </span>
+        `;
+        renderMath(diagSerie);
+      }
+      if (diagPar) {
+        diagPar.innerHTML = `
+          <strong>Traducción:</strong> Al haber redundancia paralela, el flujo sobrevive mientras quede una rama sana. La pérdida total exige el fallo simultáneo mediante una puerta <code>AND</code>:
+          $$P_{\\text{paralelo}} = P(A \\cap B) = P_A \\cdot P_B$$
+          <span style="color: var(--on-surface-variant); font-size: 0.9375rem;">
+            ${paraleloFailed ? `Ambas ramas han fallado a la vez: la puerta AND dispara el Evento Tope.` : (fA || fB ? `Una rama ha caído, pero la otra sostiene el sistema; la puerta AND sigue bloqueada.` : `Prueba a averiar solo una rama: verás que el Evento Tope permanece protegido.`)}
+          </span>
+        `;
+        renderMath(diagPar);
+      }
+    }
+
+    /* =========================================================
+       SECCIÓN 2: MÉTODO EN 4 PASOS
+       ========================================================= */
+    let currentMethodStep = 1;
+
+    const methodStepsData = [
+      {
+        title: `Paso 1 · Del propósito del esquema al Evento Tope`,
+        explain: `<strong>Qué haces primero:</strong> Lee el esquema e identifica qué salida crítica no puede perderse. Ese suceso negativo se coloca en el rectángulo superior del árbol como <strong>Evento Tope</strong>, junto con su requisito normativo de certificación ($P_{\\text{top}} \\le 1{,}0 \\times 10^{-9}$). Todavía no dibujes puertas hasta tener claro qué significa que el esquema «falle».`
+      },
+      {
+        title: `Paso 2 · Detectar redundancias paralelas (puerta AND)`,
+        explain: `<strong>Qué buscas en el esquema:</strong> Trayectorias paralelas capaces de alimentar la carga de forma independiente (por ejemplo, Canal 1 y Canal 2). Como deben perderse <em>todas</em> a la vez para que ocurra el Evento Tope, bajo el Evento Tope colocas una <strong>puerta <code>AND</code></strong> que reúne el fallo de cada rama.`
+      },
+      {
+        title: `Paso 3 · Detectar dependencias en serie y SPOF (puerta OR)`,
+        explain: `<strong>Qué buscas dentro de cada rama:</strong> Dentro de cada canal paralelo hay bloques encadenados en serie (como Bomba + Válvula, o Generador + Controlador). Si falla cualquiera de ellos, cae todo ese canal. Por eso cada rama serie se encapsula bajo un evento intermedio unido a una <strong>puerta <code>OR</code></strong>. Si además existiera un elemento único fuera de las ramas, se uniría arriba con otra puerta <code>OR</code>.`
+      },
+      {
+        title: `Paso 4 · Mapear bloques físicos a eventos básicos ($P_i$)`,
+        explain: `<strong>Cierre de la traducción:</strong> Cada bloque indivisible del esquema físico pasa a ser un <strong>círculo (evento básico)</strong> en la base del árbol con su etiqueta y su probabilidad de fallo ($P_1, P_2, P_3, P_4$). Con el árbol ya construido, la evaluación numérica es inmediata: $P_{\\text{top}} \\approx (P_1 + P_2)\\cdot(P_3 + P_4)$.`
+      }
+    ];
+
+    function setMethodStep(step) {
+      currentMethodStep = step;
+      for (let i = 1; i <= 4; i++) {
+        const btn = document.getElementById(`step-btn-${i}`);
+        if (btn) btn.classList.toggle('is-active', i === step);
+      }
+      renderMethodWalkthrough();
+    }
+
+    function nextMethodStep() {
+      const next = currentMethodStep >= 4 ? 1 : currentMethodStep + 1;
+      setMethodStep(next);
+    }
+
+    function renderMethodWalkthrough() {
+      const s = currentMethodStep;
+      const data = methodStepsData[s - 1];
+      const titleEl = document.getElementById('method-stage-title');
+      const explainEl = document.getElementById('method-explain');
+      const stageEl = document.getElementById('method-svg-stage');
+      if (titleEl) titleEl.textContent = data.title;
+      if (explainEl) {
+        explainEl.innerHTML = data.explain;
+        renderMath(explainEl);
+      }
+
+      const hiTop = s === 1 ? 'node-box--selected' : '';
+      const hiAnd = s === 2 ? 'gate-shape--selected' : '';
+      const hiBranch = s === 3 ? 'node-box--selected' : '';
+      const hiLeaf = s === 4 ? 'node-box--selected' : '';
+
+      const svg = `
+        <svg viewBox="0 0 560 360" aria-label="Construcción progresiva del árbol de fallos en 4 pasos">
+          <!-- Esquema de referencia arriba -->
+          <text x="16" y="18" class="svg-mono">1. ESQUEMA DE PARTIDA (2 CANALES SERIE EN PARALELO)</text>
+          <path d="M 35 66 H 78 V 44 H 125" class="wire" />
+          <line x1="215" y1="44" x2="245" y2="44" class="wire" />
+          <path d="M 335 44 H 410 V 66 H 460" class="wire" />
+          <path d="M 35 66 H 78 V 88 H 125" class="wire" />
+          <line x1="215" y1="88" x2="245" y2="88" class="wire" />
+          <path d="M 335 88 H 410 V 66 H 460" class="wire" />
+
+          ${drawEventRect(170, 44, 90, 26, 'Bloque A1', svgSub('P', '1'), s >= 3 ? hiLeaf || hiBranch : '', '')}
+          ${drawEventRect(290, 44, 90, 26, 'Bloque B1', svgSub('P', '2'), s >= 3 ? hiLeaf || hiBranch : '', '')}
+          ${drawEventRect(170, 88, 90, 26, 'Bloque A2', svgSub('P', '3'), s >= 3 ? hiLeaf || hiBranch : '', '')}
+          ${drawEventRect(290, 88, 90, 26, 'Bloque B2', svgSub('P', '4'), s >= 3 ? hiLeaf || hiBranch : '', '')}
+          ${drawEventRect(500, 66, 80, 36, 'CARGA', 'Crítica', s === 1 ? 'node-box--selected' : '', '')}
+
+          <line x1="16" y1="116" x2="544" y2="116" stroke="var(--outline-variant)" stroke-width="1" />
+          <text x="16" y="134" class="svg-mono">2. ÁRBOL RESULTANTE (HASTA PASO ${s})</text>
+
+          <!-- Nivel 1: Evento Tope -->
+          ${drawEventRect(280, 160, 210, 32, 'EVENTO TOPE: Pérdida carga', `Objetivo: P ≤ ${svgSci('1,0', '-9')}`, hiTop, '')}
+
+          <!-- Nivel 2: Puerta AND (visible desde paso 2) -->
+          ${s >= 2 ? `
+            <line x1="280" y1="176" x2="280" y2="192" class="wire" />
+            ${drawAndGate(280, 210, `gate-shape--and ${hiAnd}`, 'AND')}
+            <path d="M 268 226 V 238 H 160 V 248" class="wire" />
+            <path d="M 292 226 V 238 H 400 V 248" class="wire" />
+            ${drawEventRect(160, 264, 150, 30, 'Fallo Canal 1', '', s === 2 ? 'node-box--selected' : (s === 3 ? 'node-box--selected' : ''), '')}
+            ${drawEventRect(400, 264, 150, 30, 'Fallo Canal 2', '', s === 2 ? 'node-box--selected' : (s === 3 ? 'node-box--selected' : ''), '')}
+          ` : `<text x="280" y="235" text-anchor="middle" class="svg-mono">[Avanza al Paso 2 para detectar la puerta AND de redundancia]</text>`}
+
+          <!-- Nivel 3: Puertas OR por canal (visible desde paso 3) -->
+          ${s >= 3 ? `
+            <line x1="160" y1="279" x2="160" y2="290" class="wire" />
+            <line x1="400" y1="279" x2="400" y2="290" class="wire" />
+            ${drawOrGate(160, 304, `gate-shape--or ${s === 3 ? 'gate-shape--selected' : ''}`, 'OR')}
+            ${drawOrGate(400, 304, `gate-shape--or ${s === 3 ? 'gate-shape--selected' : ''}`, 'OR')}
+          ` : ''}
+
+          <!-- Nivel 4: Eventos básicos (visible en paso 4) -->
+          ${s >= 4 ? `
+            <path d="M 148 318 V 326 H 95 V 330" class="wire" />
+            <path d="M 172 318 V 326 H 225 V 330" class="wire" />
+            <path d="M 388 318 V 326 H 335 V 330" class="wire" />
+            <path d="M 412 318 V 326 H 465 V 330" class="wire" />
+            ${drawBasicCircle(95, 344, 15, 'A1', '', hiLeaf, '')}
+            ${drawBasicCircle(225, 344, 15, 'B1', '', hiLeaf, '')}
+            ${drawBasicCircle(335, 344, 15, 'A2', '', hiLeaf, '')}
+            ${drawBasicCircle(465, 344, 15, 'B2', '', hiLeaf, '')}
+          ` : ''}
+        </svg>
+      `;
+      if (stageEl) stageEl.innerHTML = svg;
+    }
+
+    /* =========================================================
+       SECCIÓN 3: CASO DOCUMENTADO COMPLETO (2 GEN + 2 GCU + BUSES + RAT)
+       ========================================================= */
+    const caseState = {
+      hasRat: true,
+      hasSpof: false,
+      includeBusProb: false,
+      selectedId: 'top'
+    };
+
+    function toggleCaseOption(opt) {
+      if (opt === 'rat') caseState.hasRat = !caseState.hasRat;
+      if (opt === 'spof') caseState.hasSpof = !caseState.hasSpof;
+      if (opt === 'busp') caseState.includeBusProb = !caseState.includeBusProb;
+
+      const btnRat = document.getElementById('case-btn-rat');
+      const btnSpof = document.getElementById('case-btn-spof');
+      const btnBusp = document.getElementById('case-btn-busp');
+      if (btnRat) {
+        btnRat.className = `btn ${caseState.hasRat ? 'btn--active' : 'btn--ghost'}`;
+      }
+      if (btnSpof) {
+        btnSpof.className = `btn ${caseState.hasSpof ? 'btn--active' : 'btn--ghost'}`;
+      }
+      if (btnBusp) {
+        btnBusp.className = `btn ${caseState.includeBusProb ? 'btn--active' : 'btn--ghost'}`;
+      }
+      renderCaseStudy();
+    }
+
+    function selectCaseNode(id) {
+      caseState.selectedId = id;
+      renderCaseStudy();
+    }
+
+    function formatSciLatex(val) {
+      if (val === 0) return '0';
+      const exp = Math.floor(Math.log10(Math.abs(val)));
+      const mant = val / Math.pow(10, exp);
+      const mantStr = mant.toFixed(2).replace('.', ',');
+      return `${mantStr} \\times 10^{${exp}}`;
+    }
+
+    function renderCaseStudy() {
+      const pGen = 5.0e-4;
+      const pGcu = 2.0e-4;
+      const pBus = caseState.includeBusProb ? 1.0e-4 : 0;
+      const pRat = 1.0e-3;
+      const pSpof = 1.0e-5;
+
+      const pChannel = pGen + pGcu + pBus;
+      let pRedundant = pChannel * pChannel;
+      if (caseState.hasRat) pRedundant *= pRat;
+      const pTotal = caseState.hasSpof ? (pRedundant + pSpof) : pRedundant;
+      const compliant = pTotal <= 1.0e-9;
+
+      const sel = caseState.selectedId;
+      const schemStage = document.getElementById('case-schematic-stage');
+      const treeStage = document.getElementById('case-tree-stage');
+
+      // Esquema físico SVG
+      const schemSvg = `
+        <svg viewBox="0 0 540 360" aria-label="Esquema funcional del sistema de potencia eléctrica">
+          <text x="14" y="20" class="svg-mono">SISTEMA DE POTENCIA ELÉCTRICA (ARQUITECTURA 2 CANALES${caseState.hasRat ? ' + RAT' : ''})</text>
+
+          <!-- Canal 1 -->
+          <path d="M 24 85 H 44" class="wire" />
+          <line x1="144" y1="85" x2="168" y2="85" class="wire" />
+          <line x1="268" y1="85" x2="292" y2="85" class="wire" />
+          <path d="M 382 85 H 416 V 175 H ${caseState.hasSpof ? '432' : '454'}" class="wire" />
+          ${drawEventRect(94, 85, 100, 42, 'GEN 1', svgSci('5,0', '-4'), sel === 'gen1' ? 'node-box--selected' : '', `selectCaseNode('gen1')`)}
+          ${drawEventRect(218, 85, 100, 42, 'GCU 1', svgSci('2,0', '-4'), sel === 'gcu1' ? 'node-box--selected' : '', `selectCaseNode('gcu1')`)}
+          ${drawEventRect(337, 85, 90, 42, 'BUS 1', caseState.includeBusProb ? svgSci('1,0', '-4') : 'Ideal', sel === 'bus1' ? 'node-box--selected' : '', `selectCaseNode('bus1')`)}
+
+          <!-- Canal 2 -->
+          <path d="M 24 175 H 44" class="wire" />
+          <line x1="144" y1="175" x2="168" y2="175" class="wire" />
+          <line x1="268" y1="175" x2="292" y2="175" class="wire" />
+          <path d="M 382 175 H ${caseState.hasSpof ? '432' : '454'}" class="wire" />
+          ${drawEventRect(94, 175, 100, 42, 'GEN 2', svgSci('5,0', '-4'), sel === 'gen2' ? 'node-box--selected' : '', `selectCaseNode('gen2')`)}
+          ${drawEventRect(218, 175, 100, 42, 'GCU 2', svgSci('2,0', '-4'), sel === 'gcu2' ? 'node-box--selected' : '', `selectCaseNode('gcu2')`)}
+          ${drawEventRect(337, 175, 90, 42, 'BUS 2', caseState.includeBusProb ? svgSci('1,0', '-4') : 'Ideal', sel === 'bus2' ? 'node-box--selected' : '', `selectCaseNode('bus2')`)}
+
+          <!-- RAT -->
+          ${caseState.hasRat ? `
+            <path d="M 24 265 H 140" class="wire" />
+            <path d="M 290 265 H 416 V 175" class="wire" />
+            ${drawEventRect(215, 265, 150, 42, 'RAT (Emergencia)', svgSci('1,0', '-3'), sel === 'rat' ? 'node-box--selected' : '', `selectCaseNode('rat')`)}
+          ` : `
+            <rect x="140" y="244" width="150" height="42" class="node-box node-box--muted" />
+            <text x="215" y="264" text-anchor="middle" class="svg-mono">RAT DESACTIVADA</text>
+            <text x="215" y="278" text-anchor="middle" class="svg-mono">(Solo 2 canales)</text>
+          `}
+
+          <!-- SPOF o Carga -->
+          ${caseState.hasSpof ? `
+            ${drawEventRect(475, 175, 86, 48, 'BUS ÚNICO', svgSci('1,0', '-5'), `node-box--fault ${sel === 'spof' ? 'node-box--selected' : ''}`, `selectCaseNode('spof')`)}
+            <text x="475" y="216" text-anchor="middle" class="svg-mono">SPOF</text>
+          ` : `
+            ${drawEventRect(492, 175, 76, 48, 'CARGA', 'Crítica', sel === 'top' ? 'node-box--selected' : '', `selectCaseNode('top')`)}
+          `}
+
+          <!-- Leyenda estructural -->
+          <text x="14" y="328" class="svg-mono">• Dentro de cada canal (GEN → GCU → BUS): serie física ⇒ puerta OR</text>
+          <text x="14" y="346" class="svg-mono">• Entre canales paralelos (Canal 1 ∥ Canal 2${caseState.hasRat ? ' ∥ RAT' : ''}): redundancia ⇒ puerta AND</text>
+        </svg>
+      `;
+
+      // Árbol de fallos SVG
+      const topGateY = caseState.hasSpof ? 88 : 88;
+      const andCenterX = caseState.hasSpof ? 210 : 270;
+      const andY = caseState.hasSpof ? 156 : 104;
+
+      const treeSvg = `
+        <svg viewBox="0 0 540 360" aria-label="Árbol de fallos del sistema de potencia eléctrica">
+          <text x="14" y="20" class="svg-mono">ÁRBOL DE FALLOS LÓGICO</text>
+          ${drawEventRect(270, 48, 260, 32, 'EVENTO TOPE: Pérdida total potencia', compliant ? `P ≤ ${svgSci('1,0', '-9')} (CUMPLE)` : `P > ${svgSci('1,0', '-9')} (NO CUMPLE)`, `${compliant ? '' : 'node-box--fault'} ${sel === 'top' ? 'node-box--selected' : ''}`, `selectCaseNode('top')`)}
+
+          ${caseState.hasSpof ? `
+            <line x1="270" y1="64" x2="270" y2="74" class="wire" />
+            <g class="svg-node" tabindex="0" role="button" onclick="selectCaseNode('spof_gate')">
+              ${drawOrGate(270, 92, `gate-shape--or ${sel === 'spof_gate' ? 'gate-shape--selected' : ''}`, 'OR')}
+            </g>
+            <path d="M 258 106 V 118 H 190 V 134" class="wire" />
+            <path d="M 282 106 V 118 H 450 V 142" class="wire wire--fault" />
+            ${drawBasicCircle(450, 166, 22, 'Bus único', svgSci('1,0', '-5'), `node-box--fault ${sel === 'spof' ? 'node-box--selected' : ''}`, `selectCaseNode('spof')`)}
+            <g class="svg-node" tabindex="0" role="button" onclick="selectCaseNode('and_main')">
+              ${drawAndGate(190, 152, `gate-shape--and ${sel === 'and_main' ? 'gate-shape--selected' : ''}`, 'AND')}
+            </g>
+            <path d="M 176 168 V 184 H 88 V 198" class="wire" />
+            <path d="M 190 168 V 184 H 248 V 198" class="wire" />
+            ${caseState.hasRat ? `<path d="M 204 168 V 184 H 368 V 206" class="wire" />` : ''}
+            ${drawEventRect(88, 214, 112, 28, 'Fallo Canal 1', '', sel === 'ch1' ? 'node-box--selected' : '', `selectCaseNode('ch1')`)}
+            ${drawEventRect(248, 214, 112, 28, 'Fallo Canal 2', '', sel === 'ch2' ? 'node-box--selected' : '', `selectCaseNode('ch2')`)}
+            ${caseState.hasRat ? drawBasicCircle(368, 228, 22, 'RAT', svgSci('1,0', '-3'), sel === 'rat' ? 'node-box--selected' : '', `selectCaseNode('rat')`) : ''}
+
+            <line x1="88" y1="228" x2="88" y2="242" class="wire" />
+            <line x1="248" y1="228" x2="248" y2="242" class="wire" />
+            <g class="svg-node" tabindex="0" role="button" onclick="selectCaseNode('ch1')">
+              ${drawOrGate(88, 260, `gate-shape--or ${sel === 'ch1' ? 'gate-shape--selected' : ''}`, 'OR')}
+            </g>
+            <g class="svg-node" tabindex="0" role="button" onclick="selectCaseNode('ch2')">
+              ${drawOrGate(248, 260, `gate-shape--or ${sel === 'ch2' ? 'gate-shape--selected' : ''}`, 'OR')}
+            </g>
+            <path d="M 76 274 V 288 H 44 V 300" class="wire" />
+            <path d="M 100 274 V 288 H 132 V 300" class="wire" />
+            <path d="M 236 274 V 288 H 206 V 300" class="wire" />
+            <path d="M 260 274 V 288 H 294 V 300" class="wire" />
+            ${drawBasicCircle(44, 318, 17, 'GEN1', svgSci('5,0', '-4'), sel === 'gen1' ? 'node-box--selected' : '', `selectCaseNode('gen1')`)}
+            ${drawBasicCircle(132, 318, 17, 'GCU1', svgSci('2,0', '-4'), sel === 'gcu1' ? 'node-box--selected' : '', `selectCaseNode('gcu1')`)}
+            ${drawBasicCircle(206, 318, 17, 'GEN2', svgSci('5,0', '-4'), sel === 'gen2' ? 'node-box--selected' : '', `selectCaseNode('gen2')`)}
+            ${drawBasicCircle(294, 318, 17, 'GCU2', svgSci('2,0', '-4'), sel === 'gcu2' ? 'node-box--selected' : '', `selectCaseNode('gcu2')`)}
+          ` : `
+            <line x1="270" y1="64" x2="270" y2="82" class="wire" />
+            <g class="svg-node" tabindex="0" role="button" onclick="selectCaseNode('and_main')">
+              ${drawAndGate(270, 100, `gate-shape--and ${sel === 'and_main' ? 'gate-shape--selected' : ''}`, 'AND')}
+            </g>
+            <path d="M 256 116 V 134 H 110 V 150" class="wire" />
+            <path d="M 270 116 V 134 H 310 V 150" class="wire" />
+            ${caseState.hasRat ? `<path d="M 284 116 V 134 H 460 V 154" class="wire" />` : ''}
+
+            ${drawEventRect(110, 166, 130, 30, 'Fallo Canal 1', '', sel === 'ch1' ? 'node-box--selected' : '', `selectCaseNode('ch1')`)}
+            ${drawEventRect(310, 166, 130, 30, 'Fallo Canal 2', '', sel === 'ch2' ? 'node-box--selected' : '', `selectCaseNode('ch2')`)}
+            ${caseState.hasRat ? drawBasicCircle(460, 178, 22, 'RAT', svgSci('1,0', '-3'), sel === 'rat' ? 'node-box--selected' : '', `selectCaseNode('rat')`) : ''}
+
+            <line x1="110" y1="181" x2="110" y2="198" class="wire" />
+            <line x1="310" y1="181" x2="310" y2="198" class="wire" />
+            <g class="svg-node" tabindex="0" role="button" onclick="selectCaseNode('ch1')">
+              ${drawOrGate(110, 216, `gate-shape--or ${sel === 'ch1' ? 'gate-shape--selected' : ''}`, 'OR')}
+            </g>
+            <g class="svg-node" tabindex="0" role="button" onclick="selectCaseNode('ch2')">
+              ${drawOrGate(310, 216, `gate-shape--or ${sel === 'ch2' ? 'gate-shape--selected' : ''}`, 'OR')}
+            </g>
+
+            <path d="M 98 230 V 248 H 50 V 264" class="wire" />
+            <path d="M ${caseState.includeBusProb ? '110' : '122'} 230 V 248 H ${caseState.includeBusProb ? '110' : '168'} V 264" class="wire" />
+            ${caseState.includeBusProb ? `<path d="M 122 230 V 248 H 170 V 264" class="wire" />` : ''}
+
+            <path d="M 298 230 V 248 H 250 V 264" class="wire" />
+            <path d="M ${caseState.includeBusProb ? '310' : '322'} 230 V 248 H ${caseState.includeBusProb ? '310' : '368'} V 264" class="wire" />
+            ${caseState.includeBusProb ? `<path d="M 322 230 V 248 H 370 V 264" class="wire" />` : ''}
+
+            ${drawBasicCircle(50, 284, 19, 'GEN 1', svgSci('5,0', '-4'), sel === 'gen1' ? 'node-box--selected' : '', `selectCaseNode('gen1')`)}
+            ${drawBasicCircle(caseState.includeBusProb ? 110 : 168, 284, 19, 'GCU 1', svgSci('2,0', '-4'), sel === 'gcu1' ? 'node-box--selected' : '', `selectCaseNode('gcu1')`)}
+            ${caseState.includeBusProb ? drawBasicCircle(170, 284, 19, 'BUS 1', svgSci('1,0', '-4'), sel === 'bus1' ? 'node-box--selected' : '', `selectCaseNode('bus1')`) : ''}
+
+            ${drawBasicCircle(250, 284, 19, 'GEN 2', svgSci('5,0', '-4'), sel === 'gen2' ? 'node-box--selected' : '', `selectCaseNode('gen2')`)}
+            ${drawBasicCircle(caseState.includeBusProb ? 310 : 368, 284, 19, 'GCU 2', svgSci('2,0', '-4'), sel === 'gcu2' ? 'node-box--selected' : '', `selectCaseNode('gcu2')`)}
+            ${caseState.includeBusProb ? drawBasicCircle(370, 284, 19, 'BUS 2', svgSci('1,0', '-4'), sel === 'bus2' ? 'node-box--selected' : '', `selectCaseNode('bus2')`) : ''}
+          `}
+        </svg>
+      `;
+
+      if (schemStage) schemStage.innerHTML = schemSvg;
+      if (treeStage) treeStage.innerHTML = treeSvg;
+
+      const compTag = document.getElementById('case-compliance-tag');
+      if (compTag) {
+        compTag.className = `tag ${compliant ? 'tag--positive' : 'tag--error'}`;
+        compTag.innerHTML = compliant ? `Cumple ($P_{\\text{total}} \\le 10^{-9}$)` : `Supera el límite ($P_{\\text{total}} > 10^{-9}$)`;
+        renderMath(compTag);
+      }
+
+      const inspectorTexts = {
+        top: `<strong>Evento Tope — Pérdida total de potencia eléctrica embarcada:</strong> Representa el suceso catastrófico. Según la normativa aeronáutica del curso, su probabilidad debe satisfacer $P_{\\text{total}} \\le 1{,}0 \\times 10^{-9}$.`,
+        and_main: `<strong>Puerta AND principal — Redundancia entre ramas independientes:</strong> En el esquema existen canales paralelos capaces de alimentar la aeronave. Para perder toda la potencia han de fallar simultáneamente Canal 1, Canal 2${caseState.hasRat ? ' y la RAT de emergencia' : ''}.`,
+        spof_gate: `<strong>Puerta OR añadida por el SPOF:</strong> Al introducir un bus único común aguas abajo, la redundancia queda por debajo de una puerta <code>OR</code>: basta que falle ese bus único ($P_{\\text{SPOF}} = 1{,}0 \\times 10^{-5}$) para perder toda la carga aunque los generadores sigan sanos.`,
+        spof: `<strong>Bus único común (SPOF):</strong> Punto único de fallo. Su probabilidad ($1{,}0 \\times 10^{-5}$) domina por varios órdenes de magnitud sobre la parte redundante e invalida el cumplimiento normativo.`,
+        ch1: `<strong>Subárbol Canal 1 (puerta OR):</strong> Dentro del Canal 1, el generador y la GCU${caseState.includeBusProb ? ' y el Bus 1' : ''} están funcionalmente en serie. Si cae cualquiera, el Canal 1 deja de suministrar potencia: $P_{\\text{canal 1}} \\approx P_{\\text{gen}} + P_{\\text{GCU}}${caseState.includeBusProb ? ' + P_{\\text{bus}}' : ''}$.`,
+        ch2: `<strong>Subárbol Canal 2 (puerta OR):</strong> Simétrico al Canal 1. Mapea sus componentes en serie a eventos básicos bajo una puerta <code>OR</code>.`,
+        gen1: `<strong>Evento básico GEN 1:</strong> Generador eléctrico principal del canal 1. Se traslada al árbol como hoja circular con $P_{\\text{gen}} = 5{,}0 \\times 10^{-4}$.`,
+        gen2: `<strong>Evento básico GEN 2:</strong> Generador eléctrico principal del canal 2 con $P_{\\text{gen}} = 5{,}0 \\times 10^{-4}$.`,
+        gcu1: `<strong>Evento básico GCU 1:</strong> Unidad de control y protección del generador 1 ($P_{\\text{GCU}} = 2{,}0 \\times 10^{-4}$). Como gobierna al generador 1, está en serie funcional con él $\\rightarrow$ puerta <code>OR</code>.`,
+        gcu2: `<strong>Evento básico GCU 2:</strong> Unidad de control del generador 2 ($P_{\\text{GCU}} = 2{,}0 \\times 10^{-4}$).`,
+        bus1: `<strong>Bus principal 1:</strong> ${caseState.includeBusProb ? 'Modelado explícitamente en serie con el canal 1 ($P_{\\text{bus}} = 1{,}0 \\times 10^{-4}$).' : 'En el enunciado base de apuntes, los dos buses principales se consideran ideales sin tasa asignada; si en un examen se diera $P_{\\text{bus}}$, entraría en la puerta OR de cada canal.'}`,
+        bus2: `<strong>Bus principal 2:</strong> ${caseState.includeBusProb ? 'Modelado explícitamente en serie con el canal 2 ($P_{\\text{bus}} = 1{,}0 \\times 10^{-4}$).' : 'Simétrico al Bus 1; en serie dentro de su canal.'}`,
+        rat: `<strong>Evento básico RAT (Ram Air Turbine):</strong> Sistema de emergencia independiente con $P_{\\text{RAT}} = 1{,}0 \\times 10^{-3}$. Al actuar como respaldo paralelo frente a los dos canales principales, entra directamente en la puerta <code>AND</code> superior.`
+      };
+
+      const inspectorEl = document.getElementById('case-inspector');
+      if (inspectorEl) {
+        inspectorEl.className = `notice ${compliant ? 'notice--positive' : 'notice--error'}`;
+        inspectorEl.innerHTML = `
+          <div class="notice-title">Inspector lógico del nodo seleccionado</div>
+          <p class="prose">${inspectorTexts[sel] || inspectorTexts.top}</p>
+        `;
+        renderMath(inspectorEl);
+      }
+
+      const mathSummaryEl = document.getElementById('case-math-summary');
+      if (mathSummaryEl) {
+        const chFormula = caseState.includeBusProb
+          ? `P_{\\text{canal}} \\approx P_{\\text{gen}} + P_{\\text{GCU}} + P_{\\text{bus}} = ${formatSciLatex(pChannel)}`
+          : `P_{\\text{canal}} \\approx P_{\\text{gen}} + P_{\\text{GCU}} = 5{,}0 \\times 10^{-4} + 2{,}0 \\times 10^{-4} = 7{,}0 \\times 10^{-4}`;
+        const topFormula = caseState.hasSpof
+          ? `P_{\\text{total}} \\approx P_{\\text{SPOF}} + ${caseState.hasRat ? '(P_{\\text{canal}})^2 \\cdot P_{\\text{RAT}}' : '(P_{\\text{canal}})^2'} = ${formatSciLatex(pTotal)}`
+          : `P_{\\text{total}} = ${caseState.hasRat ? '(P_{\\text{canal}})^2 \\cdot P_{\\text{RAT}}' : '(P_{\\text{canal}})^2'} = ${formatSciLatex(pTotal)}`;
+
+        mathSummaryEl.innerHTML = `
+          <span class="label-mono">Comprobación simbólica y numérica derivada del árbol</span>
+          $$${chFormula}$$
+          $$${topFormula} \\; ${compliant ? '\\le' : '>'} \\; 1{,}0 \\times 10^{-9} \\quad \\text{(${compliant ? 'CUMPLE NORMATIVA' : 'INCUMPLE NORMATIVA'})}$$
+        `;
+        renderMath(mathSummaryEl);
+      }
+    }
+
+    /* =========================================================
+       SECCIÓN 4: CATÁLOGO DE LOS 6 ARQUETIPOS
+       ========================================================= */
+    const archetypes = [
+      {
+        name: `Arquetipo 1 · Cadena serie pura (sin redundancia)`,
+        schemTitle: `Tres bloques en serie: A → B → C`,
+        treeTitle: `Puerta OR de 3 entradas`,
+        recipe: `Cada bloque depende del anterior en un único camino funcional. No existe respaldo paralelo: cualquier componente que falle provoca el Evento Tope. Todo se traduce a una sola puerta <code>OR</code>.`,
+        formula: `$$P_{\\text{top}} \\approx P_A + P_B + P_C$$`,
+        trap: `<strong>Trampa de examen:</strong> Nunca uses <code>AND</code> solo porque los bloques estén conectados uno detrás de otro. En FTA, «en serie» significa «basta que falle uno» ($\\text{OR}$).`,
+        schemSvg: () => `
+          <svg viewBox="0 0 460 240" aria-label="Esquema serie pura">
+            <line x1="20" y1="120" x2="60" y2="120" class="wire" />
+            <line x1="150" y1="120" x2="185" y2="120" class="wire" />
+            <line x1="275" y1="120" x2="310" y2="120" class="wire" />
+            <line x1="400" y1="120" x2="440" y2="120" class="wire" />
+            ${drawEventRect(105, 120, 90, 44, 'Bloque A', svgSub('P', 'A'), '', '')}
+            ${drawEventRect(230, 120, 90, 44, 'Bloque B', svgSub('P', 'B'), '', '')}
+            ${drawEventRect(355, 120, 90, 44, 'Bloque C', svgSub('P', 'C'), '', '')}
+          </svg>
+        `,
+        treeSvg: () => `
+          <svg viewBox="0 0 460 240" aria-label="Árbol OR de 3 entradas">
+            ${drawEventRect(230, 34, 190, 32, 'Evento Tope', 'Fallo de línea', '', '')}
+            <line x1="230" y1="50" x2="230" y2="74" class="wire" />
+            ${drawOrGate(230, 94, 'gate-shape--or', 'OR')}
+            <path d="M 216 108 V 134 H 95 V 162" class="wire" />
+            <line x1="230" y1="106" x2="230" y2="162" class="wire" />
+            <path d="M 244 108 V 134 H 365 V 162" class="wire" />
+            ${drawBasicCircle(95, 184, 22, 'A', svgSub('P', 'A'), '', '')}
+            ${drawBasicCircle(230, 184, 22, 'B', svgSub('P', 'B'), '', '')}
+            ${drawBasicCircle(365, 184, 22, 'C', svgSub('P', 'C'), '', '')}
+          </svg>
+        `
+      },
+      {
+        name: `Arquetipo 2 · Redundancia dual paralela simple`,
+        schemTitle: `Dos ramas paralelas independientes: A ∥ B`,
+        treeTitle: `Puerta AND de 2 entradas`,
+        recipe: `Cualquiera de las dos ramas puede sostener la función al cien por cien. El Evento Tope solo se alcanza cuando fallan simultáneamente A y B, lo que se traduce directamente en una puerta <code>AND</code>.`,
+        formula: `$$P_{\\text{top}} = P_A \\cdot P_B$$`,
+        trap: `<strong>Trampa de examen:</strong> Verifica en el enunciado si el sistema realmente puede operar con una sola rama; si necesitase ambas a la vez para dar potencia suficiente, pasaría a ser una puerta <code>OR</code>.`,
+        schemSvg: () => `
+          <svg viewBox="0 0 460 240" aria-label="Esquema paralelo dual">
+            <path d="M 30 120 H 110 V 74 H 170" class="wire" />
+            <path d="M 290 74 H 350 V 120 H 430" class="wire" />
+            <path d="M 30 120 H 110 V 166 H 170" class="wire" />
+            <path d="M 290 166 H 350 V 120 H 430" class="wire" />
+            ${drawEventRect(230, 74, 120, 42, 'Unidad A', svgSub('P', 'A'), '', '')}
+            ${drawEventRect(230, 166, 120, 42, 'Unidad B', svgSub('P', 'B'), '', '')}
+          </svg>
+        `,
+        treeSvg: () => `
+          <svg viewBox="0 0 460 240" aria-label="Árbol AND de 2 entradas">
+            ${drawEventRect(230, 34, 190, 32, 'Evento Tope', 'Pérdida total', '', '')}
+            <line x1="230" y1="50" x2="230" y2="74" class="wire" />
+            ${drawAndGate(230, 94, 'gate-shape--and', 'AND')}
+            <path d="M 218 110 V 134 H 145 V 162" class="wire" />
+            <path d="M 242 110 V 134 H 315 V 162" class="wire" />
+            ${drawBasicCircle(145, 184, 22, 'A', svgSub('P', 'A'), '', '')}
+            ${drawBasicCircle(315, 184, 22, 'B', svgSub('P', 'B'), '', '')}
+          </svg>
+        `
+      },
+      {
+        name: `Arquetipo 3 · Dos canales compuestos (serie dentro de paralelo)`,
+        schemTitle: `(A1 → B1) ∥ (A2 → B2)`,
+        treeTitle: `AND superior sobre dos OR intermedias`,
+        recipe: `Es el esquema más repetido en aviónica (p. ej., dos canales bomba+válvula o generador+GCU). Primero agrupas cada rama con una <code>OR</code> en un evento intermedio y después unes ambos canales con una puerta <code>AND</code>.`,
+        formula: `$$P_{\\text{top}} \\approx (P_{A1} + P_{B1})\\cdot(P_{A2} + P_{B2})$$`,
+        trap: `<strong>Trampa de examen:</strong> No aplanes los cuatro bloques bajo una sola puerta <code>AND</code>; el fallo de $A_1$ combinado con el de $B_2$ también deja ambos canales fuera de servicio, y eso solo lo captura la jerarquía <code>AND(OR, OR)</code>.`,
+        schemSvg: () => `
+          <svg viewBox="0 0 460 240" aria-label="Esquema dos canales serie en paralelo">
+            <path d="M 24 120 H 64 V 74 H 95" class="wire" />
+            <line x1="185" y1="74" x2="255" y2="74" class="wire" />
+            <path d="M 345 74 H 396 V 120 H 436" class="wire" />
+            <path d="M 24 120 H 64 V 166 H 95" class="wire" />
+            <line x1="185" y1="166" x2="255" y2="166" class="wire" />
+            <path d="M 345 166 H 396 V 120 H 436" class="wire" />
+            ${drawEventRect(140, 74, 90, 38, 'A1', svgSub('P', 'A1'), '', '')}
+            ${drawEventRect(300, 74, 90, 38, 'B1', svgSub('P', 'B1'), '', '')}
+            ${drawEventRect(140, 166, 90, 38, 'A2', svgSub('P', 'A2'), '', '')}
+            ${drawEventRect(300, 166, 90, 38, 'B2', svgSub('P', 'B2'), '', '')}
+          </svg>
+        `,
+        treeSvg: () => `
+          <svg viewBox="0 0 460 240" aria-label="Árbol AND sobre dos OR">
+            ${drawEventRect(230, 24, 170, 26, 'Evento Tope', '', '', '')}
+            <line x1="230" y1="37" x2="230" y2="48" class="wire" />
+            ${drawAndGate(230, 64, 'gate-shape--and', 'AND')}
+            <path d="M 218 80 V 92 H 125 V 100" class="wire" />
+            <path d="M 242 80 V 92 H 335 V 100" class="wire" />
+            ${drawEventRect(125, 114, 110, 26, 'Fallo Canal 1', '', '', '')}
+            ${drawEventRect(335, 114, 110, 26, 'Fallo Canal 2', '', '', '')}
+            <line x1="125" y1="127" x2="125" y2="138" class="wire" />
+            <line x1="335" y1="127" x2="335" y2="138" class="wire" />
+            ${drawOrGate(125, 154, 'gate-shape--or', 'OR')}
+            ${drawOrGate(335, 154, 'gate-shape--or', 'OR')}
+            <path d="M 113 168 V 180 H 75 V 192" class="wire" />
+            <path d="M 137 168 V 180 H 175 V 192" class="wire" />
+            <path d="M 323 168 V 180 H 285 V 192" class="wire" />
+            <path d="M 347 168 V 180 H 385 V 192" class="wire" />
+            ${drawBasicCircle(75, 208, 16, 'A1', '', '', '')}
+            ${drawBasicCircle(175, 208, 16, 'B1', '', '', '')}
+            ${drawBasicCircle(285, 208, 16, 'A2', '', '', '')}
+            ${drawBasicCircle(385, 208, 16, 'B2', '', '', '')}
+          </svg>
+        `
+      },
+      {
+        name: `Arquetipo 4 · Redundancia principal + sistema de emergencia`,
+        schemTitle: `(Canal 1 ∥ Canal 2) + Emergencia independiente`,
+        treeTitle: `Puerta AND con tercera rama de emergencia`,
+        recipe: `Cuando existe un respaldo de emergencia independiente (como una RAT o batería de reserva), el sistema principal y la reserva forman una redundancia adicional: basta añadir una entrada más a la puerta <code>AND</code> superior.`,
+        formula: `$$P_{\\text{top}} = P_{\\text{principal}} \\cdot P_{\\text{emergencia}}$$`,
+        trap: `<strong>Trampa de examen:</strong> Comprueba siempre si la rama de emergencia comparte algún conmutador o bus común con la red principal; si lo comparte, deja de ser independiente.`,
+        schemSvg: () => `
+          <svg viewBox="0 0 460 240" aria-label="Esquema principal más emergencia">
+            <path d="M 24 100 H 70 V 58 H 125" class="wire" />
+            <path d="M 275 58 H 370 V 120 H 430" class="wire" />
+            <path d="M 24 100 H 70 V 120 H 125" class="wire" />
+            <path d="M 275 120 H 370" class="wire" />
+            <path d="M 24 185 H 125" class="wire" />
+            <path d="M 275 185 H 370 V 120" class="wire" />
+            ${drawEventRect(200, 58, 150, 34, 'Canal Principal 1', svgSub('P', '1'), '', '')}
+            ${drawEventRect(200, 120, 150, 34, 'Canal Principal 2', svgSub('P', '2'), '', '')}
+            ${drawEventRect(200, 185, 150, 34, 'Reserva / RAT', svgSub('P', 'E'), '', '')}
+          </svg>
+        `,
+        treeSvg: () => `
+          <svg viewBox="0 0 460 240" aria-label="Árbol AND de 3 entradas">
+            ${drawEventRect(230, 32, 180, 30, 'Evento Tope', '', '', '')}
+            <line x1="230" y1="47" x2="230" y2="70" class="wire" />
+            ${drawAndGate(230, 90, 'gate-shape--and', 'AND')}
+            <path d="M 216 106 V 132 H 95 V 162" class="wire" />
+            <line x1="230" y1="106" x2="230" y2="162" class="wire" />
+            <path d="M 244 106 V 132 H 365 V 162" class="wire" />
+            ${drawBasicCircle(95, 184, 22, 'C1', svgSub('P', '1'), '', '')}
+            ${drawBasicCircle(230, 184, 22, 'C2', svgSub('P', '2'), '', '')}
+            ${drawBasicCircle(365, 184, 22, 'RAT', svgSub('P', 'E'), '', '')}
+          </svg>
+        `
+      },
+      {
+        name: `Arquetipo 5 · Redundancia con punto único compartido (SPOF)`,
+        schemTitle: `(A1 ∥ A2) → Elemento Único U`,
+        treeTitle: `Puerta OR en la cima: SPOF ∨ (A1 ∧ A2)`,
+        recipe: `Dos bloques paralelos entregan señal a un único bloque común (un bus único, un actuador único o un selector maestro). Al colocar el elemento único en serie con la salida, la cima del árbol pasa a ser una puerta <code>OR</code>.`,
+        formula: `$$P_{\\text{top}} \\approx P_U + (P_{A1} \\cdot P_{A2})$$`,
+        trap: `<strong>Trampa de examen:</strong> Es el error clásico más caro. Aunque veas dos canales paralelos a la izquierda, si convergen en un elemento único sin duplicar, el árbol está dominado por $P_U$ a través de una puerta <code>OR</code> superior.`,
+        schemSvg: () => `
+          <svg viewBox="0 0 460 240" aria-label="Esquema redundancia con punto único">
+            <path d="M 22 120 H 60 V 74 H 95" class="wire" />
+            <path d="M 205 74 H 245 V 120 H 295" class="wire" />
+            <path d="M 22 120 H 60 V 166 H 95" class="wire" />
+            <path d="M 205 166 H 245 V 120" class="wire" />
+            <line x1="395" y1="120" x2="438" y2="120" class="wire wire--fault" />
+            ${drawEventRect(150, 74, 110, 38, 'Canal A1', svgSub('P', 'A1'), '', '')}
+            ${drawEventRect(150, 166, 110, 38, 'Canal A2', svgSub('P', 'A2'), '', '')}
+            ${drawEventRect(345, 120, 100, 44, 'Único U', 'SPOF', 'node-box--fault', '')}
+          </svg>
+        `,
+        treeSvg: () => `
+          <svg viewBox="0 0 460 240" aria-label="Árbol OR superior con rama AND">
+            ${drawEventRect(230, 24, 180, 26, 'Evento Tope', '', 'node-box--fault', '')}
+            <line x1="230" y1="37" x2="230" y2="48" class="wire" />
+            ${drawOrGate(230, 64, 'gate-shape--or', 'OR')}
+            <path d="M 218 78 V 92 H 150 V 104" class="wire" />
+            <path d="M 242 78 V 92 H 345 V 118" class="wire wire--fault" />
+            ${drawBasicCircle(345, 140, 22, 'Único U', svgSub('P', 'U'), 'node-box--fault', '')}
+            ${drawAndGate(150, 122, 'gate-shape--and', 'AND')}
+            <path d="M 138 138 V 160 H 95 V 180" class="wire" />
+            <path d="M 162 138 V 160 H 205 V 180" class="wire" />
+            ${drawBasicCircle(95, 200, 18, 'A1', svgSub('P', 'A1'), '', '')}
+            ${drawBasicCircle(205, 200, 18, 'A2', svgSub('P', 'A2'), '', '')}
+          </svg>
+        `
+      },
+      {
+        name: `Arquetipo 6 · Triple redundancia (PFCC / ADIRU) y lógica de fallos APU`,
+        schemTitle: `Triple canal paralelo (L ∥ C ∥ R) o bloques de detección`,
+        treeTitle: `Puerta AND triple / lógica combinada`,
+        recipe: `En sistemas críticos de aviónica (como los 3 PFCC L/C/R o las 3 ADIRU del curso), si basta un canal sano el árbol lleva una puerta <code>AND</code> de 3 entradas. Por el contrario, cuando el esquema muestra condiciones de alarma o avería de sensor (como los fallos de cortocircuito, circuito abierto o derivada excesiva en la ECB de la APU), cada condición de disparo se une por puerta <code>OR</code>.`,
+        formula: `$$P_{\\text{3-canales}} = P_L \\cdot P_C \\cdot P_R \\qquad P_{\\text{aviso APU}} \\approx P_{\\text{SC}} + P_{\\text{OC}} + P_{\\text{ROC}}$$`,
+        trap: `<strong>Distinción clave:</strong> En redundancia de supervivencia (3 canales paralelos) usas <code>AND</code>; en lógica de detección de fallo de un único sensor (cualquiera de las 3 anomalías dispara la alerta) usas <code>OR</code>.`,
+        schemSvg: () => `
+          <svg viewBox="0 0 460 240" aria-label="Esquema triple redundancia">
+            <path d="M 24 120 H 75 V 54 H 130" class="wire" />
+            <path d="M 290 54 H 365 V 120 H 432" class="wire" />
+            <path d="M 24 120 H 130" class="wire" />
+            <path d="M 290 120 H 365" class="wire" />
+            <path d="M 24 120 H 75 V 186 H 130" class="wire" />
+            <path d="M 290 186 H 365 V 120" class="wire" />
+            ${drawEventRect(210, 54, 160, 34, 'Canal L (PFCC / ADIRU)', svgSub('P', 'L'), '', '')}
+            ${drawEventRect(210, 120, 160, 34, 'Canal C (PFCC / ADIRU)', svgSub('P', 'C'), '', '')}
+            ${drawEventRect(210, 186, 160, 34, 'Canal R (PFCC / ADIRU)', svgSub('P', 'R'), '', '')}
+          </svg>
+        `,
+        treeSvg: () => `
+          <svg viewBox="0 0 460 240" aria-label="Árbol AND triple">
+            ${drawEventRect(230, 32, 210, 30, 'Pérdida total de control', '', '', '')}
+            <line x1="230" y1="47" x2="230" y2="70" class="wire" />
+            ${drawAndGate(230, 90, 'gate-shape--and', 'AND')}
+            <path d="M 216 106 V 132 H 95 V 162" class="wire" />
+            <line x1="230" y1="106" x2="230" y2="162" class="wire" />
+            <path d="M 244 106 V 132 H 365 V 162" class="wire" />
+            ${drawBasicCircle(95, 184, 22, 'L', svgSub('P', 'L'), '', '')}
+            ${drawBasicCircle(230, 184, 22, 'C', svgSub('P', 'C'), '', '')}
+            ${drawBasicCircle(365, 184, 22, 'R', svgSub('P', 'R'), '', '')}
+          </svg>
+        `
+      }
+    ];
+
+    function selectArchetype(idx, btn) {
+      const strip = document.querySelectorAll('.tab-strip .tab-btn');
+      strip.forEach((el) => el.classList.remove('is-active'));
+      if (btn) btn.classList.add('is-active');
+
+      const arch = archetypes[idx];
+      if (!arch) return;
+      const st = document.getElementById('arch-schem-title');
+      const tt = document.getElementById('arch-tree-title');
+      const ss = document.getElementById('arch-schem-stage');
+      const ts = document.getElementById('arch-tree-stage');
+      const det = document.getElementById('arch-details');
+
+      if (st) st.textContent = arch.schemTitle;
+      if (tt) tt.textContent = arch.treeTitle;
+      if (ss) ss.innerHTML = arch.schemSvg();
+      if (ts) ts.innerHTML = arch.treeSvg();
+      if (det) {
+        det.innerHTML = `
+          <h3 class="sub-title" style="margin-bottom: var(--space-xs);">${arch.name}</h3>
+          <p class="prose">${arch.recipe}</p>
+          <div class="math-block">${arch.formula}</div>
+          <p class="prose">${arch.trap}</p>
+        `;
+        renderMath(det);
+      }
+    }
+
+    /* =========================================================
+       SECCIÓN 5: TALLER INTERACTIVO PARA LOS 8 ESQUEMAS DEL BOLETÍN
+       ========================================================= */
+    const appState = {
+      completedSchemes: [false, false, false, false, false, false, false, false],
+      schemeNotes: [
+        'Sin clasificar', 'Sin clasificar', 'Sin clasificar', 'Sin clasificar',
+        'Sin clasificar', 'Sin clasificar', 'Sin clasificar', 'Sin clasificar'
+      ],
+      workbench: {
+        scheme: 1,
+        branches: 2,
+        series: 2,
+        spof: 'none',
+        emerg: 'yes',
+        pBlock: 5e-4
+      }
+    };
+
+    function resetWorkbenchPreset() {
+      const b = document.getElementById('wb-branches');
+      const s = document.getElementById('wb-series');
+      const sp = document.getElementById('wb-spof');
+      const em = document.getElementById('wb-emerg');
+      const pb = document.getElementById('wb-pblock');
+      if (b) b.value = '2';
+      if (s) s.value = '2';
+      if (sp) sp.value = 'none';
+      if (em) em.value = 'yes';
+      if (pb) pb.value = '5e-4';
+      updateWorkbench();
+    }
+
+    function updateWorkbench() {
+      const schemeEl = document.getElementById('wb-scheme');
+      const branchesEl = document.getElementById('wb-branches');
+      const seriesEl = document.getElementById('wb-series');
+      const spofEl = document.getElementById('wb-spof');
+      const emergEl = document.getElementById('wb-emerg');
+      const pBlockEl = document.getElementById('wb-pblock');
+      if (!schemeEl || !branchesEl || !seriesEl || !spofEl || !emergEl || !pBlockEl) return;
+
+      const scheme = parseInt(schemeEl.value, 10);
+      const N = parseInt(branchesEl.value, 10);
+      const k = parseInt(seriesEl.value, 10);
+      const spof = spofEl.value;
+      const emerg = emergEl.value;
+      const pBlock = parseFloat(pBlockEl.value);
+
+      appState.workbench = { scheme, branches: N, series: k, spof, emerg, pBlock };
+
+      const pBranch = k * pBlock;
+      const pEmerg = 1.0e-3;
+      const pSpof = 1.0e-5;
+      let pRedundant = Math.pow(pBranch, N);
+      if (emerg === 'yes') pRedundant *= pEmerg;
+      const pTop = spof === 'downstream' ? (pRedundant + pSpof) : pRedundant;
+      const ok = pTop <= 1.0e-9;
+
+      // Render schematic SVG dynamically
+      const totalRows = N + (emerg === 'yes' ? 1 : 0);
+      const rowHeight = 58;
+      const topPad = 42;
+      const schemH = Math.max(240, topPad + totalRows * rowHeight + 30);
+      const midY = topPad + ((totalRows - 1) * rowHeight) / 2;
+
+      let schemInner = `<text x="14" y="20" class="svg-mono">ESQUEMA ${scheme} · ${N} RAMA(S) × ${k} BLOQUE(S)${emerg === 'yes' ? ' + RESERVA' : ''}${spof === 'downstream' ? ' + SPOF' : ''}</text>`;
+      const leftBusX = 54;
+      const rightBusX = spof === 'downstream' ? 375 : 455;
+      const blockW = k === 1 ? 140 : (k === 2 ? 105 : 78);
+      const gap = k === 1 ? 0 : (k === 2 ? 28 : 16);
+      const totalChainW = k * blockW + (k - 1) * gap;
+      const startX = leftBusX + ((rightBusX - leftBusX - totalChainW) / 2);
+
+      for (let r = 0; r < N; r++) {
+        const cy = topPad + r * rowHeight + 16;
+        schemInner += `<path d="M 22 ${midY} H ${leftBusX} V ${cy} H ${startX}" class="wire" />`;
+        for (let b = 0; b < k; b++) {
+          const cx = startX + b * (blockW + gap) + blockW / 2;
+          schemInner += drawEventRect(cx, cy, blockW, 34, `R${r + 1}-B${b + 1}`, '', '', '');
+          if (b < k - 1) {
+            const x1 = cx + blockW / 2;
+            const x2 = x1 + gap;
+            schemInner += `<line x1="${x1}" y1="${cy}" x2="${x2}" y2="${cy}" class="wire" />`;
+          }
+        }
+        const chainEnd = startX + totalChainW;
+        schemInner += `<path d="M ${chainEnd} ${cy} H ${rightBusX} V ${midY} H ${spof === 'downstream' ? 400 : 480}" class="wire" />`;
+      }
+
+      if (emerg === 'yes') {
+        const cy = topPad + N * rowHeight + 16;
+        const cx = (leftBusX + rightBusX) / 2;
+        schemInner += `<path d="M 22 ${midY} H ${leftBusX} V ${cy} H ${cx - 75}" class="wire" />`;
+        schemInner += `<path d="M ${cx + 75} ${cy} H ${rightBusX} V ${midY}" class="wire" />`;
+        schemInner += drawEventRect(cx, cy, 150, 34, 'Reserva / Emergencia', svgSci('1,0', '-3'), '', '');
+      }
+
+      if (spof === 'downstream') {
+        schemInner += drawEventRect(448, midY, 96, 44, 'Nodo único', 'SPOF', 'node-box--fault', '');
+      } else {
+        schemInner += drawEventRect(500, midY, 72, 44, 'SALIDA', 'Crítica', '', '');
+      }
+
+      const schemStage = document.getElementById('wb-schem-stage');
+      if (schemStage) {
+        schemStage.innerHTML = `<svg viewBox="0 0 550 ${schemH}" aria-label="Esquema funcional generado">${schemInner}</svg>`;
+      }
+
+      // Render Fault Tree SVG dynamically
+      const treeH = 340;
+      let treeInner = `<text x="14" y="20" class="svg-mono">ÁRBOL DE FALLOS TRADUCIDO (ESQUEMA ${scheme})</text>`;
+      treeInner += drawEventRect(275, 44, 220, 28, `Evento Tope · Esquema ${scheme}`, ok ? `Cumple ≤ ${svgSci('1,0', '-9')}` : `Excede ${svgSci('1,0', '-9')}`, ok ? '' : 'node-box--fault', '');
+
+      const pBlockLatexEl = document.getElementById('wb-pblock-latex');
+      if (pBlockLatexEl) {
+        pBlockLatexEl.innerHTML = `$P_b = ${formatSciLatex(pBlock)}$`;
+        renderMath(pBlockLatexEl);
+      }
+
+      const hasMainAnd = (N > 1 || emerg === 'yes');
+      let mainAndX = 275;
+      let mainAndY = 98;
+
+      if (spof === 'downstream') {
+        treeInner += `<line x1="275" y1="58" x2="275" y2="70" class="wire" />`;
+        treeInner += drawOrGate(275, 86, 'gate-shape--or', 'OR');
+        treeInner += `<path d="M 263 100 V 112 H 200 V 124" class="wire" />`;
+        treeInner += `<path d="M 287 100 V 112 H 455 V 132" class="wire wire--fault" />`;
+        treeInner += drawBasicCircle(455, 154, 22, 'SPOF', svgSci('1,0', '-5'), 'node-box--fault', '');
+        mainAndX = 200;
+        mainAndY = 144;
+      } else {
+        treeInner += `<line x1="275" y1="58" x2="275" y2="78" class="wire" />`;
+      }
+
+      const branchCountTotal = N + (emerg === 'yes' ? 1 : 0);
+      const areaLeft = 36;
+      const areaRight = spof === 'downstream' ? 390 : 514;
+      const areaSpan = areaRight - areaLeft;
+
+      if (hasMainAnd) {
+        treeInner += drawAndGate(mainAndX, mainAndY, 'gate-shape--and', 'AND');
+      }
+
+      for (let idx = 0; idx < branchCountTotal; idx++) {
+        const bx = branchCountTotal === 1
+          ? mainAndX
+          : areaLeft + ((idx + 0.5) / branchCountTotal) * areaSpan;
+        const gateBottomY = hasMainAnd ? mainAndY + 16 : (spof === 'downstream' ? 100 : 58);
+        const branchTopY = mainAndY + 46;
+
+        if (hasMainAnd) {
+          treeInner += `<path d="M ${mainAndX} ${gateBottomY} V ${gateBottomY + 14} H ${bx} V ${branchTopY}" class="wire" />`;
+        } else {
+          treeInner += `<path d="M ${mainAndX} ${gateBottomY} V ${branchTopY}" class="wire" />`;
+        }
+
+        if (idx < N) {
+          if (k === 1) {
+            treeInner += drawBasicCircle(bx, branchTopY + 22, 20, `R${idx + 1}-B1`, '', '', '');
+          } else {
+            treeInner += drawEventRect(bx, branchTopY + 14, 96, 26, `Fallo Rama ${idx + 1}`, '', '', '');
+            treeInner += `<line x1="${bx}" y1="${branchTopY + 27}" x2="${bx}" y2="${branchTopY + 38}" class="wire" />`;
+            const orY = branchTopY + 56;
+            treeInner += drawOrGate(bx, orY, 'gate-shape--or', 'OR');
+            const spread = Math.min(72, (areaSpan / branchCountTotal) * 0.65);
+            for (let b = 0; b < k; b++) {
+              const lx = bx - spread / 2 + (k === 1 ? 0 : (b / (k - 1)) * spread);
+              const ly = orY + 52;
+              treeInner += `<path d="M ${bx} ${orY + 14} V ${orY + 24} H ${lx} V ${ly - 15}" class="wire" />`;
+              treeInner += drawBasicCircle(lx, ly, 15, `B${b + 1}`, '', '', '');
+            }
+          }
+        } else {
+          treeInner += drawBasicCircle(bx, branchTopY + 22, 20, 'Emerg.', '', '', '');
+        }
+      }
+
+      const treeStage = document.getElementById('wb-tree-stage');
+      if (treeStage) {
+        treeStage.innerHTML = `<svg viewBox="0 0 550 ${treeH}" aria-label="Árbol de fallos generado">${treeInner}</svg>`;
+      }
+
+      const tagSchem = document.getElementById('wb-tag-schem');
+      const tagPass = document.getElementById('wb-tag-pass');
+      if (tagSchem) {
+        tagSchem.textContent = `${N} rama${N > 1 ? 's' : ''} · ${k} serie${emerg === 'yes' ? ' + reserva' : ''}${spof === 'downstream' ? ' + SPOF' : ''}`;
+      }
+      if (tagPass) {
+        tagPass.className = `tag ${ok ? 'tag--positive' : 'tag--error'}`;
+        tagPass.innerHTML = ok ? `Normativa OK` : `Supera $10^{-9}$`;
+        renderMath(tagPass);
+      }
+
+      const expEl = document.getElementById('wb-explanation');
+      if (expEl) {
+        const expBranchStr = k === 1 ? `P_b` : `${k}\\,P_b`;
+        const expRedStr = emerg === 'yes'
+          ? `(${expBranchStr})^{${N}} \\cdot P_{\\text{emerg}}`
+          : `(${expBranchStr})^{${N}}`;
+        const expTopStr = spof === 'downstream'
+          ? `P_{\\text{SPOF}} + ${expRedStr}`
+          : expRedStr;
+
+        expEl.className = `notice ${ok ? 'notice--positive' : 'notice--error'}`;
+        expEl.innerHTML = `
+          <div class="notice-title">Lectura paso a paso para tu Esquema ${scheme}</div>
+          <p class="prose">
+            <strong>1) Cima del árbol:</strong> ${spof === 'downstream' ? `Como existe un nodo único aguas abajo (SPOF), la cima lleva una <strong>puerta <code>OR</code></strong> que separa el fallo del nodo único del fallo conjunto de las ramas redundantes.` : (hasMainAnd ? `Sin elementos únicos en serie global, la cima arranca directamente con una <strong>puerta <code>AND</code></strong> que exige el fallo simultáneo de las ${branchCountTotal} ramas independientes.` : `Al haber una sola rama sin redundancia ni reserva, la cima queda gobernada directamente por esa única cadena.`)}
+          </p>
+          <p class="prose">
+            <strong>2) Ramas y eventos básicos:</strong> ${k > 1 ? `Cada una de las ${N} ramas principales contiene ${k} bloques en serie, por lo que genera un evento intermedio con una <strong>puerta <code>OR</code> de ${k} entradas</strong> hacia sus eventos básicos.` : `Con 1 bloque por rama, cada rama entra como evento básico directo sin necesitar puerta <code>OR</code> intermedia.`}
+          </p>
+          <div class="math-block">
+            $$P_{\\text{top}} \\approx ${expTopStr} = ${formatSciLatex(pTop)} \\quad ${ok ? '\\le' : '>'} \\; 1{,}0 \\times 10^{-9}$$
+          </div>
+        `;
+        renderMath(expEl);
+      }
+    }
+
+    async function markSchemeCompleted() {
+      const { scheme, branches, series, spof, emerg } = appState.workbench;
+      const idx = scheme - 1;
+      appState.completedSchemes[idx] = true;
+      appState.schemeNotes[idx] = `${branches} rama(s) × ${series} serie${emerg === 'yes' ? ' + reserva' : ''}${spof === 'downstream' ? ' + SPOF' : ''}`;
+      renderSchemesTable();
+      await saveAppStateSafe();
+
+      const status = document.getElementById('wb-saved-status');
+      if (status) {
+        status.textContent = `Esquema ${scheme} guardado en tu cuaderno.`;
+      }
+    }
+
+    /* =========================================================
+       SECCIÓN 6: BANCO DE VERIFICACIÓN RÁPIDA Y CUADERNO
+       ========================================================= */
+    const quizItems = [
+      {
+        q: `1. Dos válvulas de corte colocadas en serie en la única tubería de combustible hacia el motor (Evento Tope: pérdida de suministro por bloqueo).`,
+        correct: 'OR',
+        exp: `<strong>Correcto: Puerta <code>OR</code>.</strong> Si el fallo es bloqueo/interrupción del flujo, basta con que se cierre cualquiera de las dos válvulas para cortar el suministro: $P_{\\text{bloqueo}} \\approx P_{V1} + P_{V2}$.`
+      },
+      {
+        q: `2. Dos bombas hidráulicas conectadas en paralelo capaces de presurizar el circuito por separado (Evento Tope: pérdida de presión hidráulica).`,
+        correct: 'AND',
+        exp: `<strong>Correcto: Puerta <code>AND</code>.</strong> Mientras una bomba funcione, el circuito mantiene presión. La pérdida total exige que fallen ambas simultáneamente: $P_{\\text{total}} = P_{B1} \\cdot P_{B2}$.`
+      },
+      {
+        q: `3. Dos computadores de control de vuelo paralelos cuya salida converge en un único bus sin redundancia hacia el actuador.`,
+        correct: 'OR',
+        exp: `<strong>Correcto: Puerta <code>OR</code> en la cima.</strong> Aunque los computadores sean redundantes (<code>AND</code>), el bus único aguas abajo es un punto único de fallo (SPOF): si cae el bus, cae el sistema entero.`
+      },
+      {
+        q: `4. Sistema eléctrico con dos canales independientes (Generador + GCU) más una RAT de emergencia independiente.`,
+        correct: 'AND',
+        exp: `<strong>Correcto: Puerta <code>AND</code> superior sobre puertas <code>OR</code> internas.</strong> Cada canal interno falla con puerta <code>OR</code> ($P_{\\text{gen}} + P_{\\text{GCU}}$), pero las tres ramas paralelas se unen arriba con una puerta <code>AND</code>.`
+      },
+      {
+        q: `5. Lógica de aviso de avería en la ECB de una APU donde el sensor de temperatura T6 dispara alerta por cortocircuito, circuito abierto o incremento excesivo (ROC).`,
+        correct: 'OR',
+        exp: `<strong>Correcto: Puerta <code>OR</code>.</strong> Como se trata de detección de fallo de un sensor único, cualquiera de las tres condiciones anómalas activa el aviso de fallo.`
+      }
+    ];
+
+    const quizResponses = new Array(quizItems.length).fill(null);
+
+    function answerQuiz(idx, choice) {
+      quizResponses[idx] = choice;
+      renderQuiz();
+    }
+
+    function renderQuiz() {
+      const container = document.getElementById('quiz-container');
+      if (!container) return;
+
+      container.innerHTML = quizItems.map((item, idx) => {
+        const ans = quizResponses[idx];
+        const isCorrect = ans === item.correct;
+        const boxCls = ans === null ? '' : (isCorrect ? 'diag-answer--correct' : 'diag-answer--wrong');
+
+        return `
+          <div class="diag-card">
+            <div>
+              <p class="prose" style="font-weight: 600; margin-bottom: var(--space-md);">${item.q}</p>
+              <div class="btn-row">
+                <button type="button" class="btn ${ans === 'OR' ? 'btn--active' : 'btn--secondary'}" onclick="answerQuiz(${idx}, 'OR')">Puerta OR</button>
+                <button type="button" class="btn ${ans === 'AND' ? 'btn--active' : 'btn--secondary'}" onclick="answerQuiz(${idx}, 'AND')">Puerta AND</button>
+              </div>
+            </div>
+            <div class="diag-answer ${boxCls}">
+              ${ans === null
+                ? `<span class="label-mono">Selecciona OR o AND</span><p style="margin: var(--space-xs) 0 0; color: var(--on-surface-variant); font-size: 0.9375rem;">Comprueba tu criterio antes de dibujar el árbol.</p>`
+                : `<span class="label-mono" style="color: ${isCorrect ? 'var(--positive)' : 'var(--error)'};">${isCorrect ? 'Criterio correcto' : 'Revisa la lógica del fallo'}</span><p style="margin: var(--space-xs) 0 0; font-size: 0.9375rem;">${item.exp}</p>`
+              }
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      renderMath(container);
+    }
+
+    function renderSchemesTable() {
+      const tbody = document.getElementById('schemes-table-body');
+      if (!tbody) return;
+
+      tbody.innerHTML = appState.completedSchemes.map((done, i) => `
+        <tr>
+          <td><strong>Esquema ${i + 1}</strong></td>
+          <td>${appState.schemeNotes[i]}</td>
+          <td>Evento tope + puertas OR/AND + $P_i$ mapeadas</td>
+          <td>
+            <label style="display: inline-flex; align-items: center; gap: var(--space-sm); cursor: pointer;">
+              <input type="checkbox" class="check-box" ${done ? 'checked' : ''} onchange="toggleSchemeCheck(${i}, this.checked)">
+              <span>${done ? 'Resuelto' : 'Pendiente'}</span>
+            </label>
+          </td>
+        </tr>
+      `).join('');
+
+      const count = appState.completedSchemes.filter(Boolean).length;
+      const kpi = document.getElementById('progress-kpi');
+      if (kpi) kpi.textContent = `${count} / 8`;
+
+      renderMath(tbody);
+    }
+
+    async function toggleSchemeCheck(index, checked) {
+      appState.completedSchemes[index] = checked;
+      renderSchemesTable();
+      await saveAppStateSafe();
+    }
+
+    async function handleResetProgress(btn) {
+      if (btn.dataset.armed !== 'true') {
+        btn.dataset.armed = 'true';
+        btn.textContent = 'Pulsa de nuevo para confirmar reinicio';
+        return;
+      }
+      btn.dataset.armed = 'false';
+      btn.textContent = 'Reiniciar progreso del cuaderno';
+      appState.completedSchemes = [false, false, false, false, false, false, false, false];
+      appState.schemeNotes = [
+        'Sin clasificar', 'Sin clasificar', 'Sin clasificar', 'Sin clasificar',
+        'Sin clasificar', 'Sin clasificar', 'Sin clasificar', 'Sin clasificar'
+      ];
+      renderSchemesTable();
+      await saveAppStateSafe();
+    }
+
+    /* =========================================================
+       PERSISTENCIA CON NOTEBOOKAPPAPI
+       ========================================================= */
+    async function saveAppStateSafe() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
+        try {
+          await window.notebookAppApi.setAppState({
+            completedSchemes: appState.completedSchemes,
+            schemeNotes: appState.schemeNotes,
+            workbench: appState.workbench
+          });
+        } catch (err) {
+          /* Silencioso si no hay contenedor host */
+        }
+      }
+    }
+
+    async function loadAppStateSafe() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved) {
+            if (Array.isArray(saved.completedSchemes) && saved.completedSchemes.length === 8) {
+              appState.completedSchemes = saved.completedSchemes;
+            }
+            if (Array.isArray(saved.schemeNotes) && saved.schemeNotes.length === 8) {
+              appState.schemeNotes = saved.schemeNotes;
+            }
+            if (saved.workbench) {
+              appState.workbench = saved.workbench;
+              const sEl = document.getElementById('wb-scheme');
+              const bEl = document.getElementById('wb-branches');
+              const seEl = document.getElementById('wb-series');
+              const spEl = document.getElementById('wb-spof');
+              const emEl = document.getElementById('wb-emerg');
+              const pbEl = document.getElementById('wb-pblock');
+              if (sEl) sEl.value = String(saved.workbench.scheme || 1);
+              if (bEl) bEl.value = String(saved.workbench.branches || 2);
+              if (seEl) seEl.value = String(saved.workbench.series || 2);
+              if (spEl) spEl.value = saved.workbench.spof || 'none';
+              if (emEl) emEl.value = saved.workbench.emerg || 'yes';
+              if (pbEl) pbEl.value = String(saved.workbench.pBlock || '5e-4');
+            }
+          }
+        } catch (err) {
+          /* Continúa con estado inicial por defecto */
+        }
+      }
+    }
+
+    /* =========================================================
+       INICIALIZACIÓN AL CARGAR EL DOCUMENTO
+       ========================================================= */
+    document.addEventListener('DOMContentLoaded', async () => {
+      await loadAppStateSafe();
+      renderSimSection();
+      renderMethodWalkthrough();
+      renderCaseStudy();
+      selectArchetype(0, document.querySelector('.tab-strip .tab-btn'));
+      updateWorkbench();
+      renderQuiz();
+      renderSchemesTable();
+      renderMath(document.body);
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+        window.notebookAppApi.notifyAppReady();
+      }
+    });
+    window.addEventListener('load', () => {
+      renderMath(document.body);
+    });
+  </script>
+</body>
+</html>

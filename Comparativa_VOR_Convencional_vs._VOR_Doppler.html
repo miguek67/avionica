@@ -1,0 +1,2620 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="nocturne">
+  <title>VOR Convencional frente a VOR Doppler (D-VOR) — Radionavegación Aeronáutica</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..700;1,400..600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/katex.min.css">
+
+  <style>
+    :root {
+      color-scheme: dark;
+
+      /* Page and surfaces: Prussian midnight steps */
+      --background: #0a101d;
+      --surface-container-low: #0e1626;
+      --surface-container: #111b2e;
+      --surface-container-high: #17243c;
+
+      /* Text */
+      --on-surface: #f2ece1;
+      --on-surface-variant: #9ba8bf;
+
+      /* Borders */
+      --outline: #384d73;
+      --outline-variant: #21304d;
+
+      /* Accents */
+      --primary: #dfaa5b;
+      --on-primary: #0a101d;
+      --primary-container: #2b261c;
+      --on-primary-container: #f5dcb0;
+      --secondary: #687a99;
+      --tertiary: #7cc4e8;
+      --error: #f27474;
+      --on-error: #1a0606;
+
+      /* Semantic */
+      --positive: #52d19c;
+      --warning: #dfaa5b;
+      --focus: #dfaa5b;
+
+      /* Data series */
+      --data-1: #dfaa5b;
+      --data-2: #7cc4e8;
+      --data-3: #52d19c;
+      --data-4: #e07a5f;
+      --data-context: #4a5d80;
+
+      /* Fonts */
+      --font-headline: 'EB Garamond', serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+      --font-label: 'JetBrains Mono', monospace;
+
+      /* Shape */
+      --rounded: 0.25rem;
+      --rounded-lg: 0.375rem;
+      --rounded-full: 9999px;
+
+      /* Style effects */
+      --hairline: 1px solid var(--outline-variant);
+      --hairline-strong: 1px solid var(--outline);
+      --panel-highlight: inset 0 1px 0 rgba(242, 236, 225, 0.05);
+      --brass-glow: radial-gradient(circle at 88% 12%, rgba(223, 170, 91, 0.09), transparent 48%);
+      --heading-tracking: -0.015em;
+      --label-tracking: 0.06em;
+      --sky-tint: color-mix(in srgb, var(--tertiary) 12%, transparent);
+      --brass-tint: color-mix(in srgb, var(--primary) 14%, transparent);
+      --mint-tint: color-mix(in srgb, var(--positive) 13%, transparent);
+      --coral-tint: color-mix(in srgb, var(--data-4) 15%, transparent);
+      --error-tint: color-mix(in srgb, var(--error) 14%, transparent);
+
+      /* Type scale (Narrative) */
+      --display-size: clamp(2.4rem, 1.4rem + 3.6vw, 4.25rem);
+      --headline-size: clamp(1.75rem, 1.2rem + 1.8vw, 2.5rem);
+      --subhead-size: clamp(1.2rem, 1.05rem + 0.5vw, 1.45rem);
+      --body-size: clamp(1.02rem, 0.98rem + 0.22vw, 1.125rem);
+      --label-size: clamp(0.75rem, 0.72rem + 0.12vw, 0.8125rem);
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 5.5rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.62;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-2xl);
+      padding: var(--space-xl) var(--space-lg) var(--space-3xl);
+      max-width: 1160px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Typography */
+    h1, h2, h3, h4 {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-weight: 500;
+      letter-spacing: var(--heading-tracking);
+      color: var(--on-surface);
+    }
+    h1 {
+      font-size: var(--display-size);
+      line-height: 1.07;
+    }
+    h1 em, h2 em {
+      font-style: italic;
+      font-weight: 400;
+      color: var(--primary);
+    }
+    h2 {
+      font-size: var(--headline-size);
+      line-height: 1.12;
+    }
+    h3 {
+      font-family: var(--font-body);
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      line-height: 1.28;
+    }
+    p {
+      margin: 0;
+      max-width: 68ch;
+    }
+    p + p {
+      margin-top: var(--space-md);
+    }
+
+    .coord-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--tertiary);
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .deck-brass {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--primary);
+      margin-top: var(--space-sm);
+    }
+    .muted {
+      color: var(--on-surface-variant);
+    }
+    .mono {
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Hero header */
+    .hero-header {
+      background-color: var(--background);
+      background-image: var(--brass-glow);
+      border-bottom: var(--hairline);
+      padding: var(--space-2xl) var(--space-lg) var(--space-xl);
+    }
+    .hero-inner {
+      max-width: 1160px;
+      margin: 0 auto;
+      display: grid;
+      gap: var(--space-lg);
+    }
+    .hero-lede {
+      font-size: clamp(1.08rem, 1rem + 0.35vw, 1.25rem);
+      color: var(--on-surface-variant);
+      max-width: 64ch;
+      line-height: 1.58;
+    }
+    .hero-lede strong {
+      color: var(--on-surface);
+      font-weight: 600;
+    }
+
+    /* Key figures strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+      gap: var(--space-md);
+      margin-top: var(--space-sm);
+    }
+    .panel {
+      background: var(--surface-container);
+      border: var(--hairline);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+    .panel-low {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+    }
+    .observation-well {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      color: var(--on-surface);
+    }
+    .kpi-value {
+      font-family: var(--font-headline);
+      font-weight: 500;
+      font-size: clamp(1.85rem, 1.4rem + 1.2vw, 2.5rem);
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+      margin: var(--space-xs) 0;
+    }
+    .kpi-value--brass { color: var(--primary); }
+    .kpi-value--sky { color: var(--tertiary); }
+    .kpi-value--mint { color: var(--positive); }
+
+    /* Quick section jump index */
+    .toc-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      padding-top: var(--space-sm);
+    }
+    .toc-link {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      text-decoration: none;
+      padding: var(--space-xs) var(--space-sm);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      background: var(--surface-container-low);
+      min-height: 2.75rem;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      transition: border-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+    }
+    .toc-link:hover {
+      color: var(--tertiary);
+      border-color: var(--outline);
+      background: var(--surface-container);
+    }
+    .toc-num {
+      color: var(--primary);
+    }
+
+    /* Section framing */
+    .story-section {
+      display: grid;
+      gap: var(--space-lg);
+      padding-top: var(--space-md);
+      border-top: var(--hairline);
+    }
+    .story-section:first-child {
+      border-top: none;
+      padding-top: 0;
+    }
+    .section-header {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .prose-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+      gap: var(--space-xl);
+      align-items: start;
+    }
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-lg);
+    }
+    .asym-left {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.9fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .asym-right {
+      display: grid;
+      grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.35fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    /* Badges & tags */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      background: var(--sky-tint);
+      color: var(--tertiary);
+      border: 1px solid color-mix(in srgb, var(--tertiary) 35%, transparent);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+    }
+    .badge--brass {
+      background: var(--brass-tint);
+      color: var(--primary);
+      border-color: color-mix(in srgb, var(--primary) 35%, transparent);
+    }
+    .badge--mint {
+      background: var(--mint-tint);
+      color: var(--positive);
+      border-color: color-mix(in srgb, var(--positive) 35%, transparent);
+    }
+    .badge--coral {
+      background: var(--coral-tint);
+      color: var(--data-4);
+      border-color: color-mix(in srgb, var(--data-4) 35%, transparent);
+    }
+
+    /* Buttons & controls */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+    .btn {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      border-radius: var(--rounded);
+      min-height: 2.75rem;
+      padding: var(--space-sm) var(--space-md);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      border: var(--hairline-strong);
+      background: transparent;
+      color: var(--on-surface);
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+    }
+    .btn:hover:not(:disabled) {
+      background: var(--surface-container-high);
+      border-color: var(--tertiary);
+    }
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .btn--primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+    .btn--primary:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--primary) 88%, var(--on-surface));
+      border-color: var(--primary);
+    }
+    .btn--active-sky {
+      background: var(--sky-tint);
+      color: var(--tertiary);
+      border-color: var(--tertiary);
+    }
+    .btn--active-brass {
+      background: var(--brass-tint);
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+
+    /* Segmented toggle */
+    .segmented {
+      display: inline-flex;
+      flex-wrap: wrap;
+      background: var(--background);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded);
+      padding: var(--space-xs);
+      gap: var(--space-xs);
+    }
+    .seg-btn {
+      min-height: 2.5rem;
+      padding: var(--space-xs) var(--space-md);
+      border: none;
+      border-radius: var(--rounded);
+      background: transparent;
+      color: var(--on-surface-variant);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .seg-btn:hover {
+      color: var(--on-surface);
+      background: var(--surface-container);
+    }
+    .seg-btn[aria-pressed="true"].is-cvor {
+      background: var(--sky-tint);
+      color: var(--tertiary);
+      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tertiary) 45%, transparent);
+    }
+    .seg-btn[aria-pressed="true"].is-dvor {
+      background: var(--brass-tint);
+      color: var(--primary);
+      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--primary) 45%, transparent);
+    }
+    .seg-btn[aria-pressed="true"].is-neutral {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+      box-shadow: inset 0 0 0 1px var(--outline);
+    }
+
+    /* Inputs & sliders */
+    .control-field {
+      display: grid;
+      gap: var(--space-xs);
+      align-content: end;
+    }
+    .control-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+    }
+    .control-label strong {
+      color: var(--on-surface);
+      font-weight: 600;
+    }
+    .input-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 7rem;
+      gap: var(--space-sm);
+      align-items: end;
+    }
+    input[type="number"] {
+      height: 2.75rem;
+      background: var(--background);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded);
+      padding: 0 var(--space-sm);
+      font-family: var(--font-label);
+      font-size: 0.95rem;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+      width: 100%;
+    }
+    input[type="number"].is-error {
+      border-color: var(--error);
+      background: var(--error-tint);
+    }
+    input[type="range"] {
+      width: 100%;
+      height: 2.75rem;
+      accent-color: var(--primary);
+      cursor: pointer;
+      background: transparent;
+      margin: 0;
+    }
+    .field-error {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--error);
+      min-height: 1.25rem;
+    }
+
+    /* Formula blocks */
+    .formula-card {
+      background: var(--background);
+      border: var(--hairline);
+      border-left: 2px solid var(--primary);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      overflow-x: auto;
+    }
+    .formula-card--sky {
+      border-left-color: var(--tertiary);
+    }
+    .formula-title {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: var(--label-tracking);
+      color: var(--on-surface-variant);
+      margin-bottom: var(--space-xs);
+    }
+    .math-display {
+      font-family: var(--font-label);
+      font-size: 0.98rem;
+      color: var(--on-surface);
+      overflow-x: auto;
+      padding: var(--space-xs) 0;
+    }
+
+    /* SVG chart containers */
+    .viz-wrap {
+      width: 100%;
+      min-height: 260px;
+      position: relative;
+    }
+    .viz-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .polar-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-lg);
+    }
+    .polar-card {
+      container-type: inline-size;
+      display: grid;
+      gap: var(--space-md);
+    }
+    .polar-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    /* Modulation swap diagram */
+    .swap-matrix {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: var(--space-md);
+    }
+    .swap-col {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .swap-channel {
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-container-low);
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .swap-channel.is-ref {
+      border-left: 3px solid var(--data-3);
+    }
+    .swap-channel.is-var {
+      border-left: 3px solid var(--data-1);
+    }
+
+    /* Calculator readout grid */
+    .readout-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(175px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+    .readout-tile {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .readout-val {
+      font-family: var(--font-label);
+      font-size: 1.35rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+    }
+    .readout-val.is-highlight {
+      color: var(--primary);
+    }
+    .readout-val.is-sky {
+      color: var(--tertiary);
+    }
+
+    /* Receiver block & CDI layout */
+    .rx-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.85fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .rx-status-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+
+    /* Comparison table */
+    .table-scroll {
+      width: 100%;
+      overflow-x: auto;
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      background: var(--surface-container);
+    }
+    table.comp-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      min-width: 680px;
+    }
+    .comp-table th {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: var(--label-tracking);
+      color: var(--on-surface-variant);
+      padding: var(--space-md);
+      background: var(--surface-container-low);
+      border-bottom: var(--hairline-strong);
+    }
+    .comp-table td {
+      padding: var(--space-md);
+      border-bottom: var(--hairline);
+      vertical-align: top;
+      font-size: 0.96rem;
+    }
+    .comp-table tr:last-child td {
+      border-bottom: none;
+    }
+    .comp-table tr:hover td {
+      background: var(--surface-container-high);
+    }
+    .comp-table tr.is-hidden {
+      display: none;
+    }
+    .col-param {
+      font-weight: 600;
+      color: var(--on-surface);
+      width: 21%;
+    }
+    .col-cvor {
+      width: 26%;
+    }
+    .col-dvor {
+      width: 26%;
+    }
+    .col-why {
+      width: 27%;
+      color: var(--on-surface-variant);
+      font-size: 0.92rem;
+    }
+
+    /* Exam myth / fact cards & quiz */
+    .traps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .trap-card {
+      background: var(--surface-container);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      display: grid;
+      gap: var(--space-sm);
+      align-content: start;
+    }
+    .quiz-card {
+      background: var(--surface-container);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .quiz-options {
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .quiz-opt {
+      text-align: left;
+      justify-content: flex-start;
+      padding: var(--space-sm) var(--space-md);
+      line-height: 1.45;
+      font-family: var(--font-body);
+      font-size: 0.96rem;
+    }
+    .quiz-opt.is-correct {
+      background: var(--mint-tint);
+      border-color: var(--positive);
+      color: var(--on-surface);
+    }
+    .quiz-opt.is-wrong {
+      background: var(--error-tint);
+      border-color: var(--error);
+      color: var(--on-surface);
+    }
+    .quiz-feedback {
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      font-size: 0.93rem;
+      border-left: 3px solid var(--outline);
+      background: var(--background);
+    }
+    .quiz-feedback.is-correct {
+      border-left-color: var(--positive);
+    }
+    .quiz-feedback.is-wrong {
+      border-left-color: var(--error);
+    }
+
+    /* Collapsible details */
+    details.note-drawer {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+    }
+    details.note-drawer summary {
+      cursor: pointer;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--tertiary);
+      padding: var(--space-xs) 0;
+      min-height: 2.5rem;
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    details.note-drawer[open] summary {
+      margin-bottom: var(--space-sm);
+      border-bottom: var(--hairline);
+    }
+
+    /* Footer */
+    .sources-footer {
+      border-top: var(--hairline);
+      padding-top: var(--space-lg);
+      color: var(--on-surface-variant);
+      font-size: 0.9rem;
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    /* Reveal animation */
+    .reveal-el {
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity var(--dur-long) var(--ease-out), transform var(--dur-long) var(--ease-out);
+    }
+    .reveal-el.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Container & responsive rules */
+    @container (max-width: 440px) {
+      .polar-head {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+
+    @media (max-width: 900px) {
+      .prose-grid,
+      .two-col,
+      .asym-left,
+      .asym-right,
+      .polar-grid,
+      .rx-layout,
+      .swap-matrix {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        grid-template-columns: 1fr;
+        padding: var(--space-lg) var(--space-md) var(--space-2xl);
+        gap: var(--space-xl);
+      }
+      .hero-header {
+        padding: var(--space-xl) var(--space-md) var(--space-lg);
+      }
+      .input-row,
+      .rx-status-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="hero-header">
+    <div class="hero-inner">
+      <div class="coord-label">
+        <span>RADIOAYUDAS EN RUTA · BANDA VHF 108–117.95 MHz</span>
+        <span class="badge">POLARIZACIÓN HORIZONTAL</span>
+      </div>
+      <div>
+        <h1>Del cardioide giratorio al efecto <em>Doppler</em></h1>
+        <p class="deck-brass">Comparativa técnica integral entre el VOR Convencional (C-VOR) y el VOR Doppler (D-VOR)</p>
+      </div>
+      <p class="hero-lede">
+        El VOR convencional marcó el estándar del guiado horizontal aeronáutico haciendo girar un diagrama cardioide a 30 vueltas por segundo. Sin embargo, las reflexiones del terreno degradaban la amplitud de su señal variable. El <strong>VOR Doppler (D-VOR)</strong> multiplicó por diez la precisión angular sustituyendo la rotación mecánica por una corona de <strong>56 antenas fijas conmutadas</strong> e intercambiando las modulaciones de navegación — todo ello manteniendo <strong>un único receptor compatible a bordo</strong>.
+      </p>
+
+      <div class="kpi-grid">
+        <div class="panel">
+          <span class="coord-label">PRECISIÓN ANGULAR</span>
+          <div class="kpi-value kpi-value--brass">10× mayor</div>
+          <p class="muted">Décimas de grado en D-VOR frente a unos pocos grados en C-VOR gracias a la inmunidad FM frente al multitrayecto.</p>
+        </div>
+        <div class="panel">
+          <span class="coord-label">CORONA DOPPLER</span>
+          <div class="kpi-value kpi-value--sky">a ≈ 6,7 m</div>
+          <p class="muted">56 antenas fijas (28 pares opuestos) conmutadas a 840 Hz para emular 30 rps sin piezas móviles a 4560 km/h.</p>
+        </div>
+        <div class="panel">
+          <span class="coord-label">EQUIPO DE A BORDO</span>
+          <div class="kpi-value kpi-value--mint">1 receptor</div>
+          <p class="muted">Compatibilidad total: el mismo receptor VOR procesa señales C-VOR y D-VOR tras el detector de envolvente.</p>
+        </div>
+      </div>
+
+      <nav class="toc-strip" aria-label="Secciones del análisis">
+        <a class="toc-link" href="#sec-espectro"><span class="toc-num">01</span> Señal y espectro</a>
+        <a class="toc-link" href="#sec-antenas"><span class="toc-num">02</span> Cardioide vs. 56 antenas</a>
+        <a class="toc-link" href="#sec-intercambio"><span class="toc-num">03</span> Intercambio y radio a</a>
+        <a class="toc-link" href="#sec-receptor"><span class="toc-num">04</span> Receptor único y CDI</a>
+        <a class="toc-link" href="#sec-tabla"><span class="toc-num">05</span> Tabla comparativa</a>
+        <a class="toc-link" href="#sec-examen"><span class="toc-num">06</span> Puntos clave de examen</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page-grid">
+
+    <!-- SECCIÓN 1: SEÑAL Y ESPECTRO -->
+    <section id="sec-espectro" class="story-section reveal-el">
+      <div class="section-header">
+        <span class="coord-label">01 · ARQUITECTURA DE LA PORTADORA VHF Y BANDA BASE</span>
+        <h2>Cuatro señales multiplexadas en una sola envolvente AM</h2>
+      </div>
+
+      <div class="prose-grid">
+        <div>
+          <p>
+            Toda estación VOR —ya sea convencional o Doppler— emite en la banda VHF de <strong>108 a 117,95 MHz</strong> (canales separados por <strong>50 kHz</strong>, intercalados con los canales del localizador ILS entre 108 y 112 MHz) utilizando siempre <strong>polarización horizontal</strong> y una señal global modulada en amplitud con profundidad máxima del <strong>90 %</strong> ($|x(t)| &lt; 0.9$):
+          </p>
+          <div class="formula-card" style="margin: var(--space-md) 0;">
+            <div class="formula-title">Expresión general de la onda irradiada</div>
+            <div class="math-display">$$e(t) = E_0 \,[1 + x(t)] \cos(\omega_c t)$$</div>
+          </div>
+          <p>
+            La señal moduladora $x(t)$ agrupa cuatro componentes claramente separadas en frecuencia para facilitar su filtrado a bordo: dos tonos de navegación de <strong>30 Hz</strong> (uno en banda base modulando en AM a la portadora y otro modulando en FM a la subportadora de <strong>9960 Hz</strong>), un canal de <strong>voz (300–3400 Hz)</strong> y el <strong>identificador Morse</strong> de tres letras $p(t)$ que modula en Doble Banda Lateral (DBL) una subportadora de <strong>1020 Hz</strong>.
+          </p>
+        </div>
+
+        <div class="panel">
+          <div class="polar-head" style="margin-bottom: var(--space-sm);">
+            <span class="coord-label">SELECTOR DE ESPECTRO $X(f)$</span>
+            <div class="segmented" role="group" aria-label="Modo del espectro">
+              <button type="button" class="seg-btn is-cvor" id="btn-spec-cvor" aria-pressed="true" onclick="setSpectrumMode('cvor')">VOR Convencional</button>
+              <button type="button" class="seg-btn is-dvor" id="btn-spec-dvor" aria-pressed="false" onclick="setSpectrumMode('dvor')">VOR Doppler</button>
+            </div>
+          </div>
+          <p id="spec-summary" class="muted" style="font-size: 0.95rem; margin-bottom: var(--space-md);">
+            En C-VOR, el tono de 30 Hz en banda base porta la <strong>señal variable</strong> ($\cos(\omega_m t - \theta)$) y la subportadora FM de 9960 Hz porta la <strong>referencia</strong>.
+          </p>
+          <div class="formula-card formula-card--sky" id="spec-formula-box">
+            <div class="formula-title" id="spec-formula-title">Señal moduladora x(t) — C-VOR</div>
+            <div class="math-display" id="spec-formula-math">
+              $$x(t) = 0.3\cos(2\pi f_m t - \theta) + 0.3\cos\bigl(2\pi f_{sp} t + 16\sin(2\pi f_m t)\bigr) + x_{au}(t) + 0.1\,p(t)\cos(2\pi f_{id}t)$$
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="polar-head" style="margin-bottom: var(--space-sm);">
+          <div>
+            <h3 id="spec-chart-title">Espectro en banda base de x(t) — Modo VOR Convencional</h3>
+            <span class="muted" style="font-size: 0.9rem;">Observa cómo el intercambio entre C-VOR y D-VOR permuta los roles de Referencia y Variable sin alterar la posición espectral ni el ancho de banda.</span>
+          </div>
+          <div class="btn-row">
+            <span class="badge badge--mint">Referencia (30 Hz)</span>
+            <span class="badge badge--brass">Variable (depende de θ)</span>
+            <span class="badge">Voz + Morse 1020 Hz</span>
+          </div>
+        </div>
+        <div class="observation-well viz-wrap" style="min-height: 270px;">
+          <svg id="spectrum-svg" class="viz-svg" viewBox="0 0 920 260" role="img" aria-label="Espectro en frecuencia de la señal moduladora VOR"></svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 2: MODULACIÓN ESPACIAL Y ANTENAS -->
+    <section id="sec-antenas" class="story-section reveal-el">
+      <div class="section-header">
+        <span class="coord-label">02 · GENERACIÓN EN TIERRA: MODULACIÓN ESPACIAL FRENTE A EFECTO DOPPLER</span>
+        <h2>Un cardioide rotatorio a 30 rps frente a 56 antenas fijas conmutadas a 840 Hz</h2>
+      </div>
+
+      <p>
+        La clave que diferencia al C-VOR del D-VOR reside en cómo se imprime la marcación magnética $\theta$ sobre la onda de radio. En el primero se emplea <strong>modulación espacial en amplitud</strong> rotando un lóbulo cardioide; en el segundo se aprovecha el <strong>efecto Doppler</strong> de un foco que recorre una circunferencia de radio $a \approx 6.7\text{ m}$ para generar directamente una <strong>modulación angular en frecuencia (FM)</strong>.
+      </p>
+
+      <!-- Controles globales de la simulación polar -->
+      <div class="panel">
+        <div class="two-col" style="align-items: end;">
+          <div class="control-field">
+            <label class="control-label" for="slider-bearing">
+              <span>Marcación magnética del avión (<span style="text-transform:none;">θ</span> desde N hacia E)</span>
+              <strong id="bearing-readout" class="mono">060°</strong>
+            </label>
+            <div class="input-row">
+              <input type="range" id="slider-bearing" min="0" max="359" step="1" value="60" oninput="syncBearingFromSlider(this.value)">
+              <input type="number" id="input-bearing" min="0" max="359" step="1" value="60" oninput="syncBearingFromNumber(this.value)">
+            </div>
+          </div>
+
+          <div class="btn-row" style="justify-content: flex-end;">
+            <button type="button" class="btn btn--primary" id="btn-sim-toggle" onclick="toggleAntennaAnim()">Pausar rotación</button>
+            <button type="button" class="btn" id="btn-sim-speed" onclick="cycleSimSpeed()">Velocidad: 1× (cámara lenta)</button>
+            <button type="button" class="btn" onclick="setBearingPreset(0)">Radial N (000°)</button>
+            <button type="button" class="btn" onclick="setBearingPreset(135)">Radial SE (135°)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Visores polares lado a lado -->
+      <div class="polar-grid">
+        <!-- C-VOR Polar -->
+        <article class="panel polar-card">
+          <div class="polar-head">
+            <div>
+              <span class="coord-label">VOR CONVENCIONAL (C-VOR)</span>
+              <h3>Cardioide giratorio a 1800 rpm</h3>
+            </div>
+            <span class="badge">AM espacial · g(α) = 1 + 0.3 cos(α)</span>
+          </div>
+          <div class="observation-well">
+            <svg id="cvor-polar-svg" class="viz-svg" viewBox="0 0 420 380" role="img" aria-label="Diagrama de radiación cardioide rotatorio del VOR convencional"></svg>
+          </div>
+          <p class="muted" style="font-size: 0.94rem;">
+            El máximo del cardioide parte del Norte en $t=0$ y gira a $f_m = 30\text{ rps}$ ($\omega_m = 60\pi\text{ rad/s}$). Para emitir en <strong>polarización horizontal</strong> sin partes móviles, hoy se usan dos dipolos cortos horizontales perpendiculares alimentados en cuadratura (o cuatro antenas de Alford) en lugar de un cuadro magnético giratorio.
+          </p>
+        </article>
+
+        <!-- D-VOR Polar -->
+        <article class="panel polar-card">
+          <div class="polar-head">
+            <div>
+              <span class="coord-label" style="color: var(--primary);">VOR DOPPLER (D-VOR)</span>
+              <h3>Corona de 56 antenas fijas</h3>
+            </div>
+            <span class="badge badge--brass">FM Doppler · 28 pares a 840 Hz</span>
+          </div>
+          <div class="observation-well">
+            <svg id="dvor-polar-svg" class="viz-svg" viewBox="0 0 420 380" role="img" aria-label="Corona de 56 antenas conmutadas del VOR Doppler"></svg>
+          </div>
+          <p class="muted" style="font-size: 0.94rem;">
+            La antena central fija $A_0$ ($f_c$) irradia la referencia AM de 30 Hz, voz e identificación. Los <strong>28 pares diametralmente opuestos</strong> de la corona de 56 antenas se conmutan a <strong>840 Hz</strong> ($28 \times 30\text{ rps}$), alimentándose con $f_1 = f_c + f_{sp}$ ($A_1$) y $f_2 = f_c - f_{sp}$ ($A_2$).
+          </p>
+        </article>
+      </div>
+
+      <!-- Osciloscopio sincronizado -->
+      <div class="panel">
+        <div class="polar-head" style="margin-bottom: var(--space-sm);">
+          <div>
+            <span class="coord-label">SEÑALES RESULTANTES HACIA LA MARCACIÓN <span id="scope-theta-badge">θ = 060°</span></span>
+            <h3>Comparación temporal: envolvente AM variable (C-VOR) frente a frecuencia instantánea FM (D-VOR)</h3>
+          </div>
+          <span class="badge badge--mint" id="scope-phase-readout">Desfase respecto al Norte: 60°</span>
+        </div>
+        <div class="observation-well viz-wrap" style="min-height: 210px;">
+          <svg id="scope-svg" class="viz-svg" viewBox="0 0 920 200" role="img" aria-label="Formas de onda temporales de C-VOR y D-VOR"></svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 3: INTERCAMBIO DE MODULACIONES Y RADIO DE LA CORONA -->
+    <section id="sec-intercambio" class="story-section reveal-el">
+      <div class="section-header">
+        <span class="coord-label">03 · EL INTERCAMBIO DE MODULACIONES Y LA GEOMETRÍA DOPPLER</span>
+        <h2>Por qué las modulaciones permutan y por qué la corona mide a ≈ 6,7 m</h2>
+      </div>
+
+      <div class="swap-matrix">
+        <div class="swap-col">
+          <div class="polar-head">
+            <span class="coord-label">VOR CONVENCIONAL (C-VOR)</span>
+            <span class="badge">Esquema original</span>
+          </div>
+          <div class="swap-channel is-var">
+            <span class="coord-label" style="color: var(--primary);">SEÑAL VARIABLE (lleva θ)</span>
+            <strong>Modula en AM a la portadora</strong>
+            <p class="muted" style="font-size: 0.92rem;">Generada en el espacio por rotación del cardioide a 30 Hz: $0.3\cos(2\pi f_m t - \theta)$.</p>
+          </div>
+          <div class="swap-channel is-ref">
+            <span class="coord-label" style="color: var(--positive);">SEÑAL DE REFERENCIA (fase fija)</span>
+            <strong>Modula en FM a la subportadora (9960 Hz)</strong>
+            <p class="muted" style="font-size: 0.92rem;">Emitida por antena omnidireccional fija en DBL: $\Delta f = 16 \times 30 = 480\text{ Hz}$.</p>
+          </div>
+        </div>
+
+        <div class="swap-col" style="border-color: color-mix(in srgb, var(--primary) 40%, transparent);">
+          <div class="polar-head">
+            <span class="coord-label" style="color: var(--primary);">VOR DOPPLER (D-VOR)</span>
+            <span class="badge badge--brass">Intercambio de modulación</span>
+          </div>
+          <div class="swap-channel is-ref">
+            <span class="coord-label" style="color: var(--positive);">SEÑAL DE REFERENCIA (fase fija)</span>
+            <strong>Modula en AM a la portadora</strong>
+            <p class="muted" style="font-size: 0.92rem;">Emitida por la antena central omnidireccional $A_0$: $0.3\sin(2\pi f_m t)$.</p>
+          </div>
+          <div class="swap-channel is-var">
+            <span class="coord-label" style="color: var(--primary);">SEÑAL VARIABLE (lleva θ)</span>
+            <strong>Modula en FM a la subportadora (9960 Hz)</strong>
+            <p class="muted" style="font-size: 0.92rem;">Generada por efecto Doppler en las antenas de la corona ($A_1, A_2$): $-16\cos(2\pi f_m t + \theta)$.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="asym-left">
+        <div class="panel" style="display: grid; gap: var(--space-md);">
+          <h3>Derivación del radio de la corona ($a$)</h3>
+          <p>
+            Si una antena $A_1$ gira a $\omega_m = 2\pi f_m = 60\pi\text{ rad/s}$ sobre un círculo de radio $a$ emitiendo en reposo a $f_p$, su velocidad radial proyectada hacia el avión en marcación $\theta$ es:
+          </p>
+          <div class="formula-card">
+            <div class="formula-title">Proyección de velocidad y corrimiento Doppler</div>
+            <div class="math-display">$$v_A \cos(\alpha_A) = (a\,\omega_m)\cos\!\left(\theta + \omega_m t + \frac{\pi}{2}\right) = -(a\,\omega_m)\sin(\omega_m t + \theta)$$</div>
+            <div class="math-display">$$f_i = f_p + \frac{f_p}{c}v_A\cos(\alpha_A) = f_p - \frac{a\,\omega_m}{\lambda}\sin(\omega_m t + \theta)$$</div>
+          </div>
+          <p>
+            Al integrar la frecuencia instantánea para obtener la fase de la onda recibida $g(t) = \sin\bigl(\omega_p t + \frac{2\pi a}{\lambda}\cos(\omega_m t + \theta)\bigr)$, el índice de modulación FM resulta $\beta = \frac{2\pi a}{\lambda}$. Para que el receptor de a bordo sea 100 % compatible con el VOR convencional, el estándar fija $\beta = \frac{\Delta f}{f_m} = \frac{480\text{ Hz}}{30\text{ Hz}} = 16$:
+          </p>
+          <div class="formula-card formula-card--sky">
+            <div class="formula-title">Ecuación de diseño de la corona D-VOR</div>
+            <div class="math-display">$$\frac{2\pi a}{\lambda} = 16 \implies a = \frac{16\,\lambda}{2\pi} = \frac{16\,c}{2\pi f_c}$$</div>
+          </div>
+          <details class="note-drawer">
+            <summary>Por qué no pueden girar físicamente las antenas A1 y A2</summary>
+            <p style="font-size: 0.94rem;">
+              Con $a \approx 6.72\text{ m}$ y $\omega_m = 60\pi\text{ rad/s}$, la velocidad tangencial de cada antena sería $v = \omega_m a = 2\pi \cdot 30 \cdot 6.72 \approx 1266.7\text{ m/s} \approx \mathbf{4560\text{ km/h}}$ (Mach 3,7). Construir un brazo rotatorio a esa velocidad supersónica es inviable y peligroso; por ello se conmutan electrónicamente 56 antenas fijas en la circunferencia.
+            </p>
+          </details>
+        </div>
+
+        <!-- Calculadora interactiva del radio a -->
+        <div class="panel" style="display: grid; gap: var(--space-md);">
+          <div class="polar-head">
+            <div>
+              <span class="coord-label" style="color: var(--primary);">CALCULADORA DE PARÁMETROS D-VOR</span>
+              <h3>Dimensionado de la corona</h3>
+            </div>
+            <button type="button" class="btn btn--primary" onclick="loadExamRadiusPreset()">Cargar caso examen (114 MHz)</button>
+          </div>
+
+          <div class="control-field">
+            <label class="control-label" for="slider-fc">
+              <span>Frecuencia portadora $f_c$ (MHz)</span>
+              <strong id="fc-badge" class="mono">114.00 MHz</strong>
+            </label>
+            <div class="input-row">
+              <input type="range" id="slider-fc" min="108" max="117.95" step="0.05" value="114" oninput="syncFcFromSlider(this.value)">
+              <input type="number" id="input-fc" min="108" max="117.95" step="0.05" value="114" oninput="syncFcFromNumber(this.value)">
+            </div>
+            <div id="fc-error" class="field-error" aria-live="polite"></div>
+          </div>
+
+          <div class="two-col" style="gap: var(--space-sm);">
+            <div class="control-field">
+              <label class="control-label" for="input-df">
+                <span>Desviación $\Delta f$ (Hz)</span>
+              </label>
+              <input type="number" id="input-df" min="100" max="1000" step="10" value="480" oninput="updateRadiusCalc()">
+            </div>
+            <div class="control-field">
+              <label class="control-label" for="input-fm">
+                <span>Tono $f_m$ (Hz)</span>
+              </label>
+              <input type="number" id="input-fm" min="10" max="60" step="1" value="30" oninput="updateRadiusCalc()">
+            </div>
+          </div>
+
+          <div class="readout-grid">
+            <div class="readout-tile">
+              <span class="coord-label">RADIO CORONA (a)</span>
+              <div class="readout-val is-highlight" id="calc-a">6.70 m</div>
+              <span class="muted" style="font-size: 0.85rem;">Diámetro: <span id="calc-diam" class="mono">13.40 m</span></span>
+            </div>
+            <div class="readout-tile">
+              <span class="coord-label">LONGITUD DE ONDA (λ)</span>
+              <div class="readout-val is-sky" id="calc-lambda">2.63 m</div>
+              <span class="muted" style="font-size: 0.85rem;">Índice FM $\beta$: <span id="calc-beta" class="mono">16.00</span></span>
+            </div>
+            <div class="readout-tile">
+              <span class="coord-label">VEL. TANGENCIAL</span>
+              <div class="readout-val" id="calc-vel">4549 km/h</div>
+              <span class="muted" style="font-size: 0.85rem;">Conmutación 28 pares: <span id="calc-sw" class="mono">840 Hz</span></span>
+            </div>
+          </div>
+
+          <p class="muted" style="font-size: 0.88rem;">
+            Nota: con $f_c = 114\text{ MHz}$, $\Delta f = 480\text{ Hz}$ y $f_m = 30\text{ Hz}$ se obtiene $a = 6.701\text{ m}$ ($c = 3\times 10^8\text{ m/s}$), valor clásico de los problemas de examen ($a \approx 6.7\text{ m}$–$6.72\text{ m}$).
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 4: UN ÚNICO RECEPTOR A BORDO -->
+    <section id="sec-receptor" class="story-section reveal-el">
+      <div class="section-header">
+        <span class="coord-label">04 · COMPATIBILIDAD TOTAL EN CABINA</span>
+        <h2>Un único receptor demodula C-VOR y D-VOR de forma transparente</h2>
+      </div>
+
+      <p>
+        Uno de los errores más frecuentes consiste en creer que el avión necesita dos receptores distintos. En realidad, <strong>el mismo receptor VOR de a bordo procesa ambas señales</strong>. Tras el detector de envolvente AM, un filtro paso-bajo aísla el tono de 30 Hz en banda base y un filtro paso-alto seguido de un discriminador FM recupera el tono de 30 Hz que viajaba en la subportadora de 9960 Hz.
+      </p>
+      <p>
+        ¿Por qué da el mismo ángulo $\theta$ si en D-VOR los canales están intercambiados? Porque en C-VOR el discriminador FM diferencia $+16\sin(\omega_m t)$ dando $\cos(\omega_m t)$ frente a $\cos(\omega_m t - \theta)$ en AM (diferencia $+\theta$); mientras que en D-VOR el discriminador FM diferencia $-16\cos(\omega_m t + \theta)$ dando $\sin(\omega_m t + \theta)$ frente a $\sin(\omega_m t)$ en AM (¡también diferencia $+\theta$!). El detector de fase mide en ambos casos el error $\varepsilon = \theta - \theta_{OBS}$, gobierna la aguja <strong>CDI</strong> y conmuta la bandera <strong>TO / FROM</strong>.
+      </p>
+
+      <div class="panel" style="display: grid; gap: var(--space-lg);">
+        <div class="two-col" style="align-items: end;">
+          <div class="control-field">
+            <span class="control-label"><span>Estación terrestre sintonizada</span></span>
+            <div class="segmented" role="group" aria-label="Tipo de estación VOR">
+              <button type="button" class="seg-btn is-cvor" id="btn-rx-cvor" aria-pressed="true" onclick="setRxMode('cvor')">Transmitiendo C-VOR</button>
+              <button type="button" class="seg-btn is-dvor" id="btn-rx-dvor" aria-pressed="false" onclick="setRxMode('dvor')">Transmitiendo D-VOR</button>
+            </div>
+          </div>
+
+          <div class="btn-row" style="justify-content: flex-end;">
+            <button type="button" class="btn" onclick="applyRxPreset(90, 90)">Alejándose R-090 / OBS 090° (FROM)</button>
+            <button type="button" class="btn" onclick="applyRxPreset(270, 90)">Hacia estación R-270 / OBS 090° (TO)</button>
+            <button type="button" class="btn" onclick="applyRxPreset(96, 90)">Desviado +6° (FROM)</button>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="control-field">
+            <label class="control-label" for="slider-rx-theta">
+              <span>Radial real del avión ($\theta$)</span>
+              <strong id="rx-theta-val" class="mono">096°</strong>
+            </label>
+            <div class="input-row">
+              <input type="range" id="slider-rx-theta" min="0" max="359" step="1" value="96" oninput="syncRxThetaSlider(this.value)">
+              <input type="number" id="input-rx-theta" min="0" max="359" step="1" value="96" oninput="syncRxThetaNumber(this.value)">
+            </div>
+          </div>
+
+          <div class="control-field">
+            <label class="control-label" for="slider-rx-obs">
+              <span>Selector de rumbo en cabina ($\theta_{OBS}$)</span>
+              <strong id="rx-obs-val" class="mono">090°</strong>
+            </label>
+            <div class="input-row">
+              <input type="range" id="slider-rx-obs" min="0" max="359" step="1" value="90" oninput="syncRxObsSlider(this.value)">
+              <input type="number" id="input-rx-obs" min="0" max="359" step="1" value="90" oninput="syncRxObsNumber(this.value)">
+            </div>
+          </div>
+        </div>
+
+        <div class="rx-layout">
+          <div style="display: grid; gap: var(--space-md);">
+            <div class="observation-well">
+              <svg id="rx-block-svg" class="viz-svg" viewBox="0 0 600 280" role="img" aria-label="Diagrama de bloques del receptor VOR único"></svg>
+            </div>
+            <div class="rx-status-grid">
+              <div class="readout-tile">
+                <span class="coord-label">RAMA FM (9960 Hz)</span>
+                <div class="readout-val" style="font-size: 1rem;" id="rx-fm-label">Ref: cos(ωmt)</div>
+              </div>
+              <div class="readout-tile">
+                <span class="coord-label">RAMA AM (30 Hz)</span>
+                <div class="readout-val" style="font-size: 1rem;" id="rx-am-label">Var: cos(ωmt - θ)</div>
+              </div>
+              <div class="readout-tile">
+                <span class="coord-label">ERROR MEDIDO (ε)</span>
+                <div class="readout-val is-highlight" style="font-size: 1rem;" id="rx-err-label">+6° (FROM)</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="observation-well" style="display: grid; gap: var(--space-sm); justify-items: center;">
+            <span class="coord-label">INDICADOR EN CABINA (OBS / CDI)</span>
+            <svg id="cdi-svg" class="viz-svg" viewBox="0 0 280 280" style="max-width: 280px;" role="img" aria-label="Indicador de desviación de curso CDI y bandera TO/FROM"></svg>
+            <p id="cdi-caption" class="muted" style="font-size: 0.88rem; text-align: center;">
+              El avión vuela en el radial 096° con el OBS ajustado a 090°: bandera <strong>FROM</strong> y aguja CDI desviada 3 puntos a la izquierda.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 5: TABLA COMPARATIVA -->
+    <section id="sec-tabla" class="story-section reveal-el">
+      <div class="section-header">
+        <span class="coord-label">05 · SÍNTESIS TÉCNICA COMPARATIVA</span>
+        <h2>VOR Convencional frente a VOR Doppler parámetro a parámetro</h2>
+      </div>
+
+      <div class="btn-row" role="group" aria-label="Filtrar parámetros de la tabla">
+        <button type="button" class="btn btn--active-brass" data-cat="all" onclick="filterCompTable('all', this)">Todos (9)</button>
+        <button type="button" class="btn" data-cat="mod" onclick="filterCompTable('mod', this)">Modulaciones</button>
+        <button type="button" class="btn" data-cat="ant" onclick="filterCompTable('ant', this)">Antenas y geometría</button>
+        <button type="button" class="btn" data-cat="perf" onclick="filterCompTable('perf', this)">Precisión y receptor</button>
+      </div>
+
+      <div class="table-scroll">
+        <table class="comp-table" id="comp-table">
+          <thead>
+            <tr>
+              <th>Parámetro</th>
+              <th>VOR Convencional (C-VOR)</th>
+              <th>VOR Doppler (D-VOR)</th>
+              <th>Clave física / Operación</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr data-cat="mod">
+              <td class="col-param">Señal Variable (lleva $\theta$)</td>
+              <td class="col-cvor"><span class="badge">AM en portadora</span><br>Tono 30 Hz generado por modulación espacial rotatoria: $0.3\cos(\omega_m t - \theta)$.</td>
+              <td class="col-dvor"><span class="badge badge--brass">FM en subportadora 9960 Hz</span><br>Desviación $\Delta f = 480\text{ Hz}$ ($\beta=16$) generada por efecto Doppler: $-16\cos(\omega_m t + \theta)$.</td>
+              <td class="col-why">Pasar la información angular $\theta$ a FM protege la marcación frente a variaciones de amplitud por rebotes.</td>
+            </tr>
+            <tr data-cat="mod">
+              <td class="col-param">Señal de Referencia</td>
+              <td class="col-cvor"><span class="badge badge--mint">FM en subportadora 9960 Hz</span><br>Tono de 30 Hz modula en FM a $f_{sp} = 9960\text{ Hz}$ ($\Delta f = 480\text{ Hz}$).</td>
+              <td class="col-dvor"><span class="badge badge--mint">AM en portadora</span><br>Tono de 30 Hz modula en AM a la portadora $f_c$ de la antena central $A_0$: $0.3\sin(\omega_m t)$.</td>
+              <td class="col-why">La inversión simétrica mantiene intacto el desfase relativo $\theta$ al demodular ambos canales a bordo.</td>
+            </tr>
+            <tr data-cat="mod">
+              <td class="col-param">Voz e ID Morse</td>
+              <td class="col-cvor">Voz: 300–3400 Hz. Morse: 3 letras en DBL sobre subportadora de 1020 Hz ($0.1$).</td>
+              <td class="col-dvor">Idéntico: voz (300–3400 Hz) y Morse a 1020 Hz irradiados desde la antena central $A_0$.</td>
+              <td class="col-why">Permite identificar la estación auditivamente sin interferir con 30 Hz ni con $9960 \pm 480\text{ Hz}$.</td>
+            </tr>
+            <tr data-cat="ant">
+              <td class="col-param">Sistema de Antenas en Tierra</td>
+              <td class="col-cvor">Antena omnidireccional fija (DBL) + par de dipolos horizontales en cuadratura o 4 antenas de Alford.</td>
+              <td class="col-dvor">1 antena omnidireccional fija central ($A_0$ a $f_c$) + corona de <strong>56 antenas fijas</strong> periféricas.</td>
+              <td class="col-why">El diagrama cardioide se sintetiza electrónicamente en C-VOR; el Doppler emula un foco giratorio.</td>
+            </tr>
+            <tr data-cat="ant">
+              <td class="col-param">Dinámica y Conmutación</td>
+              <td class="col-cvor">Rotación virtual del cardioide $g_c(\alpha) = 1 + 0.3\cos(\alpha)$ a 1800 rpm (30 rps).</td>
+              <td class="col-dvor">28 pares diametralmente opuestos ($A_1$ a $f_c+f_{sp}$, $A_2$ a $f_c-f_{sp}$) conmutados a <strong>840 Hz</strong> (30 rps).</td>
+              <td class="col-why">La rotación física a 30 rps requeriría $v \approx 4560\text{ km/h}$; la conmutación electrónica elimina piezas móviles.</td>
+            </tr>
+            <tr data-cat="ant">
+              <td class="col-param">Dimensiones y Polarización</td>
+              <td class="col-cvor">Compacta (dipolos en longitud de onda). <strong>Polarización horizontal</strong>.</td>
+              <td class="col-dvor">Corona de radio $a = 16\lambda/(2\pi) \approx \mathbf{6.7\text{ m}}$ (diámetro ~13,4 m). <strong>Polarización horizontal</strong>.</td>
+              <td class="col-why">El radio queda fijado unívocamente por el índice $\beta = 16$ requerido en la banda VHF.</td>
+            </tr>
+            <tr data-cat="perf">
+              <td class="col-param">Banda y Canalización</td>
+              <td class="col-cvor">VHF 108–117,95 MHz, canales cada 50 kHz. Comparte 108–112 MHz con localizador ILS.</td>
+              <td class="col-dvor">VHF 108–117,95 MHz (típicamente 112–117,95 MHz), canales de 50 kHz.</td>
+              <td class="col-why">La banda VHF da mayor precisión horizontal que LF/MF (NDB-ADF), pero exige visión directa.</td>
+            </tr>
+            <tr data-cat="perf">
+              <td class="col-param">Precisión y Multitrayecto</td>
+              <td class="col-cvor">Precisión moderada (unos grados). Sensible a reflexiones en edificios, colinas o bosques.</td>
+              <td class="col-dvor"><strong>10× mayor precisión</strong> (décimas de grado). Gran inmunidad al multitrayecto.</td>
+              <td class="col-why">La gran apertura espacial de 13,4 m y la modulación FM de la variable promedian y rechazan ecos parásitos.</td>
+            </tr>
+            <tr data-cat="perf">
+              <td class="col-param">Receptor a Bordo</td>
+              <td class="col-cvor">Receptor VOR estándar VHF con filtro paso-bajo, filtro paso-alto, discriminador FM, OBS y CDI.</td>
+              <td class="col-dvor"><strong>El mismo receptor VOR estándar</strong>; no requiere hardware adicional ni selector especial.</td>
+              <td class="col-why">La compatibilidad hacia atrás permitió desplegar estaciones D-VOR sin modificar la flota mundial.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 6: PUNTOS CLAVE Y TEST DE EXAMEN -->
+    <section id="sec-examen" class="story-section reveal-el">
+      <div class="section-header">
+        <span class="coord-label">06 · PUNTOS CRÍTICOS Y AUTOEVALUACIÓN</span>
+        <h2>Trampas frecuentes de examen y cuestiones prácticas</h2>
+      </div>
+
+      <div class="traps-grid">
+        <article class="trap-card">
+          <span class="badge badge--coral">FALSO EN EXAMEN</span>
+          <h3>«Hacen falta dos receptores diferentes a bordo»</h3>
+          <p class="muted" style="font-size: 0.94rem;">
+            <strong>Falso.</strong> El D-VOR fue diseñado para ser 100 % compatible con el receptor del VOR convencional. El mismo detector de envolvente, discriminador FM y comparador de fase funcionan para ambos.
+          </p>
+        </article>
+        <article class="trap-card">
+          <span class="badge badge--coral">FALSO EN EXAMEN</span>
+          <h3>«Mayor precisión por operar a menor frecuencia»</h3>
+          <p class="muted" style="font-size: 0.94rem;">
+            <strong>Falso.</strong> El VOR logra mayor precisión horizontal que sistemas más antiguos (como NDB-ADF) precisamente por operar a <strong>mayor frecuencia (VHF)</strong>, aunque limitada al horizonte de visión directa.
+          </p>
+        </article>
+        <article class="trap-card">
+          <span class="badge badge--coral">FALSO EN EXAMEN</span>
+          <h3>«El VOR sirve como senda de descenso ILS»</h3>
+          <p class="muted" style="font-size: 0.94rem;">
+            <strong>Falso.</strong> El VOR carece de precisión vertical para aterrizar. Lo que sí hace es <strong>compartir e intercalar banda de frecuencia</strong> (108–112 MHz) con el localizador horizontal del ILS.
+          </p>
+        </article>
+        <article class="trap-card">
+          <span class="badge badge--coral">FALSO EN EXAMEN</span>
+          <h3>«Alejándose por un radial, el indicador marca TO»</h3>
+          <p class="muted" style="font-size: 0.94rem;">
+            <strong>Falso.</strong> Si seleccionas en el OBS el radial por el que vuelas alejándote de la estación ($\theta_{OBS} = \theta$), el equipo indica <strong>FROM</strong> (desde la estación). Marca <strong>TO</strong> si el error supera $90^\circ$ (radial opuesto).
+          </p>
+        </article>
+        <article class="trap-card">
+          <span class="badge badge--mint">VERDADERO EN EXAMEN</span>
+          <h3>«El sistema VOR usa polarización horizontal»</h3>
+          <p class="muted" style="font-size: 0.94rem;">
+            <strong>Verdadero.</strong> Aunque didácticamente se explique el cardioide con un dipolo vertical y un cuadro, en la práctica se emplean dipolos horizontales en cuadratura o antenas de Alford para emitir en polarización horizontal.
+          </p>
+        </article>
+        <article class="trap-card">
+          <span class="badge badge--brass">CÁLCULO TIPO</span>
+          <h3>«Radio de la corona Doppler a 114 MHz»</h3>
+          <p class="muted" style="font-size: 0.94rem;">
+            Con $\Delta f = 480\text{ Hz}$, $f_m = 30\text{ Hz}$ y $f_c = 114\text{ MHz}$: $\beta = 480/30 = 16$, $\lambda = c/f_c \approx 2.632\text{ m}$, luego $a = 16\lambda / (2\pi) \approx \mathbf{6.70\text{ m}}$.
+          </p>
+        </article>
+      </div>
+
+      <!-- Mini Quiz Interactivo -->
+      <div class="quiz-card">
+        <div class="polar-head">
+          <div>
+            <span class="coord-label" style="color: var(--primary);">AUTOEVALUACIÓN INTERACTIVA</span>
+            <h3>Comprueba los conceptos clave de examen</h3>
+          </div>
+          <div class="btn-row">
+            <span class="badge badge--mint" id="quiz-score">Puntuación: 0 / 6</span>
+            <button type="button" class="btn" id="btn-quiz-reset" onclick="resetQuiz(this)">Reiniciar test</button>
+          </div>
+        </div>
+        <div id="quiz-container" style="display: grid; gap: var(--space-md);"></div>
+      </div>
+    </section>
+
+    <footer class="sources-footer">
+      <span class="coord-label">FUENTES DOCUMENTALES DEL ANÁLISIS</span>
+      <p>
+        Basado en el material docente de Aviónica y Sistemas de Ayuda a la Navegación (4º Grado en Ingeniería Aeroespacial): <em>Tema 1 y Tema 3 — Apuntes y Transparencias de Radionavegación</em> (Prof. Francisco Colodro Ruiz, Dpto. de Ingeniería Electrónica), <em>Tema 3 ASN</em> (Dra. Mª Ángeles Martín Prats) y cuestiones recopiladas de exámenes de la asignatura.
+      </p>
+    </footer>
+  </main>
+
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/contrib/auto-render.min.js"></script>
+
+  <script>
+    const SVG_NS = `http://www.w3.org/2000/svg`;
+
+    const appState = {
+      specMode: `cvor`,
+      bearingDeg: 60,
+      simRunning: true,
+      simSpeed: 1,
+      simAngleRad: 0,
+      lastFrameTime: 0,
+      animFrameId: null,
+      rxMode: `cvor`,
+      rxTheta: 96,
+      rxObs: 90,
+      quizAnswered: {}
+    };
+
+    const quizQuestions = [
+      {
+        id: `q1`,
+        prompt: `1. Respecto a la compatibilidad entre el VOR convencional y el VOR Doppler, marque la afirmación INCORRECTA:`,
+        options: [
+          `La señal VOR contiene, además de las señales de navegación, un identificador Morse a 1020 Hz y un canal de voz de 300–3400 Hz.`,
+          `La mayor precisión horizontal del VOR frente al NDB-ADF se debe a operar a mayor frecuencia (VHF).`,
+          `El principio del VOR se puede explicar con antenas rotatorias que modulan espacialmente en amplitud o frecuencia.`,
+          `Se necesitan dos receptores diferentes en el avión: uno para el VOR convencional y otro para el VOR Doppler.`
+        ],
+        correctIdx: 3,
+        explanation: `Es la única incorrecta: basta un único receptor a bordo, ya que ambos sistemas emiten el tono de 30 Hz en AM y el tono de 30 Hz en FM sobre la subportadora de 9960 Hz manteniendo la misma diferencia de fase relativa.`
+      },
+      {
+        id: `q2`,
+        prompt: `2. Calcule el radio (a) de la circunferencia de antenas de un VOR Doppler sabiendo que Δf = 480 Hz, fm = 30 Hz y fc = 114 MHz:`,
+        options: [
+          `a ≈ 2.63 m`,
+          `a ≈ 6.70 m`,
+          `a ≈ 13.40 m`,
+          `a ≈ 42.10 m`
+        ],
+        correctIdx: 1,
+        explanation: `El índice de modulación es β = Δf / fm = 480 / 30 = 16. Como β = 2πa / λ y λ = 3×10⁸ / (114×10⁶) ≈ 2.6316 m, resulta a = 16·λ / (2π) ≈ 6.70 m.`
+      },
+      {
+        id: `q3`,
+        prompt: `3. ¿Qué diferencia principal distingue las señales de navegación del VOR Doppler frente al VOR convencional?`,
+        options: [
+          `El D-VOR elimina la subportadora de 9960 Hz y transmite ambos tonos por división temporal.`,
+          `En el D-VOR se intercambian las modulaciones: la referencia modula en AM a la portadora y la variable modula en FM a la subportadora de 9960 Hz.`,
+          `El D-VOR utiliza polarización vertical para evitar el efecto Doppler en las alas.`,
+          `El D-VOR opera en banda L (1025–1150 MHz) junto con el DME.`
+        ],
+        correctIdx: 1,
+        explanation: `En C-VOR la variable va en AM y la referencia en FM (9960 Hz); en D-VOR se intercambian para que el efecto Doppler de las antenas periféricas genere la señal variable en FM.`
+      },
+      {
+        id: `q4`,
+        prompt: `4. ¿Por qué en un VOR Doppler real se emplean 56 antenas fijas conmutadas a 840 Hz en lugar de dos antenas girando físicamente a 30 rps?`,
+        options: [
+          `Porque la rotación física a 30 rps con radio a ≈ 6.72 m supondría una velocidad tangencial de ~4560 km/h, mecánicamente inviable e insegura.`,
+          `Porque las antenas fijas permiten generar polarización circular en lugar de horizontal.`,
+          `Porque con 56 antenas la frecuencia portadora puede bajarse a onda media (MF).`,
+          `Porque la conmutación electrónica multiplica la potencia radiada por 56.`
+        ],
+        correctIdx: 0,
+        explanation: `La velocidad tangencial sería v = ωm·a = 2π·30·6.72 ≈ 1266.7 m/s ≈ 4560 km/h (~Mach 3.7). Conmutar los 28 pares diametrales de las 56 antenas a 840 Hz emula la rotación sin piezas móviles.`
+      },
+      {
+        id: `q5`,
+        prompt: `5. Respecto del sistema VOR y su convivencia con otras radioayudas, marque la respuesta CORRECTA:`,
+        options: [
+          `El VOR puede usarse directamente como senda de descenso en un aterrizaje instrumental.`,
+          `Si el avión vuela alejándose por el mismo radial seleccionado en el OBS, el indicador marca modo TO.`,
+          `Comparte banda de frecuencia VHF (108–112 MHz, canales intercalados) con el localizador del sistema ILS.`,
+          `El VOR utiliza polarización vertical y modulación de fase pura.`
+        ],
+        correctIdx: 2,
+        explanation: `Las frecuencias del localizador ILS están intercaladas en la banda inferior del VOR (108–112 MHz). El VOR no da senda vertical, usa polarización horizontal y marca FROM al alejarse por el radial seleccionado.`
+      },
+      {
+        id: `q6`,
+        prompt: `6. ¿Cuál es la ganancia principal en prestaciones que motiva la instalación de estaciones D-VOR?`,
+        options: [
+          `Duplica el alcance más allá del horizonte radioeléctrico mediante onda de superficie.`,
+          `Multiplica por ~10 la precisión angular (alcanza décimas de grado) gracias a la inmunidad FM de la variable frente a reflexiones multitrayecto.`,
+          `Elimina la necesidad de identificar la estación en código Morse.`,
+          `Permite transmitir la distancia DME en la misma portadora VHF de 114 MHz.`
+        ],
+        correctIdx: 1,
+        explanation: `La modulación FM sobre la subportadora de 9960 Hz junto con la gran apertura del anillo de 56 antenas reduce drásticamente el error por reflexiones del terreno, logrando precisiones de décimas de grado.`
+      }
+    ];
+
+    function createSvgEl(tag, attrs) {
+      const el = document.createElementNS(SVG_NS, tag);
+      for (const [k, v] of Object.entries(attrs)) {
+        el.setAttribute(k, String(v));
+      }
+      return el;
+    }
+
+    function clearSvg(svg) {
+      while (svg.firstChild) {
+        svg.removeChild(svg.firstChild);
+      }
+    }
+
+    function renderKaTeXSafe() {
+      if (typeof renderMathInElement === `function`) {
+        renderMathInElement(document.body, {
+          delimiters: [
+            { left: `$$`, right: `$$`, display: true },
+            { left: `$`, right: `$`, display: false }
+          ],
+          throwOnError: false
+        });
+      }
+    }
+
+    /* ============================================================
+       SECTION 1: SPECTRUM INTERACTIVE
+       ============================================================ */
+    function setSpectrumMode(mode) {
+      appState.specMode = mode;
+      const btnC = document.getElementById(`btn-spec-cvor`);
+      const btnD = document.getElementById(`btn-spec-dvor`);
+      const summary = document.getElementById(`spec-summary`);
+      const fTitle = document.getElementById(`spec-formula-title`);
+      const fMath = document.getElementById(`spec-formula-math`);
+      const chartTitle = document.getElementById(`spec-chart-title`);
+
+      if (btnC) btnC.setAttribute(`aria-pressed`, mode === `cvor` ? `true` : `false`);
+      if (btnD) btnD.setAttribute(`aria-pressed`, mode === `dvor` ? `true` : `false`);
+
+      if (mode === `cvor`) {
+        if (summary) summary.innerHTML = `En C-VOR, el tono de 30 Hz en banda base porta la <strong>señal variable</strong> ($\\cos(\\omega_m t - \\theta)$) y la subportadora FM de 9960 Hz porta la <strong>referencia</strong>.`;
+        if (fTitle) fTitle.textContent = `Señal moduladora x(t) — C-VOR`;
+        if (fMath) fMath.textContent = `$$x(t) = 0.3\\cos(2\\pi f_m t - \\theta) + 0.3\\cos\\bigl(2\\pi f_{sp} t + 16\\sin(2\\pi f_m t)\\bigr) + x_{au}(t) + 0.1\\,p(t)\\cos(2\\pi f_{id}t)$$`;
+        if (chartTitle) chartTitle.textContent = `Espectro en banda base de x(t) — Modo VOR Convencional`;
+      } else {
+        if (summary) summary.innerHTML = `En D-VOR se intercambian: el tono de 30 Hz en AM porta la <strong>referencia</strong> ($\\sin(\\omega_m t)$) y la subportadora FM de 9960 Hz porta la <strong>señal variable</strong> ($\\theta$).`;
+        if (fTitle) fTitle.textContent = `Señal moduladora x(t) — D-VOR`;
+        if (fMath) fMath.textContent = `$$x(t) = 0.3\\sin(2\\pi f_m t) + 0.3\\cos\\bigl(2\\pi f_{sp} t - 16\\cos(2\\pi f_m t + \\theta)\\bigr) + x_{au}(t) + 0.1\\,p(t)\\cos(2\\pi f_{id}t)$$`;
+        if (chartTitle) chartTitle.textContent = `Espectro en banda base de x(t) — Modo VOR Doppler`;
+      }
+
+      drawSpectrumSvg();
+      renderKaTeXSafe();
+    }
+
+    function drawSpectrumSvg() {
+      const svg = document.getElementById(`spectrum-svg`);
+      if (!svg) return;
+      clearSvg(svg);
+
+      const W = 920;
+      const H = 260;
+      const padL = 56;
+      const padR = 32;
+      const baseY = 205;
+      const plotW = W - padL - padR;
+      const maxF = 11500;
+      const xOf = (f) => padL + (f / maxF) * plotW;
+
+      const isDvor = appState.specMode === `dvor`;
+      const colorBase30 = isDvor ? `var(--data-3)` : `var(--data-1)`;
+      const colorSubFM = isDvor ? `var(--data-1)` : `var(--data-3)`;
+      const labelBase30 = isDvor ? `REFERENCIA (AM 30 Hz)` : `VARIABLE θ (AM 30 Hz)`;
+      const labelSubFM = isDvor ? `VARIABLE θ (FM 9960 ± 480 Hz)` : `REFERENCIA (FM 9960 ± 480 Hz)`;
+
+      // Grid lines
+      [0, 2000, 4000, 6000, 8000, 10000].forEach((f) => {
+        const x = xOf(f);
+        svg.appendChild(createSvgEl(`line`, {
+          x1: x, y1: 28, x2: x, y2: baseY,
+          stroke: `var(--outline-variant)`, 'stroke-width': 1, 'stroke-dasharray': `3 4`
+        }));
+        const t = createSvgEl(`text`, {
+          x: x, y: baseY + 20, 'text-anchor': `middle`,
+          fill: `var(--on-surface-variant)`, 'font-family': `var(--font-label)`, 'font-size': 11
+        });
+        t.textContent = f === 0 ? `0 Hz` : `${(f / 1000).toFixed(0)} kHz`;
+        svg.appendChild(t);
+      });
+
+      // Baseline axis
+      svg.appendChild(createSvgEl(`line`, {
+        x1: padL, y1: baseY, x2: W - padR, y2: baseY,
+        stroke: `var(--outline)`, 'stroke-width': 1.5
+      }));
+
+      // Voice band (300 - 3400 Hz)
+      const vx1 = xOf(300);
+      const vx2 = xOf(3400);
+      const voiceRect = createSvgEl(`rect`, {
+        x: vx1, y: baseY - 62, width: vx2 - vx1, height: 62,
+        fill: `var(--sky-tint)`, stroke: `var(--tertiary)`, 'stroke-width': 1.5, rx: 2
+      });
+      svg.appendChild(voiceRect);
+      const vText = createSvgEl(`text`, {
+        x: (vx1 + vx2) / 2, y: baseY - 72, 'text-anchor': `middle`,
+        fill: `var(--tertiary)`, 'font-family': `var(--font-label)`, 'font-size': 11
+      });
+      vText.textContent = `CANAL DE VOZ (300–3400 Hz)`;
+      svg.appendChild(vText);
+
+      // Morse 1020 Hz DBL inside/above voice
+      const mx = xOf(1020);
+      svg.appendChild(createSvgEl(`line`, {
+        x1: mx, y1: baseY, x2: mx, y2: baseY - 102,
+        stroke: `var(--tertiary)`, 'stroke-width': 2.5
+      }));
+      svg.appendChild(createSvgEl(`circle`, { cx: mx, cy: baseY - 102, r: 3.5, fill: `var(--tertiary)` }));
+      const mText = createSvgEl(`text`, {
+        x: mx + 8, y: baseY - 108, 'text-anchor': `start`,
+        fill: `var(--on-surface)`, 'font-family': `var(--font-label)`, 'font-size': 11
+      });
+      mText.textContent = `ID MORSE (1020 Hz, DBL)`;
+      svg.appendChild(mText);
+
+      // 30 Hz tone
+      const x30 = xOf(30) + 6;
+      svg.appendChild(createSvgEl(`line`, {
+        x1: x30, y1: baseY, x2: x30, y2: baseY - 146,
+        stroke: colorBase30, 'stroke-width': 3.5
+      }));
+      svg.appendChild(createSvgEl(`circle`, { cx: x30, cy: baseY - 146, r: 4.5, fill: colorBase30 }));
+      const t30 = createSvgEl(`text`, {
+        x: x30, y: baseY - 160, 'text-anchor': `start`,
+        fill: colorBase30, 'font-family': `var(--font-label)`, 'font-size': 12, 'font-weight': 600
+      });
+      t30.textContent = labelBase30;
+      svg.appendChild(t30);
+
+      // FM Subcarrier 9960 Hz +/- 480 Hz (Bessel envelope sidebands spaced 30 Hz)
+      const fcSub = 9960;
+      const bwLow = fcSub - 580;
+      const bwHigh = fcSub + 580;
+      svg.appendChild(createSvgEl(`rect`, {
+        x: xOf(bwLow), y: baseY - 135, width: xOf(bwHigh) - xOf(bwLow), height: 135,
+        fill: isDvor ? `var(--brass-tint)` : `var(--mint-tint)`,
+        stroke: colorSubFM, 'stroke-width': 1.2, 'stroke-dasharray': `4 3`, rx: 3
+      }));
+
+      for (let k = -16; k <= 16; k += 2) {
+        const fk = fcSub + k * 30;
+        const xk = xOf(fk);
+        const norm = Math.exp(-(k * k) / 140) * (0.45 + 0.55 * Math.abs(Math.cos(k * 0.4)));
+        const hk = 25 + 102 * norm;
+        svg.appendChild(createSvgEl(`line`, {
+          x1: xk, y1: baseY, x2: xk, y2: baseY - hk,
+          stroke: colorSubFM, 'stroke-width': k === 0 ? 2.5 : 1.5
+        }));
+      }
+
+      const subLbl = createSvgEl(`text`, {
+        x: xOf(fcSub), y: baseY - 148, 'text-anchor': `middle`,
+        fill: colorSubFM, 'font-family': `var(--font-label)`, 'font-size': 12, 'font-weight': 600
+      });
+      subLbl.textContent = labelSubFM;
+      svg.appendChild(subLbl);
+
+      const subSubLbl = createSvgEl(`text`, {
+        x: xOf(fcSub), y: baseY - 165, 'text-anchor': `middle`,
+        fill: `var(--on-surface-variant)`, 'font-family': `var(--font-label)`, 'font-size': 10.5
+      });
+      subSubLbl.textContent = `Bandas laterales cada 30 Hz (Δf = 480 Hz)`;
+      svg.appendChild(subSubLbl);
+
+      // Filter separation hint
+      const filtLineX = xOf(5500);
+      svg.appendChild(createSvgEl(`line`, {
+        x1: filtLineX, y1: 40, x2: filtLineX, y2: baseY,
+        stroke: `var(--data-context)`, 'stroke-width': 1, 'stroke-dasharray': `6 4`
+      }));
+      const fHint = createSvgEl(`text`, {
+        x: filtLineX, y: 32, 'text-anchor': `middle`,
+        fill: `var(--on-surface-variant)`, 'font-family': `var(--font-label)`, 'font-size': 10.5
+      });
+      fHint.textContent = `← FPB (<100 Hz) | FPA (>6 kHz) →`;
+      svg.appendChild(fHint);
+    }
+
+    /* ============================================================
+       SECTION 2: DUAL POLAR & OSCILLOSCOPE SIMULATION
+       ============================================================ */
+    function syncBearingFromSlider(val) {
+      const n = clampInt(val, 0, 359);
+      appState.bearingDeg = n;
+      const inp = document.getElementById(`input-bearing`);
+      if (inp) inp.value = String(n);
+      updateBearingLabels();
+      renderPolarAndScope();
+    }
+
+    function syncBearingFromNumber(val) {
+      if (val === ``) return;
+      const n = clampInt(val, 0, 359);
+      appState.bearingDeg = n;
+      const sld = document.getElementById(`slider-bearing`);
+      if (sld) sld.value = String(n);
+      updateBearingLabels();
+      renderPolarAndScope();
+    }
+
+    function setBearingPreset(deg) {
+      appState.bearingDeg = deg;
+      const sld = document.getElementById(`slider-bearing`);
+      const inp = document.getElementById(`input-bearing`);
+      if (sld) sld.value = String(deg);
+      if (inp) inp.value = String(deg);
+      updateBearingLabels();
+      renderPolarAndScope();
+    }
+
+    function updateBearingLabels() {
+      const pad = String(appState.bearingDeg).padStart(3, `0`) + `°`;
+      const r1 = document.getElementById(`bearing-readout`);
+      const r2 = document.getElementById(`scope-theta-badge`);
+      const r3 = document.getElementById(`scope-phase-readout`);
+      if (r1) r1.textContent = pad;
+      if (r2) r2.textContent = `θ = ${pad}`;
+      if (r3) r3.textContent = `Desfase respecto al Norte: ${appState.bearingDeg}°`;
+    }
+
+    function toggleAntennaAnim() {
+      appState.simRunning = !appState.simRunning;
+      const btn = document.getElementById(`btn-sim-toggle`);
+      if (btn) btn.textContent = appState.simRunning ? `Pausar rotación` : `Reanudar rotación`;
+    }
+
+    function cycleSimSpeed() {
+      const speeds = [0.4, 1, 2.5];
+      const idx = speeds.indexOf(appState.simSpeed);
+      appState.simSpeed = speeds[(idx + 1) % speeds.length];
+      const btn = document.getElementById(`btn-sim-speed`);
+      if (btn) btn.textContent = `Velocidad: ${appState.simSpeed}× (cámara lenta)`;
+    }
+
+    function drawPolarBase(svg, cx, cy, R, thetaRad) {
+      // Azimuth rings
+      [0.35, 0.7, 1].forEach((frac) => {
+        svg.appendChild(createSvgEl(`circle`, {
+          cx, cy, r: R * frac, fill: `none`,
+          stroke: `var(--outline-variant)`, 'stroke-width': 1,
+          'stroke-dasharray': frac < 1 ? `3 4` : `none`
+        }));
+      });
+
+      // Crosshairs N-S, E-W
+      svg.appendChild(createSvgEl(`line`, { x1: cx, y1: cy - R - 14, x2: cx, y2: cy + R + 10, stroke: `var(--outline-variant)`, 'stroke-width': 1 }));
+      svg.appendChild(createSvgEl(`line`, { x1: cx - R - 14, y1: cy, x2: cx + R + 14, y2: cy, stroke: `var(--outline-variant)`, 'stroke-width': 1 }));
+
+      const cardinals = [
+        { txt: `N (0°)`, x: cx, y: cy - R - 20 },
+        { txt: `E (90°)`, x: cx + R + 28, y: cy + 4 },
+        { txt: `S (180°)`, x: cx, y: cy + R + 22 },
+        { txt: `W (270°)`, x: cx - R - 28, y: cy + 4 }
+      ];
+      cardinals.forEach((c) => {
+        const el = createSvgEl(`text`, {
+          x: c.x, y: c.y, 'text-anchor': `middle`,
+          fill: `var(--on-surface-variant)`, 'font-family': `var(--font-label)`, 'font-size': 11
+        });
+        el.textContent = c.txt;
+        svg.appendChild(el);
+      });
+
+      // Aircraft radial line (theta clockwise from North)
+      const ax = cx + (R + 18) * Math.sin(thetaRad);
+      const ay = cy - (R + 18) * Math.cos(thetaRad);
+      svg.appendChild(createSvgEl(`line`, {
+        x1: cx, y1: cy, x2: ax, y2: ay,
+        stroke: `var(--data-3)`, 'stroke-width': 1.5, 'stroke-dasharray': `5 3`
+      }));
+
+      // Aircraft marker
+      const px = cx + (R + 22) * Math.sin(thetaRad);
+      const py = cy - (R + 22) * Math.cos(thetaRad);
+      svg.appendChild(createSvgEl(`circle`, { cx: px, cy: py, r: 5, fill: `var(--data-3)` }));
+      const pLbl = createSvgEl(`text`, {
+        x: px + (Math.sin(thetaRad) >= 0 ? 10 : -10),
+        y: py + (Math.cos(thetaRad) >= 0 ? -8 : 14),
+        'text-anchor': Math.sin(thetaRad) >= 0 ? `start` : `end`,
+        fill: `var(--data-3)`, 'font-family': `var(--font-label)`, 'font-size': 11, 'font-weight': 600
+      });
+      pLbl.textContent = `Avión θ=${appState.bearingDeg}°`;
+      svg.appendChild(pLbl);
+    }
+
+    function drawCvorPolar() {
+      const svg = document.getElementById(`cvor-polar-svg`);
+      if (!svg) return;
+      clearSvg(svg);
+
+      const cx = 210;
+      const cy = 192;
+      const R = 128;
+      const wmt = appState.simAngleRad;
+      const thetaRad = (appState.bearingDeg * Math.PI) / 180;
+
+      drawPolarBase(svg, cx, cy, R, thetaRad);
+
+      // Cardioid path: r(phi) = 0.72 * R * (1 + 0.3 * cos(phi - wmt))
+      // Let's exaggerate visual contrast slightly (0.45) or keep exact 0.3? Keep exact 0.3 + highlight lobe!
+      let d = ``;
+      const steps = 120;
+      for (let i = 0; i <= steps; i++) {
+        const phi = (i / steps) * 2 * Math.PI;
+        const g = 1 + 0.3 * Math.cos(phi - wmt);
+        const r = R * 0.74 * g;
+        const x = cx + r * Math.sin(phi);
+        const y = cy - r * Math.cos(phi);
+        d += (i === 0 ? `M` : `L`) + x.toFixed(2) + `,` + y.toFixed(2);
+      }
+      d += `Z`;
+
+      svg.appendChild(createSvgEl(`path`, {
+        d,
+        fill: `var(--sky-tint)`,
+        stroke: `var(--tertiary)`,
+        'stroke-width': 2.2
+      }));
+
+      // Maximum lobe vector (wmt)
+      const rMax = R * 0.74 * 1.3;
+      const mx = cx + rMax * Math.sin(wmt);
+      const my = cy - rMax * Math.cos(wmt);
+      svg.appendChild(createSvgEl(`line`, {
+        x1: cx, y1: cy, x2: mx, y2: my,
+        stroke: `var(--primary)`, 'stroke-width': 2
+      }));
+      svg.appendChild(createSvgEl(`circle`, { cx: mx, cy: my, r: 4.5, fill: `var(--primary)` }));
+
+      const maxLbl = createSvgEl(`text`, {
+        x: mx + (Math.sin(wmt) >= 0 ? 8 : -8),
+        y: my + (Math.cos(wmt) >= 0 ? -6 : 12),
+        'text-anchor': Math.sin(wmt) >= 0 ? `start` : `end`,
+        fill: `var(--primary)`, 'font-family': `var(--font-label)`, 'font-size': 10.5
+      });
+      maxLbl.textContent = `Máx cardioide`;
+      svg.appendChild(maxLbl);
+
+      // Instant amplitude along aircraft radial theta
+      const gTheta = 1 + 0.3 * Math.cos(wmt - thetaRad);
+      const ix = cx + R * 0.74 * gTheta * Math.sin(thetaRad);
+      const iy = cy - R * 0.74 * gTheta * Math.cos(thetaRad);
+      svg.appendChild(createSvgEl(`circle`, {
+        cx: ix, cy: iy, r: 5, fill: `var(--data-3)`, stroke: `var(--background)`, 'stroke-width': 1.5
+      }));
+
+      // Center antenna
+      svg.appendChild(createSvgEl(`circle`, { cx, cy, r: 5, fill: `var(--on-surface)` }));
+
+      // Bottom readout
+      const ampRead = createSvgEl(`text`, {
+        x: 16, y: 364, fill: `var(--tertiary)`, 'font-family': `var(--font-label)`, 'font-size': 11
+      });
+      ampRead.textContent = `Envolvente en θ: g = ${gTheta.toFixed(3)} · 30 rps`;
+      svg.appendChild(ampRead);
+    }
+
+    function drawDvorPolar() {
+      const svg = document.getElementById(`dvor-polar-svg`);
+      if (!svg) return;
+      clearSvg(svg);
+
+      const cx = 210;
+      const cy = 192;
+      const R = 128;
+      const wmt = appState.simAngleRad;
+      const thetaRad = (appState.bearingDeg * Math.PI) / 180;
+
+      drawPolarBase(svg, cx, cy, R, thetaRad);
+
+      // Ring of 56 fixed antennas at rRing = R * 0.86
+      const rRing = R * 0.86;
+      const nAnt = 56;
+      const normAngle = ((wmt % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+      const activeIdxA1 = Math.round((normAngle / (2 * Math.PI)) * nAnt) % nAnt;
+      const activeIdxA2 = (activeIdxA1 + nAnt / 2) % nAnt;
+
+      svg.appendChild(createSvgEl(`circle`, {
+        cx, cy, r: rRing, fill: `none`, stroke: `var(--outline)`, 'stroke-width': 1.2
+      }));
+
+      for (let i = 0; i < nAnt; i++) {
+        const ang = (i / nAnt) * 2 * Math.PI;
+        const x = cx + rRing * Math.sin(ang);
+        const y = cy - rRing * Math.cos(ang);
+        const isA1 = i === activeIdxA1;
+        const isA2 = i === activeIdxA2;
+        svg.appendChild(createSvgEl(`circle`, {
+          cx: x, cy: y,
+          r: isA1 || isA2 ? 5.5 : 2.3,
+          fill: isA1 ? `var(--data-1)` : isA2 ? `var(--data-4)` : `var(--on-surface-variant)`,
+          opacity: isA1 || isA2 ? 1 : 0.7
+        }));
+      }
+
+      // Diameter connecting active pair A1 <-> A2
+      const ang1 = (activeIdxA1 / nAnt) * 2 * Math.PI;
+      const x1 = cx + rRing * Math.sin(ang1);
+      const y1 = cy - rRing * Math.cos(ang1);
+      const x2 = cx - rRing * Math.sin(ang1);
+      const y2 = cy + rRing * Math.cos(ang1);
+      svg.appendChild(createSvgEl(`line`, {
+        x1, y1, x2, y2, stroke: `var(--outline)`, 'stroke-width': 1.2, 'stroke-dasharray': `3 3`
+      }));
+
+      // Tangential velocity vector at A1 (clockwise: tangent = (cos(ang), sin(ang)) in screen coords where y is down -> dx = cos(ang), dy = sin(ang))
+      const vLen = 36;
+      const vx = x1 + vLen * Math.cos(ang1);
+      const vy = y1 + vLen * Math.sin(ang1);
+      svg.appendChild(createSvgEl(`line`, {
+        x1, y1, x2: vx, y2: vy, stroke: `var(--data-1)`, 'stroke-width': 2.4
+      }));
+      svg.appendChild(createSvgEl(`circle`, { cx: vx, cy: vy, r: 2.8, fill: `var(--data-1)` }));
+
+      // Labels A1, A2, A0
+      const l1 = createSvgEl(`text`, {
+        x: x1 + (Math.sin(ang1) >= 0 ? 9 : -9),
+        y: y1 + (Math.cos(ang1) >= 0 ? -9 : 14),
+        'text-anchor': Math.sin(ang1) >= 0 ? `start` : `end`,
+        fill: `var(--data-1)`, 'font-family': `var(--font-label)`, 'font-size': 10.5, 'font-weight': 600
+      });
+      l1.textContent = `A₁ (fc+fsp)`;
+      svg.appendChild(l1);
+
+      const l2 = createSvgEl(`text`, {
+        x: x2 + (-Math.sin(ang1) >= 0 ? 9 : -9),
+        y: y2 + (-Math.cos(ang1) >= 0 ? -9 : 14),
+        'text-anchor': -Math.sin(ang1) >= 0 ? `start` : `end`,
+        fill: `var(--data-4)`, 'font-family': `var(--font-label)`, 'font-size': 10.5, 'font-weight': 600
+      });
+      l2.textContent = `A₂ (fc-fsp)`;
+      svg.appendChild(l2);
+
+      // Center A0 omnidirectional
+      svg.appendChild(createSvgEl(`circle`, { cx, cy, r: 6.5, fill: `var(--data-2)` }));
+      const l0 = createSvgEl(`text`, {
+        x: cx + 10, y: cy - 8, fill: `var(--data-2)`, 'font-family': `var(--font-label)`, 'font-size': 10.5
+      });
+      l0.textContent = `A₀ (fc)`;
+      svg.appendChild(l0);
+
+      // Instant Doppler shift
+      const dopplerDf = -480 * Math.sin(wmt + thetaRad);
+      const dopRead = createSvgEl(`text`, {
+        x: 16, y: 364, fill: `var(--primary)`, 'font-family': `var(--font-label)`, 'font-size': 11
+      });
+      dopRead.textContent = `Desviación Doppler Δf(t): ${dopplerDf >= 0 ? `+` : ``}${dopplerDf.toFixed(0)} Hz · Par #${(activeIdxA1 % 28) + 1}/28`;
+      svg.appendChild(dopRead);
+    }
+
+    function drawOscilloscope() {
+      const svg = document.getElementById(`scope-svg`);
+      if (!svg) return;
+      clearSvg(svg);
+
+      const W = 920;
+      const H = 200;
+      const padL = 62;
+      const padR = 24;
+      const plotW = W - padL - padR;
+      const midY = 104;
+      const ampPx = 56;
+      const thetaRad = (appState.bearingDeg * Math.PI) / 180;
+      const wmt = appState.simAngleRad;
+
+      // Grid
+      svg.appendChild(createSvgEl(`line`, { x1: padL, y1: midY, x2: W - padR, y2: midY, stroke: `var(--outline)`, 'stroke-width': 1 }));
+      [0, 0.25, 0.5, 0.75, 1].forEach((f) => {
+        const x = padL + f * plotW;
+        svg.appendChild(createSvgEl(`line`, { x1: x, y1: 28, x2: x, y2: 174, stroke: `var(--outline-variant)`, 'stroke-width': 1, 'stroke-dasharray': `3 4` }));
+        const t = createSvgEl(`text`, {
+          x, y: 190, 'text-anchor': `middle`,
+          fill: `var(--on-surface-variant)`, 'font-family': `var(--font-label)`, 'font-size': 10.5
+        });
+        t.textContent = `${(f * 33.3).toFixed(1)} ms`;
+        svg.appendChild(t);
+      });
+
+      // Reference curve (dashed mint): cos(phi)
+      let dRef = ``;
+      let dCvor = ``;
+      let dDvor = ``;
+      const N = 160;
+      for (let i = 0; i <= N; i++) {
+        const phi = (i / N) * 2 * Math.PI;
+        const x = padL + (i / N) * plotW;
+        const yRef = midY - ampPx * Math.cos(phi);
+        const yCvor = midY - ampPx * Math.cos(phi - thetaRad);
+        const yDvor = midY - ampPx * Math.sin(phi + thetaRad);
+        const cmd = i === 0 ? `M` : `L`;
+        dRef += `${cmd}${x.toFixed(1)},${yRef.toFixed(1)}`;
+        dCvor += `${cmd}${x.toFixed(1)},${yCvor.toFixed(1)}`;
+        dDvor += `${cmd}${x.toFixed(1)},${yDvor.toFixed(1)}`;
+      }
+
+      svg.appendChild(createSvgEl(`path`, {
+        d: dRef, fill: `none`, stroke: `var(--data-3)`, 'stroke-width': 1.5, 'stroke-dasharray': `5 4`
+      }));
+      svg.appendChild(createSvgEl(`path`, {
+        d: dCvor, fill: `none`, stroke: `var(--data-2)`, 'stroke-width': 2.4
+      }));
+      svg.appendChild(createSvgEl(`path`, {
+        d: dDvor, fill: `none`, stroke: `var(--data-1)`, 'stroke-width': 2.2
+      }));
+
+      // Moving phase cursor from animation angle
+      const fracNow = (((wmt % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI)) / (2 * Math.PI);
+      const xNow = padL + fracNow * plotW;
+      svg.appendChild(createSvgEl(`line`, {
+        x1: xNow, y1: 28, x2: xNow, y2: 174,
+        stroke: `var(--on-surface)`, 'stroke-width': 1.2, opacity: 0.75
+      }));
+
+      // Legend inside top bar
+      const legItems = [
+        { x: padL, txt: `Referencia C-VOR (0°)`, col: `var(--data-3)` },
+        { x: padL + 190, txt: `Variable C-VOR (AM: cos(ωmt−θ))`, col: `var(--data-2)` },
+        { x: padL + 470, txt: `Variable D-VOR (FM Δf: sin(ωmt+θ))`, col: `var(--data-1)` }
+      ];
+      legItems.forEach((it) => {
+        svg.appendChild(createSvgEl(`rect`, { x: it.x, y: 10, width: 12, height: 4, fill: it.col, rx: 1 }));
+        const lbl = createSvgEl(`text`, {
+          x: it.x + 18, y: 15, fill: it.col, 'font-family': `var(--font-label)`, 'font-size': 10.5
+        });
+        lbl.textContent = it.txt;
+        svg.appendChild(lbl);
+      });
+    }
+
+    function renderPolarAndScope() {
+      drawCvorPolar();
+      drawDvorPolar();
+      drawOscilloscope();
+    }
+
+    function animLoop(ts) {
+      if (!appState.lastFrameTime) appState.lastFrameTime = ts;
+      const dt = (ts - appState.lastFrameTime) / 1000;
+      appState.lastFrameTime = ts;
+      if (appState.simRunning) {
+        // 0.35 rev/s visual slow-motion at 1x speed
+        appState.simAngleRad += dt * 2 * Math.PI * 0.28 * appState.simSpeed;
+        renderPolarAndScope();
+      }
+      appState.animFrameId = requestAnimationFrame(animLoop);
+    }
+
+    /* ============================================================
+       SECTION 3: CROWN RADIUS CALCULATOR
+       ============================================================ */
+    function syncFcFromSlider(val) {
+      const f = parseFloat(val);
+      const inp = document.getElementById(`input-fc`);
+      if (inp && !Number.isNaN(f)) inp.value = f.toFixed(2);
+      updateRadiusCalc();
+    }
+
+    function syncFcFromNumber(val) {
+      const f = parseFloat(val);
+      const sld = document.getElementById(`slider-fc`);
+      if (sld && !Number.isNaN(f)) {
+        sld.value = String(Math.min(117.95, Math.max(108, f)));
+      }
+      updateRadiusCalc();
+    }
+
+    function loadExamRadiusPreset() {
+      const sld = document.getElementById(`slider-fc`);
+      const inp = document.getElementById(`input-fc`);
+      const df = document.getElementById(`input-df`);
+      const fm = document.getElementById(`input-fm`);
+      if (sld) sld.value = `114`;
+      if (inp) inp.value = `114.00`;
+      if (df) df.value = `480`;
+      if (fm) fm.value = `30`;
+      updateRadiusCalc();
+    }
+
+    function updateRadiusCalc() {
+      const inpFc = document.getElementById(`input-fc`);
+      const inpDf = document.getElementById(`input-df`);
+      const inpFm = document.getElementById(`input-fm`);
+      const errEl = document.getElementById(`fc-error`);
+      const fcBadge = document.getElementById(`fc-badge`);
+
+      if (!inpFc || !inpDf || !inpFm) return;
+
+      const fcMHz = parseFloat(inpFc.value);
+      const dfHz = parseFloat(inpDf.value);
+      const fmHz = parseFloat(inpFm.value);
+
+      if (Number.isNaN(fcMHz) || fcMHz < 108 || fcMHz > 117.95) {
+        inpFc.classList.add(`is-error`);
+        if (errEl) errEl.textContent = `Introduce una frecuencia VHF VOR válida entre 108.00 y 117.95 MHz.`;
+        return;
+      }
+      if (Number.isNaN(dfHz) || dfHz <= 0 || Number.isNaN(fmHz) || fmHz <= 0) {
+        if (errEl) errEl.textContent = `La desviación Δf y el tono fm deben ser valores positivos.`;
+        return;
+      }
+
+      inpFc.classList.remove(`is-error`);
+      if (errEl) errEl.textContent = ``;
+      if (fcBadge) fcBadge.textContent = `${fcMHz.toFixed(2)} MHz`;
+
+      const c = 3e8;
+      const fcHz = fcMHz * 1e6;
+      const lambda = c / fcHz;
+      const beta = dfHz / fmHz;
+      const a = (beta * lambda) / (2 * Math.PI);
+      const diam = 2 * a;
+      const vMs = 2 * Math.PI * fmHz * a;
+      const vKmh = vMs * 3.6;
+      const swHz = 28 * fmHz;
+
+      const setTxt = (id, v) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = v;
+      };
+      setTxt(`calc-a`, `${a.toFixed(2)} m`);
+      setTxt(`calc-diam`, `${diam.toFixed(2)} m`);
+      setTxt(`calc-lambda`, `${lambda.toFixed(2)} m`);
+      setTxt(`calc-beta`, `${beta.toFixed(2)}`);
+      setTxt(`calc-vel`, `${Math.round(vKmh)} km/h`);
+      setTxt(`calc-sw`, `${Math.round(swHz)} Hz`);
+    }
+
+    /* ============================================================
+       SECTION 4: RECEIVER COMPATIBILITY & CDI / OBS SIMULATOR
+       ============================================================ */
+    function setRxMode(mode) {
+      appState.rxMode = mode;
+      const bC = document.getElementById(`btn-rx-cvor`);
+      const bD = document.getElementById(`btn-rx-dvor`);
+      if (bC) bC.setAttribute(`aria-pressed`, mode === `cvor` ? `true` : `false`);
+      if (bD) bD.setAttribute(`aria-pressed`, mode === `dvor` ? `true` : `false`);
+      renderRxAndCdi();
+    }
+
+    function syncRxThetaSlider(val) {
+      appState.rxTheta = clampInt(val, 0, 359);
+      const inp = document.getElementById(`input-rx-theta`);
+      if (inp) inp.value = String(appState.rxTheta);
+      renderRxAndCdi();
+    }
+
+    function syncRxThetaNumber(val) {
+      if (val === ``) return;
+      appState.rxTheta = clampInt(val, 0, 359);
+      const sld = document.getElementById(`slider-rx-theta`);
+      if (sld) sld.value = String(appState.rxTheta);
+      renderRxAndCdi();
+    }
+
+    function syncRxObsSlider(val) {
+      appState.rxObs = clampInt(val, 0, 359);
+      const inp = document.getElementById(`input-rx-obs`);
+      if (inp) inp.value = String(appState.rxObs);
+      renderRxAndCdi();
+    }
+
+    function syncRxObsNumber(val) {
+      if (val === ``) return;
+      appState.rxObs = clampInt(val, 0, 359);
+      const sld = document.getElementById(`slider-rx-obs`);
+      if (sld) sld.value = String(appState.rxObs);
+      renderRxAndCdi();
+    }
+
+    function applyRxPreset(theta, obs) {
+      appState.rxTheta = theta;
+      appState.rxObs = obs;
+      const st = document.getElementById(`slider-rx-theta`);
+      const it = document.getElementById(`input-rx-theta`);
+      const so = document.getElementById(`slider-rx-obs`);
+      const io = document.getElementById(`input-rx-obs`);
+      if (st) st.value = String(theta);
+      if (it) it.value = String(theta);
+      if (so) so.value = String(obs);
+      if (io) io.value = String(obs);
+      renderRxAndCdi();
+    }
+
+    function computeVorGuidance(theta, obs) {
+      let delta = ((theta - obs + 540) % 360) - 180; // [-180, 180)
+      const absD = Math.abs(delta);
+      let mode = `FROM`;
+      let needleDeg = 0;
+
+      if (Math.abs(absD - 90) <= 1.5) {
+        mode = `AMBIGUO`;
+        needleDeg = 0;
+      } else if (absD < 90) {
+        mode = `FROM`;
+        needleDeg = -delta; // flying away along OBS: if aircraft is right (+delta), needle left
+      } else {
+        mode = `TO`;
+        const recip = (obs + 180) % 360;
+        const deltaTo = ((theta - recip + 540) % 360) - 180;
+        needleDeg = deltaTo; // flying toward station along OBS: if at +deltaTo from recip, needle right
+      }
+
+      const clampedNeedle = Math.max(-10, Math.min(10, needleDeg));
+      return { delta, mode, needleDeg, clampedNeedle };
+    }
+
+    function renderRxAndCdi() {
+      const thPad = String(appState.rxTheta).padStart(3, `0`) + `°`;
+      const obsPad = String(appState.rxObs).padStart(3, `0`) + `°`;
+      const v1 = document.getElementById(`rx-theta-val`);
+      const v2 = document.getElementById(`rx-obs-val`);
+      if (v1) v1.textContent = thPad;
+      if (v2) v2.textContent = obsPad;
+
+      const guidance = computeVorGuidance(appState.rxTheta, appState.rxObs);
+      const isDvor = appState.rxMode === `dvor`;
+
+      const fmLbl = document.getElementById(`rx-fm-label`);
+      const amLbl = document.getElementById(`rx-am-label`);
+      const errLbl = document.getElementById(`rx-err-label`);
+      if (fmLbl) fmLbl.textContent = isDvor ? `Var: sin(ωmt + ${appState.rxTheta}°)` : `Ref: cos(ωmt)`;
+      if (amLbl) amLbl.textContent = isDvor ? `Ref: sin(ωmt)` : `Var: cos(ωmt − ${appState.rxTheta}°)`;
+
+      const displayErr = guidance.mode === `TO`
+        ? (((appState.rxTheta - ((appState.rxObs + 180) % 360) + 540) % 360) - 180)
+        : guidance.delta;
+      if (errLbl) errLbl.textContent = `${displayErr >= 0 ? `+` : ``}${displayErr}° (${guidance.mode})`;
+
+      const cap = document.getElementById(`cdi-caption`);
+      if (cap) {
+        if (guidance.mode === `AMBIGUO`) {
+          cap.innerHTML = `A 90° del radial OBS (${obsPad}): zona de ambigüedad <strong>TO/FROM</strong>.`;
+        } else {
+          const dirTxt = Math.abs(guidance.needleDeg) < 0.5
+            ? `aguja centrada en el radial`
+            : guidance.clampedNeedle > 0
+              ? `aguja desviada a la derecha (${Math.abs(guidance.clampedNeedle).toFixed(0)}°)`
+              : `aguja desviada a la izquierda (${Math.abs(guidance.clampedNeedle).toFixed(0)}°)`;
+          cap.innerHTML = `Modo <strong>${isDvor ? `D-VOR` : `C-VOR`}</strong> · Avión en radial ${thPad}, OBS ${obsPad}: bandera <strong>${guidance.mode}</strong>, ${dirTxt} — <em>lectura idéntica en ambos sistemas</em>.`;
+        }
+      }
+
+      drawRxBlockSvg(isDvor, guidance);
+      drawCdiSvg(appState.rxObs, guidance);
+    }
+
+    function drawRxBlockSvg(isDvor, guidance) {
+      const svg = document.getElementById(`rx-block-svg`);
+      if (!svg) return;
+      clearSvg(svg);
+
+      const drawBox = (x, y, w, h, title, sub, strokeCol) => {
+        svg.appendChild(createSvgEl(`rect`, {
+          x, y, width: w, height: h, rx: 4,
+          fill: `var(--surface-container)`, stroke: strokeCol || `var(--outline)`, 'stroke-width': 1.4
+        }));
+        const t1 = createSvgEl(`text`, {
+          x: x + w / 2, y: y + (sub ? h / 2 - 4 : h / 2 + 4), 'text-anchor': `middle`,
+          fill: `var(--on-surface)`, 'font-family': `var(--font-label)`, 'font-size': 10.5, 'font-weight': 600
+        });
+        t1.textContent = title;
+        svg.appendChild(t1);
+        if (sub) {
+          const t2 = createSvgEl(`text`, {
+            x: x + w / 2, y: y + h / 2 + 12, 'text-anchor': `middle`,
+            fill: strokeCol || `var(--on-surface-variant)`, 'font-family': `var(--font-label)`, 'font-size': 9.5
+          });
+          t2.textContent = sub;
+          svg.appendChild(t2);
+        }
+      };
+
+      const drawArrow = (x1, y1, x2, y2, col) => {
+        svg.appendChild(createSvgEl(`line`, {
+          x1, y1, x2, y2, stroke: col || `var(--on-surface-variant)`, 'stroke-width': 1.6
+        }));
+        svg.appendChild(createSvgEl(`circle`, { cx: x2, cy: y2, r: 2.8, fill: col || `var(--on-surface-variant)` }));
+      };
+
+      const colFm = isDvor ? `var(--data-1)` : `var(--data-3)`;
+      const colAm = isDvor ? `var(--data-3)` : `var(--data-2)`;
+
+      // Input x(t)
+      drawBox(12, 112, 86, 56, `Det. AM`, `x(t) entrada`, `var(--tertiary)`);
+
+      // Split to top (HPF + FM Disc) and bottom (LPF)
+      drawArrow(98, 140, 128, 70, colFm);
+      drawArrow(98, 140, 128, 210, colAm);
+
+      // Top branch: FPA + Discriminador FM
+      drawBox(130, 42, 118, 56, `FPA + Disc. FM`, `9960 ± 480 Hz`, colFm);
+      drawArrow(248, 70, 294, 70, colFm);
+
+      // Signal label top
+      const lblTop = createSvgEl(`text`, {
+        x: 272, y: 32, 'text-anchor': `middle`,
+        fill: colFm, 'font-family': `var(--font-label)`, 'font-size': 10
+      });
+      lblTop.textContent = isDvor ? `sin(ωmt + θ)` : `cos(ωmt)`;
+      svg.appendChild(lblTop);
+
+      // Phase shifter (on top in D-VOR? Note: in C-VOR Fig. 10, phase shifter is on the reference branch; in D-VOR Fig. 10, phase shifter is on the variable branch! Either way shifting one branch by θ_OBS produces θ - θ_OBS!)
+      drawBox(296, 42, 120, 56, `Desplazador OBS`, `θ_OBS = ${String(appState.rxObs).padStart(3, `0`)}°`, `var(--primary)`);
+      drawArrow(416, 70, 456, 126, colFm);
+
+      // Bottom branch: FPB 30 Hz
+      drawBox(130, 182, 118, 56, `Filtro Paso-Bajo`, `Tono AM 30 Hz`, colAm);
+      drawArrow(248, 210, 456, 154, colAm);
+
+      const lblBot = createSvgEl(`text`, {
+        x: 342, y: 202, 'text-anchor': `middle`,
+        fill: colAm, 'font-family': `var(--font-label)`, 'font-size': 10
+      });
+      lblBot.textContent = isDvor ? `sin(ωmt)` : `cos(ωmt − θ)`;
+      svg.appendChild(lblBot);
+
+      // Phase detector
+      drawBox(458, 102, 128, 76, `Detector de Fase`, `ε = θ − θ_OBS`, `var(--data-3)`);
+
+      // Outputs badge inside SVG bottom right
+      const outTxt = createSvgEl(`text`, {
+        x: 522, y: 204, 'text-anchor': `middle`,
+        fill: guidance.mode === `TO` ? `var(--data-3)` : `var(--data-1)`,
+        'font-family': `var(--font-label)`, 'font-size': 11, 'font-weight': 600
+      });
+      outTxt.textContent = `→ CDI & ${guidance.mode}`;
+      svg.appendChild(outTxt);
+
+      // Top note showing hardware invariance
+      const invTxt = createSvgEl(`text`, {
+        x: 300, y: 18, 'text-anchor': `middle`,
+        fill: `var(--on-surface-variant)`, 'font-family': `var(--font-label)`, 'font-size': 10
+      });
+      invTxt.textContent = `MISMO HARDWARE A BORDO (${isDvor ? `Señal D-VOR` : `Señal C-VOR`})`;
+      svg.appendChild(invTxt);
+    }
+
+    function drawCdiSvg(obsDeg, guidance) {
+      const svg = document.getElementById(`cdi-svg`);
+      if (!svg) return;
+      clearSvg(svg);
+
+      const cx = 140;
+      const cy = 140;
+      const R = 112;
+
+      // Outer bezel
+      svg.appendChild(createSvgEl(`circle`, {
+        cx, cy, r: R + 12, fill: `var(--surface-container-low)`, stroke: `var(--outline)`, 'stroke-width': 2
+      }));
+      svg.appendChild(createSvgEl(`circle`, {
+        cx, cy, r: R, fill: `var(--background)`, stroke: `var(--outline-variant)`, 'stroke-width': 1
+      }));
+
+      // Rotating compass card rotated by -obsDeg so OBS is at top (12 o'clock)
+      const cardG = createSvgEl(`g`, {
+        transform: `rotate(${-obsDeg} ${cx} ${cy})`
+      });
+      for (let d = 0; d < 360; d += 10) {
+        const rad = (d * Math.PI) / 180;
+        const isMajor = d % 30 === 0;
+        const r1 = R - (isMajor ? 14 : 8);
+        const x1 = cx + r1 * Math.sin(rad);
+        const y1 = cy - r1 * Math.cos(rad);
+        const x2 = cx + R * Math.sin(rad);
+        const y2 = cy - R * Math.cos(rad);
+        cardG.appendChild(createSvgEl(`line`, {
+          x1, y1, x2, y2,
+          stroke: isMajor ? `var(--on-surface)` : `var(--on-surface-variant)`,
+          'stroke-width': isMajor ? 1.8 : 1
+        }));
+
+        if (isMajor) {
+          const rLbl = R - 26;
+          const lx = cx + rLbl * Math.sin(rad);
+          const ly = cy - rLbl * Math.cos(rad);
+          const labelMap = { 0: `N`, 90: `E`, 180: `S`, 270: `W` };
+          const txt = createSvgEl(`text`, {
+            x: lx, y: ly + 4, 'text-anchor': `middle`,
+            fill: d === 0 ? `var(--primary)` : `var(--on-surface)`,
+            'font-family': `var(--font-label)`, 'font-size': 11, 'font-weight': 600,
+            transform: `rotate(${obsDeg} ${lx} ${ly})`
+          });
+          txt.textContent = labelMap[d] || String(d / 10);
+          cardG.appendChild(txt);
+        }
+      }
+      svg.appendChild(cardG);
+
+      // Lubber index triangle at top
+      svg.appendChild(createSvgEl(`polygon`, {
+        points: `${cx},${cy - R + 2} ${cx - 6},${cy - R - 8} ${cx + 6},${cy - R - 8}`,
+        fill: `var(--primary)`
+      }));
+
+      // Center inner circle & CDI scale dots (-10 to +10 deg, 2 deg/dot -> 5 dots each side)
+      svg.appendChild(createSvgEl(`circle`, {
+        cx, cy, r: 58, fill: `var(--surface-container-low)`, stroke: `var(--outline-variant)`, 'stroke-width': 1
+      }));
+      for (let k = -5; k <= 5; k++) {
+        if (k === 0) continue;
+        svg.appendChild(createSvgEl(`circle`, {
+          cx: cx + k * 9.5, cy, r: 2, fill: `var(--on-surface-variant)`
+        }));
+      }
+      svg.appendChild(createSvgEl(`circle`, {
+        cx, cy, r: 6, fill: `none`, stroke: `var(--on-surface)`, 'stroke-width': 1.4
+      }));
+
+      // TO / FROM flag
+      const flagY = guidance.mode === `TO` ? cy - 28 : cy + 20;
+      const flagCol = guidance.mode === `TO` ? `var(--data-3)` : guidance.mode === `FROM` ? `var(--data-1)` : `var(--error)`;
+      svg.appendChild(createSvgEl(`rect`, {
+        x: cx + 16, y: flagY - 9, width: 40, height: 18, rx: 2,
+        fill: `var(--background)`, stroke: flagCol, 'stroke-width': 1.2
+      }));
+      const flagTxt = createSvgEl(`text`, {
+        x: cx + 36, y: flagY + 4, 'text-anchor': `middle`,
+        fill: flagCol, 'font-family': `var(--font-label)`, 'font-size': 10, 'font-weight': 600
+      });
+      flagTxt.textContent = guidance.mode === `AMBIGUO` ? `OFF` : guidance.mode;
+      svg.appendChild(flagTxt);
+
+      // CDI needle (deflects +/- 47.5 px for +/- 10 deg)
+      const needleOffsetPx = (guidance.clampedNeedle / 10) * 47.5;
+      svg.appendChild(createSvgEl(`line`, {
+        x1: cx + needleOffsetPx, y1: cy - 52,
+        x2: cx + needleOffsetPx, y2: cy + 52,
+        stroke: `var(--primary)`, 'stroke-width': 3, 'stroke-linecap': `round`
+      }));
+
+      // OBS digital readout at bottom
+      const obsTxt = createSvgEl(`text`, {
+        x: cx, y: cy + R - 10, 'text-anchor': `middle`,
+        fill: `var(--tertiary)`, 'font-family': `var(--font-label)`, 'font-size': 10.5
+      });
+      obsTxt.textContent = `OBS ${String(obsDeg).padStart(3, `0`)}°`;
+      svg.appendChild(obsTxt);
+    }
+
+    /* ============================================================
+       SECTION 5: COMPARISON TABLE FILTER
+       ============================================================ */
+    function filterCompTable(cat, btnEl) {
+      const rows = document.querySelectorAll(`#comp-table tbody tr`);
+      rows.forEach((tr) => {
+        if (cat === `all` || tr.dataset.cat === cat) {
+          tr.classList.remove(`is-hidden`);
+        } else {
+          tr.classList.add(`is-hidden`);
+        }
+      });
+
+      const parent = btnEl ? btnEl.parentElement : null;
+      if (parent) {
+        const btns = parent.querySelectorAll(`.btn`);
+        btns.forEach((b) => b.classList.remove(`btn--active-brass`));
+      }
+      if (btnEl) btnEl.classList.add(`btn--active-brass`);
+    }
+
+    /* ============================================================
+       SECTION 6: EXAM QUIZ
+       ============================================================ */
+    function renderQuiz() {
+      const container = document.getElementById(`quiz-container`);
+      if (!container) return;
+      container.innerHTML = ``;
+
+      quizQuestions.forEach((q) => {
+        const card = document.createElement(`div`);
+        card.className = `panel-low`;
+        card.style.display = `grid`;
+        card.style.gap = `var(--space-sm)`;
+
+        const title = document.createElement(`div`);
+        title.style.fontWeight = `600`;
+        title.textContent = q.prompt;
+        card.appendChild(title);
+
+        const optsWrap = document.createElement(`div`);
+        optsWrap.className = `quiz-options`;
+
+        const chosen = appState.quizAnswered[q.id];
+        q.options.forEach((optText, idx) => {
+          const btn = document.createElement(`button`);
+          btn.type = `button`;
+          btn.className = `btn quiz-opt`;
+          if (chosen !== undefined) {
+            if (idx === q.correctIdx) btn.classList.add(`is-correct`);
+            else if (idx === chosen) btn.classList.add(`is-wrong`);
+          }
+          btn.textContent = optText;
+          btn.onclick = function () { answerQuiz(q.id, idx); };
+          optsWrap.appendChild(btn);
+        });
+        card.appendChild(optsWrap);
+
+        if (chosen !== undefined) {
+          const fb = document.createElement(`div`);
+          const ok = chosen === q.correctIdx;
+          fb.className = `quiz-feedback ${ok ? `is-correct` : `is-wrong`}`;
+          fb.textContent = (ok ? `Correcto. ` : `Incorrecto. `) + q.explanation;
+          card.appendChild(fb);
+        }
+
+        container.appendChild(card);
+      });
+
+      updateQuizScore();
+    }
+
+    function answerQuiz(qId, idx) {
+      appState.quizAnswered[qId] = idx;
+      renderQuiz();
+    }
+
+    function updateQuizScore() {
+      const el = document.getElementById(`quiz-score`);
+      if (!el) return;
+      let score = 0;
+      quizQuestions.forEach((q) => {
+        if (appState.quizAnswered[q.id] === q.correctIdx) score++;
+      });
+      el.textContent = `Puntuación: ${score} / ${quizQuestions.length}`;
+    }
+
+    function resetQuiz(btn) {
+      if (btn && btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `Confirmar reinicio`;
+        return;
+      }
+      if (btn) {
+        btn.dataset.armed = `false`;
+        btn.textContent = `Reiniciar test`;
+      }
+      appState.quizAnswered = {};
+      renderQuiz();
+    }
+
+    /* ============================================================
+       UTILITIES & INIT
+       ============================================================ */
+    function clampInt(val, min, max) {
+      const n = parseInt(val, 10);
+      if (Number.isNaN(n)) return min;
+      return Math.max(min, Math.min(max, n));
+    }
+
+    function setupRevealObserver() {
+      const els = document.querySelectorAll(`.reveal-el`);
+      if (!(`IntersectionObserver` in window)) {
+        els.forEach((el) => el.classList.add(`is-visible`));
+        return;
+      }
+      const obs = new IntersectionObserver((entries, observer) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add(`is-visible`);
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.08 });
+      els.forEach((el) => obs.observe(el));
+    }
+
+    window.addEventListener(`DOMContentLoaded`, function () {
+      drawSpectrumSvg();
+      updateBearingLabels();
+      renderPolarAndScope();
+      updateRadiusCalc();
+      renderRxAndCdi();
+      renderQuiz();
+      setupRevealObserver();
+
+      const prefersReduced = window.matchMedia && window.matchMedia(`(prefers-reduced-motion: reduce)`).matches;
+      if (prefersReduced) {
+        appState.simRunning = false;
+        const btn = document.getElementById(`btn-sim-toggle`);
+        if (btn) btn.textContent = `Reanudar rotación`;
+      }
+      appState.animFrameId = requestAnimationFrame(animLoop);
+    });
+
+    window.addEventListener(`load`, function () {
+      renderKaTeXSafe();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,2979 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="dashboard">
+  <meta name="design-style" content="carbon">
+  <title>Esquema Interactivo FCS / Fly-by-Wire — Boeing 777 y Eurofighter (Guía de Examen)</title>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,100..700;1,100..700&family=IBM+Plex+Mono:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces (Carbon light - pure white) */
+      --background: #ffffff;
+      --surface-container-low: #f4f4f4;
+      --surface-container: #f4f4f4;
+      --surface-container-high: #e0e0e0;
+
+      /* Ink */
+      --on-surface: #161616;
+      --on-surface-variant: #525252;
+
+      /* Rules */
+      --outline: #8d8d8d;
+      --outline-variant: #e0e0e0;
+
+      /* Accents */
+      --primary: #0f62fe;
+      --primary-hover: #0353e9;
+      --on-primary: #ffffff;
+      --primary-container: #d0e2ff;
+      --on-primary-container: #161616;
+      --secondary: #6f6f6f;
+      --tertiary: #198038;
+      --error: #da1e28;
+      --on-error: #ffffff;
+
+      /* Data series & schematic category tokens */
+      --data-1: #0f62fe;
+      --data-2: #6929c4;
+      --data-3: #005d5d;
+      --data-4: #9f1853;
+      --data-5: #b28600;
+      --data-context: #8d8d8d;
+
+      /* Light semantic tints for schematic blocks (pure light palette) */
+      --tint-blue: #edf5ff;
+      --tint-purple: #f6f2ff;
+      --tint-teal: #e5f6f6;
+      --tint-magenta: #fff0f7;
+      --tint-amber: #fcf4d6;
+      --tint-green: #defbe6;
+      --grid-dot: #d0d0d0;
+
+      /* Semantic */
+      --positive: #198038;
+      --warning: #b28600;
+      --focus: #0f62fe;
+
+      /* Fonts */
+      --font-headline: 'IBM Plex Sans', sans-serif;
+      --font-body: 'IBM Plex Sans', sans-serif;
+      --font-label: 'IBM Plex Mono', monospace;
+
+      /* Shape */
+      --rounded: 0.125rem;
+      --rounded-lg: 0.25rem;
+      --rounded-full: 0.75rem;
+
+      /* Style effects */
+      --shadow-1: 0 2px 6px rgb(0 0 0 / 0.1);
+      --shadow-2: 0 4px 12px rgb(0 0 0 / 0.12);
+      --rule: 1px solid var(--outline-variant);
+      --field-rule: 1px solid var(--outline);
+      --indicator: 2px solid var(--primary);
+
+      /* Type scale (Dashboard / Explorer) */
+      --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.35rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-shell {
+      max-width: 1680px;
+      margin: 0 auto;
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-lg);
+    }
+    .page-shell * { min-width: 0; }
+
+    /* Header */
+    .site-header {
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .kicker {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-md);
+    }
+    .display-title {
+      font-family: var(--font-headline);
+      font-weight: 300;
+      font-size: var(--display-size);
+      line-height: 1.15;
+      margin: 0;
+      letter-spacing: 0;
+    }
+    .display-title strong {
+      font-weight: 600;
+    }
+    .header-lede {
+      margin: var(--space-xs) 0 0 0;
+      max-width: 72ch;
+      color: var(--on-surface-variant);
+      font-size: var(--body-size);
+    }
+
+    /* Summary KPI strip */
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+    .kpi-tile {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      border-bottom: 2px solid transparent;
+      display: grid;
+      gap: var(--space-xs);
+      text-align: left;
+      border-top: none;
+      border-left: none;
+      border-right: none;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .kpi-tile:hover {
+      background: var(--surface-container-high);
+    }
+    .kpi-tile.is-active {
+      border-bottom: var(--indicator);
+      background: var(--tint-blue);
+    }
+    .kpi-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface-variant);
+    }
+    .kpi-value {
+      font-family: var(--font-label);
+      font-weight: 400;
+      font-size: 1.25rem;
+      color: var(--on-surface);
+    }
+    .kpi-meta {
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Control bar: Architecture tabs + Category Filters */
+    .controls-bar {
+      display: grid;
+      gap: var(--space-md);
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-md);
+    }
+    .arch-tabs-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+      border-bottom: var(--rule);
+    }
+    .arch-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+    .arch-tab {
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+      cursor: pointer;
+      font-family: var(--font-body);
+      font-weight: 400;
+      color: var(--on-surface-variant);
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .arch-tab:hover {
+      background: var(--surface-container);
+      color: var(--on-surface);
+    }
+    .arch-tab.is-active {
+      border-bottom: var(--indicator);
+      color: var(--on-surface);
+      font-weight: 600;
+    }
+    .arch-code {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--primary);
+    }
+
+    .view-toggles {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      padding-bottom: var(--space-xs);
+    }
+    .btn-toggle {
+      background: var(--background);
+      border: 1px solid var(--outline-variant);
+      color: var(--on-surface);
+      padding: var(--space-xs) var(--space-md);
+      min-height: 40px;
+      cursor: pointer;
+      font-size: 0.875rem;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .btn-toggle:hover {
+      background: var(--surface-container);
+    }
+    .btn-toggle.is-on {
+      background: var(--primary-container);
+      border-color: var(--primary);
+      color: var(--on-primary-container);
+      font-weight: 500;
+    }
+
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .filter-heading {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface-variant);
+      margin-right: var(--space-xs);
+    }
+    .cat-chip {
+      background: var(--surface-container);
+      border: 1px solid transparent;
+      color: var(--on-surface);
+      padding: var(--space-xs) var(--space-md);
+      min-height: 36px;
+      cursor: pointer;
+      font-size: 0.8125rem;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .cat-chip:hover {
+      background: var(--surface-container-high);
+    }
+    .cat-chip.is-active {
+      background: var(--on-surface);
+      color: var(--background);
+      font-weight: 500;
+    }
+    .cat-swatch {
+      width: 10px;
+      height: 10px;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .swatch-all { background: var(--on-surface); }
+    .swatch-id { background: var(--data-1); }
+    .swatch-core { background: var(--data-2); }
+    .swatch-in { background: var(--data-3); }
+    .swatch-out { background: var(--data-4); }
+    .swatch-fb { background: var(--tertiary); }
+    .swatch-bus { background: var(--data-5); }
+
+    /* Main Workbench: Wide Schematic + Side Exam Inspector */
+    .workbench {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 410px;
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    /* Schematic Canvas Card (Pure white background!) */
+    .canvas-panel {
+      background: var(--background);
+      border: 1px solid var(--outline-variant);
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+    }
+    .canvas-toolbar {
+      background: var(--surface-container);
+      border-bottom: var(--rule);
+      padding: var(--space-sm) var(--space-md);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .legend-inline {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-md);
+      font-size: 0.8125rem;
+      color: var(--on-surface);
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .legend-line {
+      width: 24px;
+      height: 2px;
+      display: inline-block;
+    }
+    .legend-line-uni { background: var(--on-surface); }
+    .legend-line-fb { background: var(--tertiary); height: 3px; }
+    .legend-line-bus {
+      background: var(--primary);
+      height: 4px;
+    }
+    .canvas-hint {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+
+    .viewport-wrap {
+      position: relative;
+      width: 100%;
+      min-height: 660px;
+      height: 70vh;
+      max-height: 820px;
+      background-color: var(--background);
+      overflow: hidden;
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+    }
+    .viewport-wrap.is-grid {
+      background-image: radial-gradient(var(--grid-dot) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    .viewport-wrap.is-panning {
+      cursor: grabbing;
+    }
+
+    .svg-stage {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Floating Zoom HUD inside canvas */
+    .zoom-hud {
+      position: absolute;
+      right: var(--space-md);
+      bottom: var(--space-md);
+      background: var(--background);
+      border: 1px solid var(--outline-variant);
+      box-shadow: var(--shadow-1);
+      display: inline-flex;
+      align-items: center;
+      z-index: 5;
+    }
+    .zoom-btn {
+      background: var(--background);
+      border: none;
+      border-right: var(--rule);
+      color: var(--on-surface);
+      min-width: 44px;
+      min-height: 44px;
+      padding: 0 var(--space-sm);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      font-size: 0.8125rem;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .zoom-btn:last-child { border-right: none; }
+    .zoom-btn:hover { background: var(--surface-container); }
+    .zoom-readout {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      padding: 0 var(--space-md);
+      min-width: 64px;
+      text-align: center;
+      border-right: var(--rule);
+      color: var(--on-surface);
+    }
+
+    .canvas-footer {
+      background: var(--surface-container);
+      border-top: var(--rule);
+      padding: var(--space-xs) var(--space-md);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+
+    /* SVG Schematic Styling (pure token-based, no inline hex) */
+    .svg-title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: 18px;
+      fill: var(--on-surface);
+    }
+    .svg-subtitle {
+      font-family: var(--font-label);
+      font-weight: 400;
+      font-size: 12px;
+      fill: var(--primary);
+      letter-spacing: 0.06em;
+    }
+    .svg-zone-box {
+      fill: var(--background);
+      stroke: var(--outline-variant);
+      stroke-width: 1.5;
+      stroke-dasharray: 5 4;
+    }
+    .svg-zone-label {
+      font-family: var(--font-label);
+      font-size: 11px;
+      font-weight: 600;
+      fill: var(--on-surface-variant);
+      letter-spacing: 0.08em;
+    }
+    .svg-block {
+      fill: var(--background);
+      stroke: var(--on-surface);
+      stroke-width: 1.75;
+      transition: opacity var(--dur-short) var(--ease-out), stroke-width var(--dur-micro) var(--ease-out);
+    }
+    .svg-block-core {
+      fill: var(--tint-purple);
+      stroke: var(--data-2);
+      stroke-width: 2.2;
+    }
+    .svg-block-in {
+      fill: var(--tint-teal);
+      stroke: var(--data-3);
+      stroke-width: 1.8;
+    }
+    .svg-block-out {
+      fill: var(--tint-magenta);
+      stroke: var(--data-4);
+      stroke-width: 1.8;
+    }
+    .svg-block-id {
+      fill: var(--tint-blue);
+      stroke: var(--data-1);
+      stroke-width: 2;
+    }
+    .svg-block-power {
+      fill: var(--tint-amber);
+      stroke: var(--warning);
+      stroke-width: 1.8;
+    }
+    .svg-block-neutral {
+      fill: var(--surface-container-low);
+      stroke: var(--on-surface);
+      stroke-width: 1.5;
+    }
+    .svg-block-title {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 14px;
+      fill: var(--on-surface);
+    }
+    .svg-block-sub {
+      font-family: var(--font-body);
+      font-weight: 400;
+      font-size: 11.5px;
+      fill: var(--on-surface-variant);
+    }
+    .svg-block-mono {
+      font-family: var(--font-label);
+      font-weight: 500;
+      font-size: 10.5px;
+      fill: var(--on-surface);
+    }
+    .svg-subchip {
+      fill: var(--background);
+      stroke: var(--outline);
+      stroke-width: 1;
+    }
+
+    /* Wires, Buses and Arrows */
+    .svg-bus-rail {
+      fill: none;
+      stroke: var(--primary);
+      stroke-width: 4.5;
+      stroke-linecap: square;
+    }
+    .svg-bus-rail-ccdl {
+      fill: none;
+      stroke: var(--data-2);
+      stroke-width: 3.5;
+    }
+    .svg-wire-uni {
+      fill: none;
+      stroke: var(--on-surface);
+      stroke-width: 1.8;
+    }
+    .svg-wire-fb {
+      fill: none;
+      stroke: var(--tertiary);
+      stroke-width: 2.3;
+    }
+    .svg-wire-pwr {
+      fill: none;
+      stroke: var(--warning);
+      stroke-width: 2;
+      stroke-dasharray: 6 3;
+    }
+    .svg-wire-label {
+      font-family: var(--font-label);
+      font-size: 10px;
+      font-weight: 600;
+      fill: var(--on-surface);
+    }
+    .svg-wire-label-fb {
+      font-family: var(--font-label);
+      font-size: 10px;
+      font-weight: 600;
+      fill: var(--tertiary);
+    }
+    .svg-wire-label-bus {
+      font-family: var(--font-label);
+      font-size: 10.5px;
+      font-weight: 600;
+      fill: var(--primary);
+    }
+    .svg-coupler {
+      fill: var(--background);
+      stroke: var(--primary);
+      stroke-width: 1.5;
+    }
+
+    /* Annotations & Callouts on schematic */
+    .svg-callout-box {
+      fill: var(--background);
+      stroke: var(--outline);
+      stroke-width: 1;
+    }
+    .svg-callout-text {
+      font-family: var(--font-label);
+      font-size: 10px;
+      font-weight: 500;
+      fill: var(--on-surface);
+    }
+    .svg-callout-leader {
+      stroke: var(--outline);
+      stroke-width: 1;
+      stroke-dasharray: 2 2;
+      fill: none;
+    }
+
+    /* Interactive Hotspot Pins directly on blocks & arrows */
+    .hotspot-node {
+      cursor: pointer;
+    }
+    .hotspot-dim {
+      opacity: 0.22;
+    }
+    .hotspot-target-active > rect,
+    .hotspot-target-active > path,
+    .hotspot-target-active > line {
+      stroke-width: 3.5 !important;
+      filter: drop-shadow(0 0 0 var(--primary));
+    }
+    .pin-halo {
+      fill: none;
+      stroke: var(--primary);
+      stroke-width: 2;
+      opacity: 0;
+    }
+    .pin-group.is-selected .pin-halo {
+      opacity: 1;
+    }
+    .pin-circle {
+      stroke: var(--background);
+      stroke-width: 2;
+      transition: transform var(--dur-micro) var(--ease-out);
+    }
+    .pin-circle-id { fill: var(--data-1); }
+    .pin-circle-core { fill: var(--data-2); }
+    .pin-circle-in { fill: var(--data-3); }
+    .pin-circle-out { fill: var(--data-4); }
+    .pin-circle-fb { fill: var(--tertiary); }
+    .pin-circle-bus { fill: var(--data-5); }
+
+    .pin-text {
+      font-family: var(--font-label);
+      font-size: 11px;
+      font-weight: 700;
+      fill: var(--background);
+      text-anchor: middle;
+      dominant-baseline: central;
+      pointer-events: none;
+    }
+    .pin-group:hover .pin-circle {
+      stroke: var(--on-surface);
+    }
+
+    /* Right Inspector Panel */
+    .inspector-panel {
+      display: grid;
+      gap: var(--space-md);
+    }
+    .inspector-card {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      border-top: 2px solid var(--primary);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .inspector-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-sm);
+    }
+    .pin-badge {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      padding: 2px var(--space-sm);
+      color: var(--background);
+      display: inline-block;
+      margin-bottom: var(--space-xs);
+    }
+    .badge-id { background: var(--data-1); }
+    .badge-core { background: var(--data-2); }
+    .badge-in { background: var(--data-3); }
+    .badge-out { background: var(--data-4); }
+    .badge-fb { background: var(--tertiary); }
+    .badge-bus { background: var(--data-5); }
+
+    .inspector-title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--subhead-size);
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .flow-pill {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      background: var(--background);
+      border: 1px solid var(--outline-variant);
+      padding: 2px var(--space-sm);
+      color: var(--on-surface);
+      white-space: nowrap;
+    }
+    .flow-pill.is-fb {
+      border-color: var(--tertiary);
+      color: var(--tertiary);
+      background: var(--tint-green);
+    }
+
+    .inspector-summary {
+      margin: 0;
+      font-size: 0.9375rem;
+      color: var(--on-surface);
+    }
+
+    .exam-box {
+      background: var(--background);
+      border-left: 3px solid var(--primary);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .exam-box-title {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--primary);
+      margin: 0;
+      font-weight: 600;
+    }
+    .exam-bullets {
+      margin: 0;
+      padding-left: var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+      font-size: 0.875rem;
+      color: var(--on-surface);
+    }
+    .exam-bullets li strong {
+      font-weight: 600;
+    }
+
+    .inspector-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      padding-top: var(--space-xs);
+    }
+    .btn-carbon {
+      background: var(--background);
+      border: 1px solid var(--primary);
+      color: var(--primary);
+      padding: var(--space-xs) var(--space-md);
+      min-height: 40px;
+      cursor: pointer;
+      font-size: 0.875rem;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .btn-carbon:hover {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .btn-carbon-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border: 1px solid var(--primary);
+    }
+    .btn-carbon-primary:hover {
+      background: var(--primary-hover);
+      color: var(--on-primary);
+    }
+
+    /* Hotspot Index List */
+    .index-card {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .index-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-xs);
+    }
+    .index-list {
+      display: grid;
+      gap: 2px;
+      max-height: 330px;
+      overflow-y: auto;
+    }
+    .index-item {
+      background: var(--background);
+      border: none;
+      border-left: 3px solid transparent;
+      padding: var(--space-sm);
+      min-height: 44px;
+      text-align: left;
+      cursor: pointer;
+      display: grid;
+      grid-template-columns: 28px 1fr auto;
+      align-items: center;
+      gap: var(--space-sm);
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .index-item:hover {
+      background: var(--surface-container-high);
+    }
+    .index-item.is-active {
+      background: var(--tint-blue);
+      border-left: 3px solid var(--primary);
+      font-weight: 600;
+    }
+    .index-num {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      width: 24px;
+      height: 24px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--background);
+    }
+    .index-name {
+      font-size: 0.875rem;
+      color: var(--on-surface);
+    }
+    .index-cat {
+      font-family: var(--font-label);
+      font-size: 0.6875rem;
+      color: var(--on-surface-variant);
+      text-transform: uppercase;
+    }
+
+    /* Lower Reference & Exam Checklist Sections */
+    .section-block {
+      border-top: var(--rule);
+      padding-top: var(--space-xl);
+      display: grid;
+      gap: var(--space-lg);
+    }
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-md);
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-sm);
+    }
+    .section-title {
+      font-family: var(--font-headline);
+      font-weight: 300;
+      font-size: var(--headline-size);
+      margin: 0;
+    }
+    .section-title strong {
+      font-weight: 600;
+    }
+    .section-sub {
+      margin: var(--space-xs) 0 0 0;
+      color: var(--on-surface-variant);
+      font-size: 0.9375rem;
+    }
+
+    /* 6-Point Exam Checklist Grid */
+    .checklist-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .check-card {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      border-left: 3px solid var(--outline);
+      display: grid;
+      gap: var(--space-sm);
+      align-content: start;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .check-card.is-done {
+      border-left-color: var(--tertiary);
+      background: var(--tint-green);
+    }
+    .check-label {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      cursor: pointer;
+      min-height: 44px;
+    }
+    .check-input {
+      width: 20px;
+      height: 20px;
+      margin-top: 2px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .check-title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: 1rem;
+      color: var(--on-surface);
+    }
+    .check-body {
+      margin: 0;
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+    }
+    .check-formula {
+      font-family: var(--font-label);
+      font-size: 0.78rem;
+      background: var(--background);
+      padding: var(--space-xs) var(--space-sm);
+      border: var(--rule);
+      color: var(--on-surface);
+    }
+
+    /* Comparison & ARINC 629 / FCC Spec Grid */
+    .ref-two-col {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      border: var(--rule);
+      background: var(--background);
+    }
+    table.carbon-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.875rem;
+    }
+    .carbon-table thead th {
+      background: var(--surface-container-high);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: var(--space-sm) var(--space-md);
+      color: var(--on-surface);
+      border-bottom: var(--rule);
+    }
+    .carbon-table tbody td {
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--rule);
+      vertical-align: top;
+    }
+    .carbon-table tbody tr:nth-child(even) {
+      background: var(--surface-container-low);
+    }
+    .mono-cell {
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+    }
+
+    .spec-panel {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .spec-block {
+      background: var(--background);
+      padding: var(--space-md);
+      border-left: 2px solid var(--primary);
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .spec-block-title {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--primary);
+      margin: 0;
+      font-weight: 600;
+    }
+    .spec-list {
+      margin: 0;
+      padding-left: var(--space-md);
+      font-size: 0.875rem;
+      display: grid;
+      gap: 4px;
+    }
+
+    .site-footer {
+      border-top: var(--rule);
+      padding-top: var(--space-md);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-md);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 1120px) {
+      .workbench {
+        grid-template-columns: 1fr;
+      }
+      .ref-two-col {
+        grid-template-columns: 1fr;
+      }
+    }
+    @media (max-width: 640px) {
+      .page-shell {
+        padding: var(--space-sm);
+      }
+      .viewport-wrap {
+        min-height: 460px;
+        height: 58vh;
+      }
+      .zoom-hud {
+        right: var(--space-xs);
+        bottom: var(--space-xs);
+      }
+      .zoom-btn {
+        min-width: 44px;
+        padding: 0 var(--space-xs);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-shell">
+    <!-- HEADER -->
+    <header class="site-header">
+      <p class="kicker">AVIÓNICA Y SISTEMAS DE NAVEGACIÓN · LÁMINA INTERACTIVA DE EXAMEN</p>
+      <div class="header-top">
+        <div>
+          <h1 class="display-title">Sistemas de Control de Vuelo <strong>Fly-by-Wire (FCS)</strong></h1>
+          <p class="header-lede">
+            Esquemas completos sobre lienzo blanco ampliable para estudiar cada bloque, bus de datos y flecha de realimentación (feedback) de examen en el <strong>Boeing 777 (PFCS / ARINC 629)</strong>, el <strong>lazo ACE–PCU</strong> y el <strong>Eurofighter Typhoon (4 FCCs / CCDL)</strong>.
+          </p>
+        </div>
+      </div>
+
+      <!-- KPI / Quick Switch Tiles -->
+      <div class="kpi-strip" role="region" aria-label="Resumen de arquitecturas">
+        <button type="button" class="kpi-tile is-active" id="tile-b777" onclick="selectArchitecture('b777')">
+          <span class="kpi-label">Aeronave comercial · Esquema 01</span>
+          <span class="kpi-value">Boeing 777 (PFCS)</span>
+          <span class="kpi-meta">3 PFCs (L/C/R) · Único con buses ARINC 629</span>
+        </button>
+        <button type="button" class="kpi-tile" id="tile-ace" onclick="selectArchitecture('ace')">
+          <span class="kpi-label">Lazo de actuación · Esquema 02</span>
+          <span class="kpi-value">Lazo ACE ↔ PCU</span>
+          <span class="kpi-meta">28V DC · Solenoid Valve · Sensores posición</span>
+        </button>
+        <button type="button" class="kpi-tile" id="tile-ef" onclick="selectArchitecture('ef')">
+          <span class="kpi-label">Caza inestable · Esquema 03</span>
+          <span class="kpi-value">Eurofighter Typhoon</span>
+          <span class="kpi-meta">4 FCCs idénticos HW/SW · Enlace CCDL</span>
+        </button>
+        <div class="kpi-tile" role="status" aria-live="polite" style="cursor: default;">
+          <span class="kpi-label">Progreso de repaso examen</span>
+          <span class="kpi-value" id="checklist-progress">0 / 6 ejes</span>
+          <span class="kpi-meta" id="visited-progress">0 puntos inspeccionados en lámina</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- CONTROLS: TABS + CATEGORY FILTERS -->
+    <section class="controls-bar" aria-label="Controles de esquema y filtros">
+      <div class="arch-tabs-row">
+        <div class="arch-tabs" role="tablist" aria-label="Seleccionar esquema de examen">
+          <button type="button" class="arch-tab is-active" role="tab" aria-selected="true" id="tab-b777" onclick="selectArchitecture('b777')">
+            <span class="arch-code">01</span> Boeing 777 — PFCS (ARINC 629)
+          </button>
+          <button type="button" class="arch-tab" role="tab" aria-selected="false" id="tab-ace" onclick="selectArchitecture('ace')">
+            <span class="arch-code">02</span> Lazo Cerrado ACE – PCU
+          </button>
+          <button type="button" class="arch-tab" role="tab" aria-selected="false" id="tab-ef" onclick="selectArchitecture('ef')">
+            <span class="arch-code">03</span> Eurofighter — FCS (4 FCCs + CCDL)
+          </button>
+        </div>
+
+        <div class="view-toggles">
+          <button type="button" class="btn-toggle is-on" id="btn-annotations" onclick="toggleAnnotations()">
+            <i data-lucide="tag" aria-hidden="true"></i>
+            <span>Anotaciones en esquema</span>
+          </button>
+          <button type="button" class="btn-toggle is-on" id="btn-grid" onclick="toggleGrid()">
+            <i data-lucide="grid-3x3" aria-hidden="true"></i>
+            <span>Cuadrícula técnica</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="filter-row" role="group" aria-label="Filtrar puntos por criterio de examen">
+        <span class="filter-heading">Resaltar eje de examen:</span>
+        <button type="button" class="cat-chip is-active" id="cat-all" onclick="setCategoryFilter('all')">
+          <span class="cat-swatch swatch-all"></span> Todos
+        </button>
+        <button type="button" class="cat-chip" id="cat-id" onclick="setCategoryFilter('id')">
+          <span class="cat-swatch swatch-id"></span> Identificación
+        </button>
+        <button type="button" class="cat-chip" id="cat-core" onclick="setCategoryFilter('core')">
+          <span class="cat-swatch swatch-core"></span> Núcleo y Redundancia
+        </button>
+        <button type="button" class="cat-chip" id="cat-in" onclick="setCategoryFilter('in')">
+          <span class="cat-swatch swatch-in"></span> Entradas / Sensores
+        </button>
+        <button type="button" class="cat-chip" id="cat-out" onclick="setCategoryFilter('out')">
+          <span class="cat-swatch swatch-out"></span> Salidas / Actuadores
+        </button>
+        <button type="button" class="cat-chip" id="cat-fb" onclick="setCategoryFilter('fb')">
+          <span class="cat-swatch swatch-fb"></span> Feedback Bidireccional
+        </button>
+        <button type="button" class="cat-chip" id="cat-bus" onclick="setCategoryFilter('bus')">
+          <span class="cat-swatch swatch-bus"></span> Bus de Datos
+        </button>
+      </div>
+    </section>
+
+    <!-- MAIN WIDE WORKBENCH -->
+    <main class="workbench">
+      <!-- LEFT: WHITE ZOOMABLE SVG SCHEMATIC -->
+      <section class="canvas-panel" aria-label="Visor interactivo del esquema">
+        <div class="canvas-toolbar">
+          <div class="legend-inline">
+            <span class="legend-item">
+              <span class="legend-line legend-line-uni"></span>
+              <span>Unidireccional (flujo único / alimentación)</span>
+            </span>
+            <span class="legend-item">
+              <span class="legend-line legend-line-fb"></span>
+              <span>Bidireccional ↔ (mando + feedback)</span>
+            </span>
+            <span class="legend-item">
+              <span class="legend-line legend-line-bus"></span>
+              <span>Bus serie compartido (A629 / CCDL)</span>
+            </span>
+          </div>
+          <span class="canvas-hint">Rueda: zoom · Arrastrar: mover · Clic en pin/bloque/flecha: ver texto de examen</span>
+        </div>
+
+        <div class="viewport-wrap is-grid" id="viewport-wrap">
+          <svg id="schematic-svg" class="svg-stage" viewBox="0 0 1400 790" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Esquema interactivo de Sistema de Control de Vuelo">
+            <defs>
+              <!-- Arrow markers using CSS token colors -->
+              <marker id="arrow-uni-end" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="var(--on-surface)" />
+              </marker>
+              <marker id="arrow-fb-end" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="var(--tertiary)" />
+              </marker>
+              <marker id="arrow-bus-end" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="var(--primary)" />
+              </marker>
+              <marker id="arrow-pwr-end" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="var(--warning)" />
+              </marker>
+            </defs>
+            <g id="pan-zoom-group"></g>
+          </svg>
+
+          <!-- Floating Zoom HUD -->
+          <div class="zoom-hud" role="group" aria-label="Controles de zoom">
+            <button type="button" class="zoom-btn" onclick="zoomBy(-0.2)" aria-label="Alejar zoom" title="Alejar (-)">
+              <i data-lucide="zoom-out" aria-hidden="true"></i>
+            </button>
+            <span class="zoom-readout" id="zoom-readout">100%</span>
+            <button type="button" class="zoom-btn" onclick="zoomBy(0.2)" aria-label="Acercar zoom" title="Acercar (+)">
+              <i data-lucide="zoom-in" aria-hidden="true"></i>
+            </button>
+            <button type="button" class="zoom-btn" onclick="resetView()" aria-label="Ajustar esquema a ventana" title="Ajustar vista (0)">
+              <i data-lucide="maximize-2" aria-hidden="true"></i>
+              <span>Ajustar</span>
+            </button>
+            <button type="button" class="zoom-btn" onclick="focusCurrentHotspot()" aria-label="Hacer zoom en el punto seleccionado" title="Acercar al punto actual">
+              <i data-lucide="crosshair" aria-hidden="true"></i>
+              <span>Enfocar</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="canvas-footer">
+          <span id="canvas-status-left">ESQUEMA ACTIVO: BOEING 777 PFCS · 11 PUNTOS DE EXAMEN</span>
+          <span id="canvas-status-right">ATAJOS: [+] ACERCAR · [-] ALEJAR · [0] AJUSTAR · [←/→] RECORRER PUNTOS</span>
+        </div>
+      </section>
+
+      <!-- RIGHT: EXAM INSPECTOR & INDEX -->
+      <aside class="inspector-panel" aria-label="Detalle de respuesta de examen">
+        <div class="inspector-card" id="inspector-card">
+          <div class="inspector-header">
+            <div>
+              <span class="pin-badge badge-id" id="insp-badge">PIN 01 · IDENTIFICACIÓN</span>
+              <h2 class="inspector-title" id="insp-title">Cargando punto…</h2>
+            </div>
+            <span class="flow-pill" id="insp-flow">Dirección</span>
+          </div>
+
+          <p class="inspector-summary" id="insp-summary"></p>
+
+          <div class="exam-box">
+            <h3 class="exam-box-title">Qué escribir en el examen</h3>
+            <ul class="exam-bullets" id="insp-bullets"></ul>
+          </div>
+
+          <div class="inspector-nav">
+            <button type="button" class="btn-carbon" onclick="stepHotspot(-1)">
+              <i data-lucide="arrow-left" aria-hidden="true"></i>
+              <span>Anterior</span>
+            </button>
+            <button type="button" class="btn-carbon btn-carbon-primary" onclick="focusCurrentHotspot()">
+              <i data-lucide="crosshair" aria-hidden="true"></i>
+              <span>Zoom al punto</span>
+            </button>
+            <button type="button" class="btn-carbon" onclick="stepHotspot(1)">
+              <span>Siguiente</span>
+              <i data-lucide="arrow-right" aria-hidden="true"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="index-card">
+          <div class="index-head">
+            <span class="kicker">Puntos sobre bloques y flechas</span>
+            <span class="kicker" id="index-count">0 puntos</span>
+          </div>
+          <div class="index-list" id="hotspot-index-list"></div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- SECTION: 6-POINT EXAM CHECKLIST -->
+    <section class="section-block" aria-labelledby="checklist-heading">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title" id="checklist-heading">Guía de Respuesta Completa: <strong>6 Ejes Obligatorios de Examen</strong></h2>
+          <p class="section-sub">Marca cada bloque conforme lo domines. Al describir cualquier esquema FCS en el examen, cubre sistemáticamente estos seis apartados.</p>
+        </div>
+        <button type="button" class="btn-carbon" id="btn-reset-checklist" onclick="resetChecklist(this)">
+          <i data-lucide="rotate-ccw" aria-hidden="true"></i>
+          <span>Reiniciar lista</span>
+        </button>
+      </div>
+
+      <div class="checklist-grid" id="checklist-grid">
+        <div class="check-card" id="chk-card-0">
+          <label class="check-label">
+            <input type="checkbox" class="check-input" id="chk-0" onchange="toggleChecklist(0, this.checked)">
+            <span class="check-title">1. Identificación de la aeronave</span>
+          </label>
+          <p class="check-body">Justificar qué aeronave representa el esquema a partir de sus buses y computadores característicos.</p>
+          <div class="check-formula">B777: único con buses ARINC 629 · Eurofighter: 4 FCCs idénticos (HW/SW) + CCDL</div>
+        </div>
+
+        <div class="check-card" id="chk-card-1">
+          <label class="check-label">
+            <input type="checkbox" class="check-input" id="chk-1" onchange="toggleChecklist(1, this.checked)">
+            <span class="check-title">2. Núcleo de computadores y redundancia</span>
+          </label>
+          <p class="check-body">Nombrar las computadoras centrales que ejecutan las leyes de control de vuelo y explicar su grado de redundancia.</p>
+          <div class="check-formula">B777: 3 PFCs (L, C, R) · EF: 4 FCCs (2 izq + 2 der) por alta maniobrabilidad</div>
+        </div>
+
+        <div class="check-card" id="chk-card-2">
+          <label class="check-label">
+            <input type="checkbox" class="check-input" id="chk-2" onchange="toggleChecklist(2, this.checked)">
+            <span class="check-title">3. Entradas y sensores</span>
+          </label>
+          <p class="check-body">Detallar qué subsistemas miden el estado del avión y captan las órdenes del piloto.</p>
+          <div class="check-formula">B777: ADIRU (ADR+IR), SAHRU, ADMs, CDU, AIMS · EF: IMU, ADTs, SSICA, DECUs</div>
+        </div>
+
+        <div class="check-card" id="chk-card-3">
+          <label class="check-label">
+            <input type="checkbox" class="check-input" id="chk-3" onchange="toggleChecklist(3, this.checked)">
+            <span class="check-title">4. Salidas y actuadores</span>
+          </label>
+          <p class="check-body">Indicar los elementos de electrónica de actuación, piloto automático y superficies finales gobernadas.</p>
+          <div class="check-formula">B777: ACEs → Solenoid Valve + PCU, AFDCs, FSEUs · EF: Canards, Flaperones, Slats, Rudder</div>
+        </div>
+
+        <div class="check-card" id="chk-card-4">
+          <label class="check-label">
+            <input type="checkbox" class="check-input" id="chk-4" onchange="toggleChecklist(4, this.checked)">
+            <span class="check-title">5. Realimentación bidireccional (Feedback)</span>
+          </label>
+          <p class="check-body">Explicar explícitamente qué significan las flechas de doble sentido (↔) frente a las unidireccionales (→).</p>
+          <div class="check-formula">Flechas ↔: confirman la acción ejecutada, posición real (LVDT), diagnóstico BIT y aviso a cabina</div>
+        </div>
+
+        <div class="check-card" id="chk-card-5">
+          <label class="check-label">
+            <input type="checkbox" class="check-input" id="chk-5" onchange="toggleChecklist(5, this.checked)">
+            <span class="check-title">6. Características del bus de datos</span>
+          </label>
+          <p class="check-body">Recitar los parámetros técnicos del bus (en B777 siempre preguntan ARINC 629; en EF, rol Controlador vs Terminal Remoto).</p>
+          <div class="check-formula">A629: bidireccional, 120 term., sin BC, CSMA/CA, 2 Mbps fibra, Manchester II, palabras 20b (16 datos)</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION: REFERENCE TABLE & SPECS -->
+    <section class="section-block" aria-labelledby="ref-heading">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title" id="ref-heading">Tabla Comparativa y <strong>Especificaciones de Examen</strong></h2>
+          <p class="section-sub">Contraste directo Boeing 777 vs Eurofighter Typhoon vs Airbus A-320 y parámetros literales de ARINC 629 y funciones del FCC.</p>
+        </div>
+      </div>
+
+      <div class="ref-two-col">
+        <div class="table-wrap">
+          <table class="carbon-table">
+            <thead>
+              <tr>
+                <th>Criterio de examen</th>
+                <th>Boeing 777 (PFCS)</th>
+                <th>Eurofighter Typhoon (FCS)</th>
+                <th>Airbus A-320 (referencia contraste)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Núcleo de computadores</strong></td>
+                <td class="mono-cell">3 PFCs (L, C, R)</td>
+                <td class="mono-cell">4 FCCs idénticos en HW y SW (2 Izq + 2 Der)</td>
+                <td class="mono-cell">7 computadores de 3 tipos diferentes, duplicados</td>
+              </tr>
+              <tr>
+                <td><strong>Motivo del diseño / Capacidad</strong></td>
+                <td>Seguridad y redundancia triple en vuelo comercial</td>
+                <td>Alto nivel de procesamiento ↔ <strong>aumento de maniobrabilidad</strong></td>
+                <td>Capacidad típica ↔ <strong>razones de seguridad</strong></td>
+              </tr>
+              <tr>
+                <td><strong>Bus / Interconexión clave</strong></td>
+                <td class="mono-cell">ARINC 629 (L, C, R) — único avión que lo usa</td>
+                <td class="mono-cell">CCDL (entre FCCs) + Controlador bus + RT Aviónica/UCS</td>
+                <td class="mono-cell">Buses ARINC 429 (unidireccionales)</td>
+              </tr>
+              <tr>
+                <td><strong>Entradas / Sensores</strong></td>
+                <td class="mono-cell">ADIRU (ADR+IR ×3), SAHRU, ADMs, CDU, AIMS</td>
+                <td class="mono-cell">IMU, ADTs, SSICA (preacond. 28V/energía), DECUs</td>
+                <td>ADIRUs, mandos cabina (sidestick), sensores</td>
+              </tr>
+              <tr>
+                <td><strong>Salidas / Actuación</strong></td>
+                <td class="mono-cell">ACEs (→ Solenoid + PCU), AFDCs, FSEUs</td>
+                <td class="mono-cell">Canards, Flaperones, Slats, Rudder, DECUs (Autothrottle)</td>
+                <td>ELACs / SECs → Actuadores hidráulicos</td>
+              </tr>
+              <tr>
+                <td><strong>Realimentación (Feedback)</strong></td>
+                <td>Flechas ↔ entre PFC–A629–ACE–PCU–Superficies y AFDC/FSEU/AIMS</td>
+                <td>Flechas ↔ entre FCC–CCDL–Superficies, DECUs y buses Aviónica/UCS</td>
+                <td>Confirmación de posición y leyes de protección</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="spec-panel">
+          <div class="spec-block">
+            <h3 class="spec-block-title">Ficha literal Bus ARINC 629 (Boeing 777)</h3>
+            <ul class="spec-list">
+              <li><strong>Tipo:</strong> Bus serie bidireccional (semidúplex), multiacceso y multiusuario (desarrollado para B777).</li>
+              <li><strong>Capacidad y control:</strong> Hasta <strong>120 terminales</strong>. Control distribuido <strong>sin controlador de bus</strong> (cada terminal genera sus accesos autónomamente; nivel local y global).</li>
+              <li><strong>Acceso y protocolos:</strong> Acceso aleatorio <strong>CSMA/CA</strong>; Protocolo Básico (BP) y Combinado (CP) para transmisiones periódicas y aperiódicas.</li>
+              <li><strong>Medio y velocidad:</strong> <strong>2 Mbps</strong> sobre <strong>fibra óptica</strong> mediante dos pares de acopladores (ahorro de cableado y peso).</li>
+              <li><strong>Codificación y trama:</strong> <strong>Manchester II</strong> (con <em>doublets</em>, autogenera reloj). Palabras de <strong>20 bits</strong> (<strong>16 bits datos</strong> + <strong>1 paridad</strong> + <strong>3 sincronización</strong>); mensajes de <strong>31 a 256 palabras</strong>.</li>
+            </ul>
+          </div>
+
+          <div class="spec-block">
+            <h3 class="spec-block-title">10 Funciones clave del FCC (Eurofighter)</h3>
+            <ul class="spec-list">
+              <li>1. Cálculo de Leyes de Control de Vuelo · 2. Funciones BIT · 3. Procesado de Datos Aire.</li>
+              <li>4. Control de palanca de gases · 5. Piloto Automático y Autothrottle.</li>
+              <li>6. <strong>Controlador de bus</strong> para ADTs, SSICA, IMU y DECUs.</li>
+              <li>7. <strong>Terminal Remoto</strong> de los buses de Aviónica y de UCS.</li>
+              <li>8. <strong>Preacondiciona el suministro eléctrico</strong> para SSICA y ADTs.</li>
+              <li>9. Gestión de Redundancias (vía CCDL) · 10. Funciones de Mantenimiento.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <span>FUENTES DOCUMENTALES: TEMA 4 ASN (EUROFIGHTER / A-320) · TEMA 7 ASN (ARINC 629) · APUNTES Y EJERCICIOS RESUELTOS FCS / AVIÓNICA</span>
+      <span>USO ACADÉMICO · REPRESENTACIÓN INTERACTIVA EN LIENZO BLANCO</span>
+    </footer>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    // =========================================================================
+    // DATA MODEL: 3 COMPLETE EXAM SCHEMATICS (BLOCKS + ARROWS + PINS)
+    // =========================================================================
+    const CATEGORY_META = {
+      id:   { label: `Identificación`, badgeClass: `badge-id`, pinClass: `pin-circle-id` },
+      core: { label: `Núcleo y Redundancia`, badgeClass: `badge-core`, pinClass: `pin-circle-core` },
+      in:   { label: `Entradas / Sensores`, badgeClass: `badge-in`, pinClass: `pin-circle-in` },
+      out:  { label: `Salidas / Actuadores`, badgeClass: `badge-out`, pinClass: `pin-circle-out` },
+      fb:   { label: `Feedback Bidireccional`, badgeClass: `badge-fb`, pinClass: `pin-circle-fb` },
+      bus:  { label: `Bus de Datos`, badgeClass: `badge-bus`, pinClass: `pin-circle-bus` }
+    };
+
+    const ARCHITECTURES = {
+      b777: {
+        name: `Boeing 777 — PFCS (ARINC 629)`,
+        statusText: `ESQUEMA 01: BOEING 777 PFCS · 11 PUNTOS DE EXAMEN SOBRE BLOQUES Y FLECHAS`,
+        hotspots: [
+          {
+            id: `b777-1`,
+            num: `01`,
+            cat: `id`,
+            x: 785, y: 52,
+            title: `Identificación de la aeronave: Boeing 777`,
+            flow: `Identificación`,
+            isFb: false,
+            summary: `El rasgo inequívoco que permite identificar este esquema en el examen como un Boeing 777 es la presencia de la triple arquitectura PFCS conectada a los buses ARINC 629 (A629).`,
+            bullets: [
+              `<strong>Frase clave de examen:</strong> "El esquema muestra la arquitectura completa del PFCS (Primary Flight Control System) de un Boeing 777."`,
+              `<strong>Justificación:</strong> Es la única aeronave comercial que implementa el estándar de comunicaciones <strong>ARINC 629</strong> para interconectar sus computadores de control de vuelo.`,
+              `El sistema gobierna las leyes de control primario mediante electrónica digital Fly-by-Wire de triple canal.`
+            ]
+          },
+          {
+            id: `b777-2`,
+            num: `02`,
+            cat: `core`,
+            x: 700, y: 120,
+            title: `Núcleo de computadores: 3 PFCs (L, C, R)`,
+            flow: `Triple Redundancia`,
+            isFb: false,
+            summary: `Los tres Primary Flight Computers (Left, Center, Right) constituyen el cerebro del PFCS y ejecutan las leyes de control de vuelo en paralelo.`,
+            bullets: [
+              `<strong>Redundancia triple (L, C y R):</strong> Necesaria por tratarse de un sistema crítico de vuelo; cada PFC contiene canales internos de comprobación/comparación.`,
+              `<strong>Función principal:</strong> Reciben medidas de sensores e instrucciones de cabina, procesan las <strong>leyes de control de vuelo</strong> y emiten órdenes digitales a los actuadores.`,
+              `Los enlaces cruzados entre PFC L, C y R permiten votación, sincronización y aislamiento de fallos.`
+            ]
+          },
+          {
+            id: `b777-3`,
+            num: `03`,
+            cat: `bus`,
+            x: 640, y: 368,
+            title: `Buses ARINC 629 (L, C, R) y acopladores`,
+            flow: `Bus Serie Bidireccional`,
+            isFb: true,
+            summary: `Tres buses independientes (Left, Center, Right) conectan sensores, PFCs, unidades de actuación y sistemas de cabina mediante acopladores de fibra óptica.`,
+            bullets: [
+              `<strong>Topología y capacidad:</strong> Bus serie <strong>bidireccional (semidúplex)</strong>, multiacceso y multiusuario para hasta <strong>120 terminales</strong>.`,
+              `<strong>Acceso distribuido:</strong> <strong>Sin controlador de bus</strong>; cada terminal controla autónomamente su acceso mediante <strong>CSMA/CA</strong> (Protocolo Básico BP y Combinado CP para tráfico periódico/aperiódico).`,
+              `<strong>Capa física y trama:</strong> <strong>2 Mbps</strong> en <strong>fibra óptica</strong> (2 pares de acopladores), codificación <strong>Manchester II</strong> (doublets), palabras de <strong>20 bits</strong> (16 datos + 1 paridad + 3 sync) y mensajes de 31 a 256 palabras.`
+            ]
+          },
+          {
+            id: `b777-4`,
+            num: `04`,
+            cat: `in`,
+            x: 290, y: 145,
+            title: `ADIRU (Air Data Inertial Reference Unit ×3)`,
+            flow: `Entrada hacia Buses/PFC`,
+            isFb: false,
+            summary: `Combina en una sola unidad la referencia de datos de aire (ADR) y el sistema inercial láser (IR). Existen 3 ADIRUs independientes (piloto, copiloto y reserva).`,
+            bullets: [
+              `<strong>Subsistema ADR:</strong> Recibe datos de sondas y proporciona Mach, velocidad, temperatura, ángulo de ataque (AoA), altitud barométrica y avisos de sobrevelocidad.`,
+              `<strong>Subsistema IR:</strong> Basado en giróscopos láser; entrega rumbo, aceleración, actitud y trayectoria.`,
+              `Alimentan a los PFCs, al FMGC/AFDC y al sistema de instrumentos EFIS.`
+            ]
+          },
+          {
+            id: `b777-5`,
+            num: `05`,
+            cat: `in`,
+            x: 295, y: 336,
+            title: `SAHRU y ADMs (Datos de aire y reserva)`,
+            flow: `Entrada hacia Buses/PFC`,
+            isFb: false,
+            summary: `Unidades complementarias de entrada que garantizan diversidad y disponibilidad de datos de actitud, rumbo y presión estática/dinámica.`,
+            bullets: [
+              `<strong>SAHRU (Standby Attitude & Heading Reference Unit):</strong> Unidad secundaria de referencia de actitud y rumbo en reserva.`,
+              `<strong>ADMs (Air Data Modules):</strong> Convierten las presiones neumáticas de las tomas pitot-estáticas en señales digitales enviadas por los buses A629.`,
+              `Proporcionan redundancia disímil frente a fallos del ADIRU principal.`
+            ]
+          },
+          {
+            id: `b777-6`,
+            num: `06`,
+            cat: `in`,
+            x: 342, y: 455,
+            title: `Flecha bidireccional: CDU y AIMS ↔ Buses A629`,
+            flow: `Bidireccional ↔ (Entrada + Feedback)`,
+            isFb: true,
+            summary: `CDU (Control Display Unit) y AIMS (Airplane Information Management System) intercambian información en ambos sentidos con los buses ARINC 629.`,
+            bullets: [
+              `<strong>CDU / Mandos de cabina:</strong> Introducen instrucciones y configuración del piloto hacia las computadoras.`,
+              `<strong>AIMS:</strong> Sistema integrado de gestión de aviónica que centraliza displays (EFIS/EICAS) y mantenimiento.`,
+              `<strong>Por qué la flecha es bidireccional:</strong> Además de enviar datos hacia los PFCs, reciben <strong>realimentación (feedback)</strong> para informar al piloto en cabina sobre el estado del FCS y posición de superficies.`
+            ]
+          },
+          {
+            id: `b777-7`,
+            num: `07`,
+            cat: `in`,
+            x: 348, y: 260,
+            title: `Flechas unidireccionales: Sensores / Mandos → Bus`,
+            flow: `Unidireccional →`,
+            isFb: false,
+            summary: `Las flechas simples (una sola punta) desde sensores puros como ADMs o mandos mecánicos de cabina indican un flujo estricto de entrada.`,
+            bullets: [
+              `<strong>Significado de examen:</strong> La flecha unidireccional indica que el elemento únicamente inyecta medidas o consignas al bus de datos.`,
+              `No requiere señal de confirmación de actuación física desde el PFC hacia la sonda.`,
+              `Contrastarlo siempre con las flechas dobles (↔) de los actuadores y sistemas de cabina.`
+            ]
+          },
+          {
+            id: `b777-8`,
+            num: `08`,
+            cat: `out`,
+            x: 1332, y: 260,
+            title: `ACEs (Actuator Control Electronics)`,
+            flow: `Salida hacia Actuadores`,
+            isFb: true,
+            summary: `Unidades electrónicas intermedias situadas entre los buses digitales ARINC 629 y los actuadores hidráulicos (PCUs) de las superficies primarias.`,
+            bullets: [
+              `<strong>Función clave:</strong> Reciben las órdenes digitales de los PFCs a través de los buses ARINC 629 y las traducen en señales eléctricas analógicas para gobernar las PCUs.`,
+              `También gestionan los sensores de posición (LVDT) y válvulas solenoides de las superficies primarias.`,
+              `Actúan en modo directo/normal bajo supervisión continua de los PFCs.`
+            ]
+          },
+          {
+            id: `b777-9`,
+            num: `09`,
+            cat: `fb`,
+            x: 1048, y: 368,
+            title: `Flecha bidireccional: Buses A629 ↔ ACEs`,
+            flow: `Bidireccional ↔ (Feedback)`,
+            isFb: true,
+            summary: `Esta flecha doble sobre el enlace Bus ARINC 629 ↔ ACE es una de las preguntas más frecuentes de examen.`,
+            bullets: [
+              `<strong>Qué escribir en el examen:</strong> "Las flechas bidireccionales indican que entre el PFC y la ACE existe <strong>realimentación (feedback)</strong>."`,
+              `<strong>Finalidad del feedback:</strong> Sirve para <strong>confirmar la acción</strong> ordenada, devolver la posición real de la superficie y reportar fallos BIT hacia los PFCs.`,
+              `Esta confirmación también asciende a través del bus ARINC 629 hacia el AIMS para alertar/informar en cabina.`
+            ]
+          },
+          {
+            id: `b777-10`,
+            num: `10`,
+            cat: `out`,
+            x: 1332, y: 142,
+            title: `Salidas AFDCs y FSEUs (con Feedback)`,
+            flow: `Bidireccional ↔ (Salidas + Feedback)`,
+            isFb: true,
+            summary: `Además de las ACEs, los PFCs interactúan mediante los buses A629 con los computadores de piloto automático (AFDCs) y la electrónica de hipersustentadores (FSEUs).`,
+            bullets: [
+              `<strong>AFDCs (Autopilot Flight Director Computers):</strong> Ejecutan guiado automático y director de vuelo en coordinación bidireccional con los PFCs.`,
+              `<strong>FSEUs (Flap/Slat Electronics Units):</strong> Controlan las superficies secundarias (flaps y slats) y devuelven confirmación de posición/despliegue.`,
+              `Sus enlaces bidireccionales cierran el lazo de estado y confirmación con los PFCs.`
+            ]
+          },
+          {
+            id: `b777-11`,
+            num: `11`,
+            cat: `fb`,
+            x: 1212, y: 422,
+            title: `Lazo ACE ↔ PCU y Superficies Primarias`,
+            flow: `Bidireccional ↔ (Lazo cerrado)`,
+            isFb: true,
+            summary: `Cierre final del sistema: las ACEs excitan las PCUs que mueven flaperones, elevadores, timón de dirección (rudder) y spoilers, recogiendo feedback de posición.`,
+            bullets: [
+              `<strong>Superficies actuadas:</strong> Slats, rudder, flaperones, elevadores y spoilers.`,
+              `<strong>PCU (Power Control Unit):</strong> Traduce la orden eléctrica de la ACE en desplazamiento hidráulico del actuador.`,
+              `Los transductores de posición realimentan continuamente a la ACE y de ahí a los buses A629 para confirmar la deflexión.`
+            ]
+          }
+        ]
+      },
+
+      ace: {
+        name: `Lazo Cerrado ACE – PCU (B777)`,
+        statusText: `ESQUEMA 02: SUB-LAZO DETALLADO ACE – PCU (BOEING 777) · 7 PUNTOS DE EXAMEN`,
+        hotspots: [
+          {
+            id: `ace-1`,
+            num: `01`,
+            cat: `core`,
+            x: 848, y: 195,
+            title: `Núcleo del sub-esquema: Unidad ACE`,
+            flow: `Núcleo de Actuación`,
+            isFb: false,
+            summary: `En este esquema de detalle típico de examen, la ACE (Actuator Control Electronics) ocupa el núcleo central conectando el mundo digital del bus A629 con los actuadores hidráulicos.`,
+            bullets: [
+              `<strong>Identificación del bloque:</strong> La <strong>ACE</strong> es el núcleo del esquema y pertenece al PFCS del Boeing 777 (evidenciado por los buses ARINC 629 de entrada).`,
+              `Recibe órdenes digitales de los PFCs, energía eléctrica de 28 V DC y lectura de posición de los sensores.`,
+              `Genera las señales analógicas de mando hacia la válvula solenoide y la PCU.`
+            ]
+          },
+          {
+            id: `ace-2`,
+            num: `02`,
+            cat: `bus`,
+            x: 437, y: 212,
+            title: `Buses ARINC 629 (desde PFCs) ↔ ACE`,
+            flow: `Bidireccional ↔ (Bus + Feedback)`,
+            isFb: true,
+            summary: `Enlace digital bidireccional entre los computadores primarios (PFC L, C, R) y la ACE a través del bus ARINC 629.`,
+            bullets: [
+              `<strong>Qué escribir sobre el bus:</strong> Estándar <strong>ARINC 629</strong> (B777), bidireccional semidúplex, hasta 120 terminales, acceso distribuido sin controlador (<strong>CSMA/CA</strong>), <strong>2 Mbps</strong> fibra óptica, <strong>Manchester II</strong>, palabras de 20 bits (16 datos + 1 paridad + 3 sync).`,
+              `<strong>Por qué es bidireccional:</strong> Las órdenes bajan de las PFCs hacia la ACE, y la ACE devuelve <strong>feedback</strong> por el mismo bus A629 para confirmar la acción a las computadoras y cabina.`
+            ]
+          },
+          {
+            id: `ace-3`,
+            num: `03`,
+            cat: `in`,
+            x: 437, y: 376,
+            title: `Entrada unidireccional: Alimentación 28 V DC → ACE`,
+            flow: `Unidireccional → (Energía)`,
+            isFb: false,
+            summary: `Suministro eléctrico de corriente continua (28 V DC) necesario para alimentar la electrónica de control de la ACE.`,
+            bullets: [
+              `<strong>Tipo de flecha:</strong> Estrictamente <strong>unidireccional</strong> hacia la ACE (solo aporte de potencia eléctrica).`,
+              `<strong>Importancia en examen:</strong> Indicar explícitamente que es una entrada de alimentación de <strong>28 V de corriente continua</strong>, sin la cual la unidad no puede excitar las válvulas ni procesar el lazo.`
+            ]
+          },
+          {
+            id: `ace-4`,
+            num: `04`,
+            cat: `in`,
+            x: 438, y: 540,
+            title: `Entrada: Sensores de Posición (LVDT/RVDT) → ACE`,
+            flow: `Lazo de Realimentación →`,
+            isFb: true,
+            summary: `Sensores acoplados al actuador/superficie y a los mandos que miden la posición física real y la envían a la ACE.`,
+            bullets: [
+              `<strong>Función:</strong> Capturan el desplazamiento efectivo de la PCU / superficie de control.`,
+              `Permiten a la ACE comparar la posición comandada por la PFC frente a la posición real alcanzada.`,
+              `Cierran el bucle local de control analógico de alta frecuencia.`
+            ]
+          },
+          {
+            id: `ace-5`,
+            num: `05`,
+            cat: `out`,
+            x: 942, y: 248,
+            title: `Salida bidireccional: ACE ↔ Solenoid Valve`,
+            flow: `Bidireccional ↔ (Mando + Feedback)`,
+            isFb: true,
+            summary: `Válvula solenoide encargada de habilitar, armar o conmutar los modos hidráulicos de actuación bajo orden de la ACE.`,
+            bullets: [
+              `<strong>Función de salida:</strong> Activa o conmuta el paso hidráulico de seguridad/modo del actuador.`,
+              `<strong>Flecha bidireccional:</strong> La ACE envía la orden de activación y recibe confirmación de estado (feedback) de que la válvula solenoide ha conmutado correctamente.`
+            ]
+          },
+          {
+            id: `ace-6`,
+            num: `06`,
+            cat: `out`,
+            x: 942, y: 448,
+            title: `Salida bidireccional: ACE ↔ PCU (Power Control Unit)`,
+            flow: `Bidireccional ↔ (Mando + Feedback)`,
+            isFb: true,
+            summary: `La PCU (Power Control Unit) convierte las señales eléctricas de la ACE en potencia hidráulica para mover las superficies aerodinámicas.`,
+            bullets: [
+              `<strong>Definición literal de examen:</strong> "La <strong>PCU</strong> traduce las órdenes de la FCC (en este caso a través de la ACE) en movimiento físico de los actuadores."`,
+              `<strong>Bidireccionalidad:</strong> Además de recibir la señal de mando de la servoválvula, la PCU devuelve señal de realimentación hacia la ACE.`
+            ]
+          },
+          {
+            id: `ace-7`,
+            num: `07`,
+            cat: `fb`,
+            x: 915, y: 667,
+            title: `Bucle completo de Feedback: PCU → Sensores → ACE → A629`,
+            flow: `Realimentación Integral ↔`,
+            isFb: true,
+            summary: `Trayectoria cerrada completa que garantiza al piloto y a los PFCs que la orden de control se ha materializado físicamente en la superficie.`,
+            bullets: [
+              `1. La PCU mueve la superficie de control.`,
+              `2. Los sensores de posición miden el movimiento real y lo envían a la ACE.`,
+              `3. La ACE contrasta el error y reenvía la confirmación por los buses bidireccionales <strong>ARINC 629</strong> hacia los PFCs y displays de cabina.`
+            ]
+          }
+        ]
+      },
+
+      ef: {
+        name: `Eurofighter Typhoon — FCS (4 FCCs + CCDL)`,
+        statusText: `ESQUEMA 03: EUROFIGHTER TYPHOON FCS · 10 PUNTOS DE EXAMEN SOBRE BLOQUES Y FLECHAS`,
+        hotspots: [
+          {
+            id: `ef-1`,
+            num: `01`,
+            cat: `id`,
+            x: 700, y: 120,
+            title: `Identificación: Eurofighter Typhoon (4 FCCs idénticos)`,
+            flow: `Identificación y Redundancia`,
+            isFb: false,
+            summary: `La presencia de 4 computadores FCC idénticos en hardware y software (2 a la izquierda y 2 a la derecha) con enlace CCDL identifica al Eurofighter Typhoon.`,
+            bullets: [
+              `<strong>Distribución física:</strong> <strong>4 FCCs</strong> (2 en el lado izquierdo y 2 en el derecho), idénticos en HW y SW e intercambiables.`,
+              `<strong>Contraste de examen (A-320 vs Eurofighter):</strong> El A-320 usa 7 computadores de 3 tipos por razones de <em>seguridad</em> y capacidad típica; el Eurofighter usa 4 FCCs de <strong>alta capacidad de procesamiento</strong> para <strong>aumentar la maniobrabilidad</strong> (aeronave inestable).`,
+              `<strong>Funciones clave:</strong> Leyes de control, BIT, Procesado Datos Aire, Piloto Automático/Autothrottle y Gestión de Redundancias.`
+            ]
+          },
+          {
+            id: `ef-2`,
+            num: `02`,
+            cat: `core`,
+            x: 785, y: 266,
+            title: `CCDL (Cross-Channel Data Link) entre los 4 FCCs`,
+            flow: `Bidireccional ↔ (Interconexión)`,
+            isFb: true,
+            summary: `Enlace de datos cruzado bidireccional que conecta los 4 FCCs entre sí para lograr la máxima redundancia y sincronización de voto.`,
+            bullets: [
+              `<strong>Función del CCDL:</strong> Permite que los 4 canales comparen sus cálculos de leyes de control, detecten discrepancias y aíslen un canal averiado.`,
+              `Garantiza la <strong>gestión de redundancias</strong> en tiempo real sin pérdida de estabilidad.`,
+              `Es un enlace bidireccional interno de alta velocidad entre los cuatro computadores.`
+            ]
+          },
+          {
+            id: `ef-3`,
+            num: `03`,
+            cat: `bus`,
+            x: 395, y: 225,
+            title: `FCC como Controlador de Bus (IMU, ADTs, SSICA, DECUs)`,
+            flow: `Controlador de Bus ↔`,
+            isFb: true,
+            summary: `Según el temario de examen, una función explícita de cada FCC es actuar como Controlador de Bus (Bus Controller) sobre sensores y unidades de mando/motor.`,
+            bullets: [
+              `<strong>Rol de Bus Controller:</strong> Los FCCs gobiernan el tráfico de los buses dedicados hacia <strong>IMU</strong>, <strong>ADTs</strong>, <strong>SSICA</strong> y <strong>DECUs</strong>.`,
+              `<strong>Preacondicionamiento eléctrico:</strong> Además del bus de datos, el FCC preacondiciona el suministro de energía eléctrica para el <strong>SSICA</strong> y los <strong>ADTs</strong>.`,
+              `Ejecuta funciones <strong>BIT</strong> (Built-In Test) y de mantenimiento sobre estos equipos.`
+            ]
+          },
+          {
+            id: `ef-4`,
+            num: `04`,
+            cat: `in`,
+            x: 306, y: 136,
+            title: `Entrada IMU (Inertial Measurement Unit)`,
+            flow: `Sensor Inercial →/↔ FCC`,
+            isFb: true,
+            summary: `Unidad de medida inercial que proporciona al lazo de control de vuelo las velocidades angulares, aceleraciones lineales y actitud del caza.`,
+            bullets: [
+              `<strong>Misión crítica:</strong> Al ser el Eurofighter aerodinámicamente inestable para ganar maniobrabilidad, los FCCs dependen continuamente de la IMU para estabilizar el avión.`,
+              `Controlada por el bus del FCC con comprobación BIT continua.`
+            ]
+          },
+          {
+            id: `ef-5`,
+            num: `05`,
+            cat: `in`,
+            x: 306, y: 256,
+            title: `Entrada ADTs (Air Data Transducers) + Energía`,
+            flow: `Datos Aire + Preacond. eléctrico`,
+            isFb: true,
+            summary: `Transductores de datos aire encargados de medir presiones estática/dinámica, ángulo de ataque y resbalamiento.`,
+            bullets: [
+              `<strong>Procesado:</strong> Los FCCs realizan el <strong>procesado de Datos Aire</strong> recibido de los ADTs para adaptar las ganancias de las leyes de control.`,
+              `<strong>Detalle clave de examen:</strong> El FCC <strong>preacondiciona el suministro de energía eléctrica</strong> que alimenta a los ADTs.`
+            ]
+          },
+          {
+            id: `ef-6`,
+            num: `06`,
+            cat: `in`,
+            x: 306, y: 392,
+            title: `Entrada SSICA (Mandos de piloto) + Energía`,
+            flow: `Mandos Piloto + Preacond. eléctrico`,
+            isFb: true,
+            summary: `Unidad sensora e interfaz de los mandos de cabina (palanca de control, pedales y comandos del piloto).`,
+            bullets: [
+              `Recoge las demandas de maniobra del piloto y las envía a los 4 FCCs bajo control de bus del propio FCC.`,
+              `<strong>Detalle clave de examen:</strong> Al igual que los ADTs, el suministro eléctrico del <strong>SSICA</strong> está preacondicionado por los FCCs.`
+            ]
+          },
+          {
+            id: `ef-7`,
+            num: `07`,
+            cat: `out`,
+            x: 306, y: 528,
+            title: `DECUs (Digital Engine Control Units) — Motores`,
+            flow: `Bidireccional ↔ (Autothrottle)`,
+            isFb: true,
+            summary: `Unidades de control digital de los motores EJ200, enlazadas bidireccionalmente con los FCCs para gestión propulsiva integrada.`,
+            bullets: [
+              `<strong>Funciones FCC asociadas:</strong> <strong>Control de la palanca de gases</strong> y funciones de <strong>Piloto Automático, incluyendo Autothrottle</strong>.`,
+              `El FCC actúa como Controlador de Bus de las DECUs, enviando consignas de empuje y recibiendo estado real de motor (feedback).`
+            ]
+          },
+          {
+            id: `ef-8`,
+            num: `08`,
+            cat: `bus`,
+            x: 556, y: 505,
+            title: `Flecha bidireccional: FCC como Terminal Remoto (Aviónica / UCS)`,
+            flow: `Bidireccional ↔ (Terminal Remoto)`,
+            isFb: true,
+            summary: `Mientras que con los sensores el FCC es Controlador de Bus, en los buses generales de Aviónica y UCS (Utilities Control System) el FCC opera como Terminal Remoto (RT).`,
+            bullets: [
+              `<strong>Pregunta típica de examen:</strong> Distinguir los dos roles de bus del FCC: <strong>Controlador de Bus</strong> (para ADTs, SSICA, IMU, DECUs) vs <strong>Terminal Remoto</strong> (para buses de <strong>Aviónica</strong> y <strong>UCS</strong>).`,
+              `Permite intercambiar datos bidireccionalmente con displays de cabina, sistemas de armas/misión y registros de mantenimiento/BIT.`
+            ]
+          },
+          {
+            id: `ef-9`,
+            num: `09`,
+            cat: `out`,
+            x: 1332, y: 136,
+            title: `Salidas: Superficies Primarias de Control`,
+            flow: `Actuación Electrohidráulica`,
+            isFb: true,
+            summary: `Conjunto de superficies aerodinámicas gobernadas simultáneamente por las leyes de control de los 4 FCCs para proporcionar alta maniobrabilidad.`,
+            bullets: [
+              `<strong>Superficies típicas de examen:</strong> <strong>Canards (Foreplanes)</strong>, <strong>Flaperones</strong> (internos/externos), <strong>Slats</strong> de borde de ataque y <strong>Rudder</strong> (timón de dirección).`,
+              `Actuadas mediante servoactuadores electrohidráulicos cuádruples que suman/votan las señales de los 4 FCCs.`
+            ]
+          },
+          {
+            id: `ef-10`,
+            num: `10`,
+            cat: `fb`,
+            x: 1005, y: 310,
+            title: `Flechas bidireccionales: FCCs ↔ Actuadores de Superficies`,
+            flow: `Bidireccional ↔ (Feedback continuo)`,
+            isFb: true,
+            summary: `Realimentación continua de posición y estado hidráulico desde cada actuador de superficie (Canards, Flaperones, Slats, Rudder) hacia los 4 FCCs.`,
+            bullets: [
+              `<strong>Qué escribir en el examen:</strong> Las flechas bidireccionales representan el <strong>lazo cerrado de feedback</strong> para confirmar la deflexión real de la superficie.`,
+              `Al tratarse de un caza inestable, la realimentación instantánea y las funciones <strong>BIT</strong> permiten corregir perturbaciones y aislar fallos de actuador en milisegundos.`
+            ]
+          }
+        ]
+      }
+    };
+
+    // =========================================================================
+    // APP STATE & PERSISTENCE
+    // =========================================================================
+    let currentArch = `b777`;
+    let currentHotspotId = `b777-1`;
+    let currentCategory = `all`;
+    let showAnnotations = true;
+    let showGrid = true;
+    let checkedState = [false, false, false, false, false, false];
+    let visitedHotspots = {};
+
+    // Zoom & Pan state in SVG viewBox space (1400 x 790)
+    let zoomScale = 1;
+    let panX = 0;
+    let panY = 0;
+    let isPanning = false;
+    let panStartClientX = 0;
+    let panStartClientY = 0;
+    let panOriginX = 0;
+    let panOriginY = 0;
+
+    async function persistState() {
+      if (!window.notebookAppApi || typeof window.notebookAppApi.setAppState !== `function`) return;
+      try {
+        await window.notebookAppApi.setAppState({
+          currentArch,
+          currentHotspotId,
+          currentCategory,
+          showAnnotations,
+          showGrid,
+          checkedState,
+          visitedHotspots
+        });
+      } catch (err) {
+        // Ignore persistence errors silently in non-hosted preview
+      }
+    }
+
+    async function loadInitialState() {
+      if (!window.notebookAppApi || typeof window.notebookAppApi.getAppState !== `function`) return;
+      try {
+        const saved = await window.notebookAppApi.getAppState();
+        if (saved && typeof saved === `object`) {
+          if (saved.currentArch && ARCHITECTURES[saved.currentArch]) currentArch = saved.currentArch;
+          if (saved.currentHotspotId) currentHotspotId = saved.currentHotspotId;
+          if (saved.currentCategory) currentCategory = saved.currentCategory;
+          if (typeof saved.showAnnotations === `boolean`) showAnnotations = saved.showAnnotations;
+          if (typeof saved.showGrid === `boolean`) showGrid = saved.showGrid;
+          if (Array.isArray(saved.checkedState) && saved.checkedState.length === 6) {
+            checkedState = saved.checkedState;
+          }
+          if (saved.visitedHotspots && typeof saved.visitedHotspots === `object`) {
+            visitedHotspots = saved.visitedHotspots;
+          }
+        }
+      } catch (err) {
+        // Ignore load errors
+      }
+    }
+
+    // =========================================================================
+    // SVG SCHEMATIC BUILDERS (PURE VECTOR ON WHITE)
+    // =========================================================================
+    function buildB777Svg() {
+      return `
+        <!-- Title Header inside SVG -->
+        <text x="45" y="42" class="svg-title">ESQUEMA 01 // BOEING 777 — PRIMARY FLIGHT CONTROL SYSTEM (PFCS)</text>
+        <text x="45" y="62" class="svg-subtitle">IDENTIFICACIÓN: BUSES ARINC 629 (L / C / R) · TRIPLE REDUNDANCIA DE COMPUTADORES PFC</text>
+
+        <!-- Zone Containers -->
+        <rect x="35" y="88" width="295" height="660" class="svg-zone-box" />
+        <text x="48" y="108" class="svg-zone-label">ENTRADAS Y SENSORES / CABINA</text>
+
+        <rect x="425" y="88" width="550" height="162" class="svg-zone-box" />
+        <text x="438" y="108" class="svg-zone-label">NÚCLEO DE COMPUTADORES (TRIPLE REDUNDANCIA)</text>
+
+        <rect x="1065" y="88" width="295" height="660" class="svg-zone-box" />
+        <text x="1078" y="108" class="svg-zone-label">SALIDAS, ACTUADORES Y PILOTO AUTO.</text>
+
+        <!-- LEFT COLUMN: INPUTS / SENSORS -->
+        <g class="hotspot-node" data-hid="b777-4" onclick="selectHotspot('b777-4')" tabindex="0">
+          <rect x="52" y="122" width="255" height="118" class="svg-block svg-block-in" />
+          <text x="66" y="145" class="svg-block-title">ADIRU (×3 unidades indep.)</text>
+          <text x="66" y="163" class="svg-block-sub">Air Data Inertial Reference Unit</text>
+          <rect x="66" y="173" width="108" height="54" class="svg-subchip" />
+          <text x="74" y="191" class="svg-block-mono">ADR (Datos Aire)</text>
+          <text x="74" y="207" class="svg-block-sub">Mach, V, AoA, Alt</text>
+          <rect x="184" y="173" width="110" height="54" class="svg-subchip" />
+          <text x="192" y="191" class="svg-block-mono">IR (Inercial Láser)</text>
+          <text x="192" y="207" class="svg-block-sub">Rumbo, Actitud, a</text>
+        </g>
+
+        <g class="hotspot-node" data-hid="b777-5" onclick="selectHotspot('b777-5')" tabindex="0">
+          <rect x="52" y="256" width="255" height="72" class="svg-block svg-block-in" />
+          <text x="66" y="280" class="svg-block-title">SAHRU</text>
+          <text x="66" y="298" class="svg-block-sub">Standby Attitude &amp; Heading Ref. Unit</text>
+          <text x="66" y="315" class="svg-block-mono">Referencia secundaria de reserva</text>
+
+          <rect x="52" y="344" width="255" height="72" class="svg-block svg-block-in" />
+          <text x="66" y="368" class="svg-block-title">ADMs</text>
+          <text x="66" y="386" class="svg-block-sub">Air Data Modules (Sondas → Digital)</text>
+          <text x="66" y="403" class="svg-block-mono">Presión estática y dinámica</text>
+        </g>
+
+        <g class="hotspot-node" data-hid="b777-6" onclick="selectHotspot('b777-6')" tabindex="0">
+          <rect x="52" y="434" width="255" height="82" class="svg-block svg-block-id" />
+          <text x="66" y="458" class="svg-block-title">CDU</text>
+          <text x="66" y="476" class="svg-block-sub">Control Display Unit (Cabina)</text>
+          <text x="66" y="496" class="svg-block-mono">Órdenes piloto + Visualización estado</text>
+
+          <rect x="52" y="532" width="255" height="92" class="svg-block svg-block-id" />
+          <text x="66" y="556" class="svg-block-title">AIMS</text>
+          <text x="66" y="574" class="svg-block-sub">Airplane Information Mgmt. System</text>
+          <text x="66" y="594" class="svg-block-mono">Displays EFIS / EICAS + Aviónica</text>
+          <text x="66" y="610" class="svg-block-sub">Recibe feedback de superficies/BIT</text>
+        </g>
+
+        <g class="hotspot-node" data-hid="b777-7" onclick="selectHotspot('b777-7')" tabindex="0">
+          <rect x="52" y="640" width="255" height="88" class="svg-block svg-block-neutral" />
+          <text x="66" y="665" class="svg-block-title">Mandos de Cabina &amp; Sensores</text>
+          <text x="66" y="684" class="svg-block-sub">Palanca, pedales, trim (Inceptors)</text>
+          <text x="66" y="704" class="svg-block-mono">Señal de mando directo a ACE/PFC</text>
+        </g>
+
+        <!-- CENTER TOP: 3 PFCs -->
+        <g class="hotspot-node" data-hid="b777-2" onclick="selectHotspot('b777-2')" tabindex="0">
+          <rect x="445" y="122" width="155" height="106" class="svg-block svg-block-core" />
+          <text x="522" y="148" text-anchor="middle" class="svg-block-title">PFC — LEFT (L)</text>
+          <text x="522" y="168" text-anchor="middle" class="svg-block-sub">Primary Flight Computer</text>
+          <text x="522" y="188" text-anchor="middle" class="svg-block-mono">Leyes de Control</text>
+          <text x="522" y="206" text-anchor="middle" class="svg-block-mono">Canal Izquierdo</text>
+
+          <rect x="622" y="122" width="155" height="106" class="svg-block svg-block-core" />
+          <text x="700" y="148" text-anchor="middle" class="svg-block-title">PFC — CENTER (C)</text>
+          <text x="700" y="168" text-anchor="middle" class="svg-block-sub">Primary Flight Computer</text>
+          <text x="700" y="188" text-anchor="middle" class="svg-block-mono">Leyes de Control</text>
+          <text x="700" y="206" text-anchor="middle" class="svg-block-mono">Canal Central</text>
+
+          <rect x="800" y="122" width="155" height="106" class="svg-block svg-block-core" />
+          <text x="877" y="148" text-anchor="middle" class="svg-block-title">PFC — RIGHT (R)</text>
+          <text x="877" y="168" text-anchor="middle" class="svg-block-sub">Primary Flight Computer</text>
+          <text x="877" y="188" text-anchor="middle" class="svg-block-mono">Leyes de Control</text>
+          <text x="877" y="206" text-anchor="middle" class="svg-block-mono">Canal Derecho</text>
+
+          <!-- Inter-PFC voting arrows -->
+          <line x1="602" y1="175" x2="620" y2="175" class="svg-wire-fb" marker-start="url(#arrow-fb-end)" marker-end="url(#arrow-fb-end)" />
+          <line x1="779" y1="175" x2="798" y2="175" class="svg-wire-fb" marker-start="url(#arrow-fb-end)" marker-end="url(#arrow-fb-end)" />
+        </g>
+
+        <!-- CENTER TRUNK: 3 ARINC 629 BUSES -->
+        <g class="hotspot-node" data-hid="b777-3" onclick="selectHotspot('b777-3')" tabindex="0">
+          <rect x="372" y="286" width="656" height="146" class="svg-block svg-block-id" style="fill: var(--background);" />
+          <text x="386" y="304" class="svg-wire-label-bus">BUSES DE DATOS SERIE ARINC 629 (FIBRA ÓPTICA · 2 Mbps · CSMA/CA · MANCHESTER II · 120 TERM.)</text>
+
+          <!-- 3 Rails -->
+          <line x1="386" y1="325" x2="1014" y2="325" class="svg-bus-rail" />
+          <text x="386" y="319" class="svg-block-mono">A629 — LEFT (L)</text>
+
+          <line x1="386" y1="368" x2="1014" y2="368" class="svg-bus-rail" />
+          <text x="386" y="362" class="svg-block-mono">A629 — CENTER (C)</text>
+
+          <line x1="386" y1="411" x2="1014" y2="411" class="svg-bus-rail" />
+          <text x="386" y="405" class="svg-block-mono">A629 — RIGHT (R)</text>
+
+          <!-- Couplers on rails -->
+          <rect x="515" y="320" width="14" height="10" class="svg-coupler" />
+          <rect x="693" y="363" width="14" height="10" class="svg-coupler" />
+          <rect x="870" y="406" width="14" height="10" class="svg-coupler" />
+          <rect x="975" y="320" width="12" height="10" class="svg-coupler" />
+          <rect x="975" y="363" width="12" height="10" class="svg-coupler" />
+          <rect x="975" y="406" width="12" height="10" class="svg-coupler" />
+        </g>
+
+        <!-- PFC <-> ARINC 629 Bidirectional Connections -->
+        <g class="hotspot-node" data-hid="b777-2" onclick="selectHotspot('b777-2')" tabindex="0">
+          <line x1="522" y1="232" x2="522" y2="318" class="svg-wire-fb" marker-start="url(#arrow-fb-end)" marker-end="url(#arrow-fb-end)" />
+          <line x1="700" y1="232" x2="700" y2="361" class="svg-wire-fb" marker-start="url(#arrow-fb-end)" marker-end="url(#arrow-fb-end)" />
+          <line x1="877" y1="232" x2="877" y2="404" class="svg-wire-fb" marker-start="url(#arrow-fb-end)" marker-end="url(#arrow-fb-end)" />
+        </g>
+
+        <!-- INPUTS -> ARINC 629 ARROWS -->
+        <g class="hotspot-node" data-hid="b777-7" onclick="selectHotspot('b777-7')" tabindex="0">
+          <!-- ADIRU -> A629 (Unidirectional) -->
+          <path d="M 307 180 L 348 180 L 348 325 L 382 325" class="svg-wire-uni" marker-end="url(#arrow-uni-end)" />
+          <!-- SAHRU -> A629 (Unidirectional) -->
+          <path d="M 307 292 L 348 292 L 348 345 L 382 345" class="svg-wire-uni" marker-end="url(#arrow-uni-end)" />
+          <!-- ADMs -> A629 (Unidirectional) -->
+          <path d="M 307 380 L 382 380" class="svg-wire-uni" marker-end="url(#arrow-uni-end)" />
+          <!-- Mandos -> A629 (Unidirectional) -->
+          <path d="M 307 684 L 360 684 L 360 411 L 382 411" class="svg-wire-uni" marker-end="url(#arrow-uni-end)" />
+        </g>
+
+        <!-- CDU & AIMS <-> ARINC 629 (Bidirectional Feedback) -->
+        <g class="hotspot-node" data-hid="b777-6" onclick="selectHotspot('b777-6')" tabindex="0">
+          <path d="M 311 475 L 342 475 L 342 392 L 382 392" class="svg-wire-fb" marker-start="url(#arrow-fb-end)" marker-end="url(#arrow-fb-end)" />
+          <path d="M 311 578 L 352 578 L 352 405 L 382 405" class="svg-wire-fb" marker-start="url(#arrow-fb-end)" marker-end="url(#arrow-fb-end)" />
+          <text x="315" y="510" class="svg-wire-label-fb">↔ FEEDBACK CABINA</text>
+        </g>
+
+        <!-- RIGHT COLUMN: OUTPUTS & ACTUATORS -->
+        <g class="hotspot-node" data-hid="b777-10" onclick="selectHotspot('b777-10')" tabindex="0">
+          <rect x="1082" y="122" width="260" height="96" class="svg-block svg-block-out" />
+          <text x="1096" y="146" class="svg-block-title">AFDCs (L / C / R)</text>
+          <text x="1096" y="165" class="svg-block-sub">Autopilot Flight Director Computers</text>
+          <text x="1096" y="185" class="svg-block-mono">Piloto Automático + Director Vuelo</text>
+          <text x="1096" y="203" class="svg-block-sub">Enlace bidireccional ↔ con A629</text>
+        </g>
+
+        <g class="hotspot-node" data-hid="b777-8" onclick="selectHotspot('b777-8')" tabindex="0">
+          <rect x="1082" y="242" width="260" height="145" class="svg-block svg-block-out" />
+          <text x="1096" y="266" class="svg-block-title">ACEs (L1, L2, C, R)</text>
+          <text x="1096" y="285" class="svg-block-sub">Actuator Control Electronics</text>
+          <text x="1096" y="306" class="svg-block-mono">Digital (A629) → Analógico (PCU)</text>
+          <rect x="1096" y="320" width="232" height="52" class="svg-subchip" />
+          <text x="1106" y="339" class="svg-block-mono">Gobierna PCUs y Solenoid Valves</text>
+          <text x="1106" y="357" class="svg-block-sub">Recibe 28V DC + Sensores LVDT</text>
+        </g>
+
+        <g class="hotspot-node" data-hid="b777-11" onclick="selectHotspot('b777-11')" tabindex="0">
+          <rect x="1082" y="454" width="260" height="122" class="svg-block svg-block-neutral" />
+          <text x="1096" y="478" class="svg-block-title">PCUs &amp; Superficies Primarias</text>
+          <text x="1096" y="497" class="svg-block-sub">Power Control Units (Hidráulicas)</text>
+          <text x="1096" y="518" class="svg-block-mono">Slats · Flaperones · Rudder</text>
+          <text x="1096" y="536" class="svg-block-mono">Elevadores · Spoilers</text>
+          <text x="1096" y="556" class="svg-block-sub">Realimentan posición real a la ACE</text>
+        </g>
+
+        <g class="hotspot-node" data-hid="b777-10" onclick="selectHotspot('b777-10')" tabindex="0">
+          <rect x="1082" y="606" width="260" height="114" class="svg-block svg-block-out" />
+          <text x="1096" y="630" class="svg-block-title">FSEUs</text>
+          <text x="1096" y="649" class="svg-block-sub">Flap / Slat Electronics Units</text>
+          <text x="1096" y="670" class="svg-block-mono">Superficies secundarias (Flaps/Slats)</text>
+          <text x="1096" y="690" class="svg-block-sub">Confirmación bidireccional ↔ a PFCs</text>
+        </g>
+
+        <!-- ARINC 629 <-> OUTPUTS BIDIRECTIONAL ARROWS -->
+        <g class="hotspot-node" data-hid="b777-9" onclick="selectHotspot('b777-9')" tabindex="0">
+          <!-- A629 <-> AFDC -->
+          <path d="M 1018 325 L 1044 325 L 1044 170 L 1078 170" class="svg-wire-fb" marker-start="url(#arrow-fb-end)" marker-end="url(#arrow-fb-end)" />
+          <!-- A629 <-> ACE -->
+          <path d="M 1018 368 L 1078 368" class="svg-wire-fb" marker-start="url(#arrow-fb-end)" marker-end="url(#arrow-fb-end)" />
+          <!-- A629 <-> FSEU -->
+          <path d="M 1018 411 L 1044 411 L 1044 662 L 1078 662" class="svg-wire-fb" marker-start="url(#arrow-fb-end)" marker-end="url(#arrow-fb-end)" />
+        </g>
+
+        <!-- ACE <-> PCU/Superficies Bidirectional Loop -->
+        <g class="hotspot-node" data-hid="b777-11" onclick="selectHotspot('b777-11')" tabindex="0">
+          <line x1="1212" y1="391" x2="1212" y2="450" class="svg-wire-fb" marker-start="url(#arrow-fb-end)" marker-end="url(#arrow-fb-end)" />
+        </g>
+
+        <!-- CENTER BOTTOM EXAM REFERENCE BOX -->
+        <g class="hotspot-node" data-hid="b777-3" onclick="selectHotspot('b777-3')" tabindex="0">
+          <rect x="425" y="476" width="550" height="252" class="svg-block svg-block-neutral" />
+          <text x="442" y="502" class="svg-block-title">Resumen de Examen: Bus ARINC 629 (Palabra de 20 bits)</text>
+          <text x="442" y="522" class="svg-block-sub">Sin controlador de bus · Acceso aleatorio CSMA/CA · Protocolos BP y CP · Manchester II</text>
+
+          <!-- Bit Frame Diagram -->
+          <rect x="442" y="540" width="95" height="44" class="svg-subchip" style="fill: var(--tint-purple);" />
+          <text x="489" y="560" text-anchor="middle" class="svg-block-mono">3 BITS</text>
+          <text x="489" y="575" text-anchor="middle" class="svg-block-sub">Sincronización</text>
+
+          <rect x="537" y="540" width="320" height="44" class="svg-subchip" style="fill: var(--tint-blue);" />
+          <text x="697" y="560" text-anchor="middle" class="svg-block-mono">16 BITS DE DATOS</text>
+          <text x="697" y="575" text-anchor="middle" class="svg-block-sub">Mensajes de 31 a 256 palabras</text>
+
+          <rect x="857" y="540" width="98" height="44" class="svg-subchip" style="fill: var(--tint-amber);" />
+          <text x="906" y="560" text-anchor="middle" class="svg-block-mono">1 BIT</text>
+          <text x="906" y="575" text-anchor="middle" class="svg-block-sub">Paridad</text>
+
+          <text x="442" y="614" class="svg-block-mono">• Hasta 120 terminales (nivel local de usuario + nivel global de bus).</text>
+          <text x="442" y="635" class="svg-block-mono">• Transmisión por fibra óptica a 2 Mbps mediante 2 pares de acopladores.</text>
+          <text x="442" y="656" class="svg-block-mono">• Flechas ↔ = Realimentación (feedback) para confirmar acción y BIT.</text>
+          <text x="442" y="677" class="svg-block-mono">• Flechas → = Flujo unidireccional de sensores puros o alimentación.</text>
+          <text x="442" y="706" class="svg-wire-label-bus">→ Ver también Esquema 02 para el detalle completo del lazo ACE ↔ PCU</text>
+        </g>
+
+        <!-- ANNOTATIONS LAYER (TOGGLEABLE) -->
+        <g id="svg-annotations-layer">
+          <g transform="translate(465, 250)">
+            <rect x="0" y="0" width="205" height="22" class="svg-callout-box" />
+            <text x="8" y="15" class="svg-callout-text">L/C/R: TRIPLE REDUNDANCIA</text>
+          </g>
+          <g transform="translate(970, 260)">
+            <rect x="0" y="0" width="145" height="22" class="svg-callout-box" />
+            <text x="8" y="15" class="svg-callout-text">CONFIRMA ACCIÓN ↔</text>
+          </g>
+          <g transform="translate(1235, 412)">
+            <rect x="0" y="0" width="148" height="22" class="svg-callout-box" />
+            <text x="8" y="15" class="svg-callout-text">LAZO CERRADO LVDT ↔</text>
+          </g>
+          <g transform="translate(145, 232)">
+            <rect x="0" y="0" width="150" height="22" class="svg-callout-box" />
+            <text x="8" y="15" class="svg-callout-text">FLUJO ENTRADA PURO →</text>
+          </g>
+        </g>
+      `;
+    }
+
+    function buildAceSvg() {
+      return `
+        <!-- Title Header inside SVG -->
+        <text x="45" y="42" class="svg-title">ESQUEMA 02 // BOEING 777 — LAZO CERRADO ACE – PCU (DETALLE DE EXAMEN)</text>
+        <text x="45" y="62" class="svg-subtitle">ENTRADAS (ARINC 629, 28V DC, SENSORES) → NÚCLEO ACE → SALIDAS (SOLENOID VALVE, PCU) + FEEDBACK</text>
+
+        <!-- Zone Boxes -->
+        <rect x="45" y="95" width="330" height="515" class="svg-zone-box" />
+        <text x="60" y="116" class="svg-zone-label">ENTRADAS A LA ACE</text>
+
+        <rect x="495" y="140" width="390" height="390" class="svg-zone-box" />
+        <text x="510" y="162" class="svg-zone-label">NÚCLEO DE CONTROL DE ACTUACIÓN</text>
+
+        <rect x="1005" y="95" width="350" height="515" class="svg-zone-box" />
+        <text x="1020" y="116" class="svg-zone-label">SALIDAS Y ACTUACIÓN HIDRÁULICA</text>
+
+        <!-- LEFT: 3 INPUTS -->
+        <g class="hotspot-node" data-hid="ace-2" onclick="selectHotspot('ace-2')" tabindex="0">
+          <rect x="65" y="135" width="290" height="110" class="svg-block svg-block-id" />
+          <text x="80" y="162" class="svg-block-title">Buses ARINC 629 (PFCs L/C/R)</text>
+          <text x="80" y="182" class="svg-block-sub">Órdenes digitales de leyes de control</text>
+          <text x="80" y="203" class="svg-block-mono">2 Mbps fibra · 20 bits · CSMA/CA</text>
+          <text x="80" y="222" class="svg-block-mono">Bidireccional ↔ (retorna feedback)</text>
+        </g>
+
+        <g class="hotspot-node" data-hid="ace-3" onclick="selectHotspot('ace-3')" tabindex="0">
+          <rect x="65" y="302" width="290" height="100" class="svg-block svg-block-power" />
+          <text x="80" y="330" class="svg-block-title">Alimentación 28 V DC</text>
+          <text x="80" y="350" class="svg-block-sub">Suministro eléctrico de corriente continua</text>
+          <text x="80" y="372" class="svg-block-mono">Entrada unidireccional pura (→)</text>
+        </g>
+
+        <g class="hotspot-node" data-hid="ace-4" onclick="selectHotspot('ace-4')" tabindex="0">
+          <rect x="65" y="468" width="290" height="115" class="svg-block svg-block-in" />
+          <text x="80" y="495" class="svg-block-title">Sensores de Posición (LVDT)</text>
+          <text x="80" y="515" class="svg-block-sub">Transductores de posición de actuador/mando</text>
+          <text x="80" y="537" class="svg-block-mono">Miden desplazamiento físico real</text>
+          <text x="80" y="556" class="svg-block-mono">Cierran el lazo de control local</text>
+        </g>
+
+        <!-- CENTER: ACE NUCLEUS -->
+        <g class="hotspot-node" data-hid="ace-1" onclick="selectHotspot('ace-1')" tabindex="0">
+          <rect x="520" y="180" width="340" height="325" class="svg-block svg-block-core" />
+          <text x="690" y="222" text-anchor="middle" class="svg-block-title" style="font-size: 20px;">ACE</text>
+          <text x="690" y="246" text-anchor="middle" class="svg-block-sub" style="font-size: 13px;">Actuator Control Electronics</text>
+
+          <rect x="546" y="272" width="288" height="62" class="svg-subchip" />
+          <text x="690" y="295" text-anchor="middle" class="svg-block-mono">1. Interfaz ARINC 629 ↔ Analógico</text>
+          <text x="690" y="314" text-anchor="middle" class="svg-block-sub">Decodifica órdenes de las 3 PFCs</text>
+
+          <rect x="546" y="348" width="288" height="62" class="svg-subchip" />
+          <text x="690" y="371" text-anchor="middle" class="svg-block-mono">2. Lazo de Comparación Servo</text>
+          <text x="690" y="390" text-anchor="middle" class="svg-block-sub">Compara Consigna vs Posición Real</text>
+
+          <rect x="546" y="424" width="288" height="60" class="svg-subchip" />
+          <text x="690" y="447" text-anchor="middle" class="svg-block-mono">3. Feedback y Monitorización BIT</text>
+          <text x="690" y="466" text-anchor="middle" class="svg-block-sub">Confirma acción por bus A629</text>
+        </g>
+
+        <!-- RIGHT: OUTPUTS (SOLENOID VALVE + PCU + SUPERFICIE) -->
+        <g class="hotspot-node" data-hid="ace-5" onclick="selectHotspot('ace-5')" tabindex="0">
+          <rect x="1025" y="165" width="310" height="122" class="svg-block svg-block-out" />
+          <text x="1042" y="195" class="svg-block-title">Solenoid Valve</text>
+          <text x="1042" y="215" class="svg-block-sub">Válvula Solenoide de modo / armado</text>
+          <text x="1042" y="238" class="svg-block-mono">Habilita o bloquea presión hidráulica</text>
+          <text x="1042" y="258" class="svg-block-mono">Con feedback de estado ↔ hacia ACE</text>
+        </g>
+
+        <g class="hotspot-node" data-hid="ace-6" onclick="selectHotspot('ace-6')" tabindex="0">
+          <rect x="1025" y="355" width="310" height="145" class="svg-block svg-block-out" />
+          <text x="1042" y="385" class="svg-block-title">PCU (Power Control Unit)</text>
+          <text x="1042" y="405" class="svg-block-sub">Unidad de Control de Potencia Hidráulica</text>
+          <text x="1042" y="428" class="svg-block-mono">Traduce órdenes de la ACE/FCC en</text>
+          <text x="1042" y="446" class="svg-block-mono">movimiento de los actuadores</text>
+          <text x="1042" y="468" class="svg-block-mono">Con feedback directo ↔ hacia ACE</text>
+        </g>
+
+        <!-- SURFACE / ACTUATOR BLOCK AT BOTTOM RIGHT -->
+        <g class="hotspot-node" data-hid="ace-7" onclick="selectHotspot('ace-7')" tabindex="0">
+          <rect x="1025" y="538" width="310" height="60" class="svg-block svg-block-neutral" />
+          <text x="1180" y="564" text-anchor="middle" class="svg-block-title">Superficie Aerodinámica</text>
+          <text x="1180" y="583" text-anchor="middle" class="svg-block-sub">Deflexión real (Elevador / Flaperón / Rudder)</text>
+        </g>
+
+        <!-- ARROWS BETWEEN BLOCKS -->
+        <!-- ARINC 629 <-> ACE -->
+        <g class="hotspot-node" data-hid="ace-2" onclick="selectHotspot('ace-2')" tabindex="0">
+          <line x1="360" y1="190" x2="514" y2="190" class="svg-wire-fb" marker-start="url(#arrow-fb-end)" marker-end="url(#arrow-fb-end)" />
+          <text x="437" y="178" text-anchor="middle" class="svg-wire-label-fb">A629 ↔ FEEDBACK</text>
+        </g>
+
+        <!-- 28V DC -> ACE -->
+        <g class="hotspot-node" data-hid="ace-3" onclick="selectHotspot('ace-3')" tabindex="0">
+          <line x1="358" y1="352" x2="514" y2="352" class="svg-wire-pwr" marker-end="url(#arrow-pwr-end)" />
+          <text x="437" y="342" text-anchor="middle" class="svg-wire-label">28V DC →</text>
+        </g>
+
+        <!-- Sensores -> ACE -->
+        <g class="hotspot-node" data-hid="ace-4" onclick="selectHotspot('ace-4')" tabindex="0">
+          <path d="M 358 518 L 438 518 L 438 460 L 514 460" class="svg-wire-uni" marker-end="url(#arrow-uni-end)" />
+          <text x="438" y="505" text-anchor="middle" class="svg-wire-label">POSICIÓN →</text>
+        </g>
+
+        <!-- ACE <-> Solenoid Valve -->
+        <g class="hotspot-node" data-hid="ace-5" onclick="selectHotspot('ace-5')" tabindex="0">
+          <line x1="866" y1="226" x2="1019" y2="226" class="svg-wire-fb" marker-start="url(#arrow-fb-end)" marker-end="url(#arrow-fb-end)" />
+          <text x="942" y="214" text-anchor="middle" class="svg-wire-label-fb">MANDO + FB ↔</text>
+        </g>
+
+        <!-- ACE <-> PCU -->
+        <g class="hotspot-node" data-hid="ace-6" onclick="selectHotspot('ace-6')" tabindex="0">
+          <line x1="866" y1="425" x2="1019" y2="425" class="svg-wire-fb" marker-start="url(#arrow-fb-end)" marker-end="url(#arrow-fb-end)" />
+          <text x="942" y="413" text-anchor="middle" class="svg-wire-label-fb">ORDEN + FB ↔</text>
+        </g>
+
+        <!-- PCU -> Surface -->
+        <line x1="1180" y1="502" x2="1180" y2="534" class="svg-wire-uni" marker-end="url(#arrow-uni-end)" />
+
+        <!-- BOTTOM CLOSED FEEDBACK LOOP: Surface -> Sensores -->
+        <g class="hotspot-node" data-hid="ace-7" onclick="selectHotspot('ace-7')" tabindex="0">
+          <path d="M 1180 600 L 1180 668 L 210 668 L 210 589" class="svg-wire-fb" marker-end="url(#arrow-fb-end)" />
+          <rect x="465" y="646" width="450" height="42" class="svg-block" style="fill: var(--tint-green); stroke: var(--tertiary);" />
+          <text x="690" y="665" text-anchor="middle" class="svg-wire-label-fb" style="font-size: 11px;">CIERRE DEL LAZO DE REALIMENTACIÓN (FEEDBACK)</text>
+          <text x="690" y="681" text-anchor="middle" class="svg-block-sub">Superficie → Sensores de Posición → ACE → Bus ARINC 629 → PFCs (Confirma la acción)</text>
+        </g>
+
+        <!-- ANNOTATIONS LAYER -->
+        <g id="svg-annotations-layer">
+          <g transform="translate(520, 108)">
+            <rect x="0" y="0" width="340" height="24" class="svg-callout-box" />
+            <text x="10" y="16" class="svg-callout-text">EXAMEN: TODO EL LAZO TIENE FEEDBACK HACIA A629</text>
+          </g>
+          <g transform="translate(1035, 305)">
+            <rect x="0" y="0" width="290" height="22" class="svg-callout-box" />
+            <text x="8" y="15" class="svg-callout-text">HIDRÁULICO + CONFIRMACIÓN ELÉCTRICA</text>
+          </g>
+        </g>
+      `;
+    }
+
+    function buildEurofighterSvg() {
+      return `
+        <!-- Title Header inside SVG -->
+        <text x="45" y="42" class="svg-title">ESQUEMA 03 // EUROFIGHTER TYPHOON — FLIGHT CONTROL SYSTEM (FCS)</text>
+        <text x="45" y="62" class="svg-subtitle">IDENTIFICACIÓN: 4 FCCs IDÉNTICOS (HW/SW) + CCDL · ALTA MANIOBRABILIDAD (AERONAVE INESTABLE)</text>
+
+        <!-- Zone Containers -->
+        <rect x="35" y="88" width="300" height="585" class="svg-zone-box" />
+        <text x="48" y="108" class="svg-zone-label">ENTRADAS, SENSORES Y MOTORES</text>
+
+        <rect x="435" y="88" width="530" height="395" class="svg-zone-box" />
+        <text x="450" y="108" class="svg-zone-label">NÚCLEO CUÁDRUPLE (2 IZQ + 2 DER) + CCDL</text>
+
+        <rect x="1055" y="88" width="305" height="585" class="svg-zone-box" />
+        <text x="1068" y="108" class="svg-zone-label">ACTUADORES Y SUPERFICIES PRIMARIAS</text>
+
+        <!-- LEFT COLUMN: IMU, ADTs, SSICA, DECUs -->
+        <g class="hotspot-node" data-hid="ef-4" onclick="selectHotspot('ef-4')" tabindex="0">
+          <rect x="52" y="124" width="266" height="98" class="svg-block svg-block-in" />
+          <text x="66" y="149" class="svg-block-title">IMU</text>
+          <text x="66" y="168" class="svg-block-sub">Inertial Measurement Unit</text>
+          <text x="66" y="188" class="svg-block-mono">Actitud, vel. angulares, acelerac.</text>
+          <text x="66" y="206" class="svg-block-sub">Esencial para estabilizar caza inestable</text>
+        </g>
+
+        <g class="hotspot-node" data-hid="ef-5" onclick="selectHotspot('ef-5')" tabindex="0">
+          <rect x="52" y="244" width="266" height="114" class="svg-block svg-block-in" />
+          <text x="66" y="269" class="svg-block-title">ADTs</text>
+          <text x="66" y="288" class="svg-block-sub">Air Data Transducers (Datos Aire)</text>
+          <text x="66" y="309" class="svg-block-mono">Presión, Mach, AoA, resbalamiento</text>
+          <text x="66" y="332" class="svg-block-mono" style="fill: var(--warning);">⚡ Aliment. preacondicionada por FCC</text>
+        </g>
+
+        <g class="hotspot-node" data-hid="ef-6" onclick="selectHotspot('ef-6')" tabindex="0">
+          <rect x="52" y="380" width="266" height="114" class="svg-block svg-block-in" />
+          <text x="66" y="405" class="svg-block-title">SSICA</text>
+          <text x="66" y="424" class="svg-block-sub">Mandos de Cabina / Stick &amp; Pedals</text>
+          <text x="66" y="445" class="svg-block-mono">Órdenes del piloto (palanca/pedales)</text>
+          <text x="66" y="468" class="svg-block-mono" style="fill: var(--warning);">⚡ Aliment. preacondicionada por FCC</text>
+        </g>
+
+        <g class="hotspot-node" data-hid="ef-7" onclick="selectHotspot('ef-7')" tabindex="0">
+          <rect x="52" y="516" width="266" height="126" class="svg-block svg-block-out" />
+          <text x="66" y="542" class="svg-block-title">DECUs (Motores EJ200)</text>
+          <text x="66" y="561" class="svg-block-sub">Digital Engine Control Units</text>
+          <text x="66" y="582" class="svg-block-mono">Control palanca de gases</text>
+          <text x="66" y="601" class="svg-block-mono">Piloto Automático + Autothrottle</text>
+          <text x="66" y="622" class="svg-block-sub">Enlace bidireccional ↔ con FCCs</text>
+        </g>
+
+        <!-- CENTER: 4 FCCs + CCDL -->
+        <g class="hotspot-node" data-hid="ef-1" onclick="selectHotspot('ef-1')" tabindex="0">
+          <rect x="462" y="130" width="188" height="106" class="svg-block svg-block-core" />
+          <text x="556" y="158" text-anchor="middle" class="svg-block-title">FCC 1L (Izquierda)</text>
+          <text x="556" y="177" text-anchor="middle" class="svg-block-sub">Flight Control Computer</text>
+          <text x="556" y="198" text-anchor="middle" class="svg-block-mono">Idéntico en HW y SW</text>
+          <text x="556" y="216" text-anchor="middle" class="svg-block-mono">Leyes de Control + BIT</text>
+
+          <rect x="750" y="130" width="188" height="106" class="svg-block svg-block-core" />
+          <text x="844" y="158" text-anchor="middle" class="svg-block-title">FCC 1R (Derecha)</text>
+          <text x="844" y="177" text-anchor="middle" class="svg-block-sub">Flight Control Computer</text>
+          <text x="844" y="198" text-anchor="middle" class="svg-block-mono">Idéntico en HW y SW</text>
+          <text x="844" y="216" text-anchor="middle" class="svg-block-mono">Leyes de Control + BIT</text>
+
+          <rect x="462" y="346" width="188" height="106" class="svg-block svg-block-core" />
+          <text x="556" y="374" text-anchor="middle" class="svg-block-title">FCC 2L (Izquierda)</text>
+          <text x="556" y="393" text-anchor="middle" class="svg-block-sub">Flight Control Computer</text>
+          <text x="556" y="414" text-anchor="middle" class="svg-block-mono">Idéntico en HW y SW</text>
+          <text x="556" y="432" text-anchor="middle" class="svg-block-mono">Procesado Datos Aire</text>
+
+          <rect x="750" y="346" width="188" height="106" class="svg-block svg-block-core" />
+          <text x="844" y="374" text-anchor="middle" class="svg-block-title">FCC 2R (Derecha)</text>
+          <text x="844" y="393" text-anchor="middle" class="svg-block-sub">Flight Control Computer</text>
+          <text x="844" y="414" text-anchor="middle" class="svg-block-mono">Idéntico en HW y SW</text>
+          <text x="844" y="432" text-anchor="middle" class="svg-block-mono">Autothrottle + Redund.</text>
+        </g>
+
+        <!-- CCDL INTERCONNECTION HUB -->
+        <g class="hotspot-node" data-hid="ef-2" onclick="selectHotspot('ef-2')" tabindex="0">
+          <!-- Cross lines between all 4 FCCs -->
+          <line x1="654" y1="183" x2="746" y2="183" class="svg-bus-rail-ccdl" marker-start="url(#arrow-fb-end)" marker-end="url(#arrow-fb-end)" />
+          <line x1="654" y1="399" x2="746" y2="399" class="svg-bus-rail-ccdl" marker-start="url(#arrow-fb-end)" marker-end="url(#arrow-fb-end)" />
+          <line x1="556" y1="240" x2="556" y2="342" class="svg-bus-rail-ccdl" marker-start="url(#arrow-fb-end)" marker-end="url(#arrow-fb-end)" />
+          <line x1="844" y1="240" x2="844" y2="342" class="svg-bus-rail-ccdl" marker-start="url(#arrow-fb-end)" marker-end="url(#arrow-fb-end)" />
+          <line x1="652" y1="238" x2="748" y2="344" class="svg-bus-rail-ccdl" />
+          <line x1="748" y1="238" x2="652" y2="344" class="svg-bus-rail-ccdl" />
+
+          <rect x="615" y="266" width="170" height="52" class="svg-block svg-block-id" />
+          <text x="700" y="288" text-anchor="middle" class="svg-block-title">CCDL</text>
+          <text x="700" y="306" text-anchor="middle" class="svg-block-mono">Cross-Channel Data Link</text>
+        </g>
+
+        <!-- LEFT <-> FCC BUS CONTROLLER CONNECTIONS -->
+        <g class="hotspot-node" data-hid="ef-3" onclick="selectHotspot('ef-3')" tabindex="0">
+          <!-- Bus Controller vertical trunk -->
+          <line x1="395" y1="168" x2="395" y2="578" class="svg-bus-rail" />
+          <text x="385" y="365" text-anchor="middle" transform="rotate(-90, 385, 365)" class="svg-wire-label-bus">FCC = CONTROLADOR DE BUS</text>
+
+          <!-- Links to IMU, ADTs, SSICA, DECUs -->
+          <line x1="322" y1="173" x2="395" y2="173" class="svg-wire-fb" marker-start="url(#arrow-fb-end)" />
+          <line x1="322" y1="286" x2="395" y2="286" class="svg-wire-fb" marker-start="url(#arrow-fb-end)" />
+          <line x1="322" y1="422" x2="395" y2="422" class="svg-wire-fb" marker-start="url(#arrow-fb-end)" />
+          <line x1="322" y1="578" x2="395" y2="578" class="svg-wire-fb" marker-start="url(#arrow-fb-end)" />
+
+          <!-- Preconditioned Power arrows from FCC to ADTs and SSICA -->
+          <path d="M 458 212 L 415 212 L 415 325 L 323 325" class="svg-wire-pwr" marker-end="url(#arrow-pwr-end)" />
+          <path d="M 458 430 L 415 430 L 415 462 L 323 462" class="svg-wire-pwr" marker-end="url(#arrow-pwr-end)" />
+
+          <!-- Trunk to FCCs -->
+          <line x1="395" y1="183" x2="458" y2="183" class="svg-wire-fb" marker-end="url(#arrow-fb-end)" />
+          <line x1="395" y1="399" x2="458" y2="399" class="svg-wire-fb" marker-end="url(#arrow-fb-end)" />
+        </g>
+
+        <!-- BOTTOM CENTER: AVIONICA & UCS BUSES (FCC AS REMOTE TERMINAL) -->
+        <g class="hotspot-node" data-hid="ef-8" onclick="selectHotspot('ef-8')" tabindex="0">
+          <line x1="556" y1="456" x2="556" y2="558" class="svg-wire-fb" marker-start="url(#arrow-fb-end)" marker-end="url(#arrow-fb-end)" />
+          <line x1="844" y1="456" x2="844" y2="558" class="svg-wire-fb" marker-start="url(#arrow-fb-end)" marker-end="url(#arrow-fb-end)" />
+          <text x="700" y="528" text-anchor="middle" class="svg-wire-label-fb">FCC ACTÚA COMO TERMINAL REMOTO (RT) ↔</text>
+
+          <rect x="462" y="562" width="476" height="108" class="svg-block svg-block-id" />
+          <text x="700" y="590" text-anchor="middle" class="svg-block-title">Buses de Aviónica y de UCS (Utilities Control System)</text>
+          <text x="700" y="612" text-anchor="middle" class="svg-block-sub">Displays de cabina · Sistemas de misión · Mantenimiento y BIT centralizado</text>
+          <text x="700" y="636" text-anchor="middle" class="svg-block-mono">Comunicación bidireccional ↔ (FCC = Terminal Remoto)</text>
+        </g>
+
+        <!-- RIGHT COLUMN: PRIMARY CONTROL SURFACES -->
+        <g class="hotspot-node" data-hid="ef-9" onclick="selectHotspot('ef-9')" tabindex="0">
+          <rect x="1072" y="124" width="270" height="108" class="svg-block svg-block-out" />
+          <text x="1088" y="152" class="svg-block-title">Canards (Foreplanes)</text>
+          <text x="1088" y="172" class="svg-block-sub">Superficies delanteras de cabeceo</text>
+          <text x="1088" y="194" class="svg-block-mono">Actuador cuádruple + Feedback LVDT</text>
+
+          <rect x="1072" y="256" width="270" height="108" class="svg-block svg-block-out" />
+          <text x="1088" y="284" class="svg-block-title">Flaperones (Int. / Ext.)</text>
+          <text x="1088" y="304" class="svg-block-sub">Control combinado alabeo/sustentación</text>
+          <text x="1088" y="326" class="svg-block-mono">Actuación electrohidráulica + FB</text>
+
+          <rect x="1072" y="388" width="270" height="108" class="svg-block svg-block-out" />
+          <text x="1088" y="416" class="svg-block-title">Slats (Borde de Ataque)</text>
+          <text x="1088" y="436" class="svg-block-sub">Hipersustentadores automáticos en combate</text>
+          <text x="1088" y="458" class="svg-block-mono">Deflexión optimizada por AoA/Mach</text>
+
+          <rect x="1072" y="520" width="270" height="108" class="svg-block svg-block-out" />
+          <text x="1088" y="548" class="svg-block-title">Rudder (Timón de Dirección)</text>
+          <text x="1088" y="568" class="svg-block-sub">Estabilidad y control en guiñada</text>
+          <text x="1088" y="590" class="svg-block-mono">Lazo cerrado con IMU y FCCs</text>
+        </g>
+
+        <!-- FCCs <-> SURFACES BIDIRECTIONAL FEEDBACK ARROWS -->
+        <g class="hotspot-node" data-hid="ef-10" onclick="selectHotspot('ef-10')" tabindex="0">
+          <line x1="942" y1="178" x2="1068" y2="178" class="svg-wire-fb" marker-start="url(#arrow-fb-end)" marker-end="url(#arrow-fb-end)" />
+          <path d="M 942 205 L 1005 205 L 1005 310 L 1068 310" class="svg-wire-fb" marker-start="url(#arrow-fb-end)" marker-end="url(#arrow-fb-end)" />
+          <path d="M 942 385 L 1005 385 L 1005 442 L 1068 442" class="svg-wire-fb" marker-start="url(#arrow-fb-end)" marker-end="url(#arrow-fb-end)" />
+          <path d="M 942 420 L 985 420 L 985 574 L 1068 574" class="svg-wire-fb" marker-start="url(#arrow-fb-end)" marker-end="url(#arrow-fb-end)" />
+        </g>
+
+        <!-- BOTTOM SUMMARY STRIP -->
+        <rect x="35" y="690" width="1325" height="68" class="svg-block svg-block-neutral" />
+        <text x="52" y="716" class="svg-block-title">Nota de contraste obligatoria en examen (Eurofighter vs Airbus A-320):</text>
+        <text x="52" y="738" class="svg-block-mono">Eurofighter: 4 FCCs idénticos (HW/SW) de alta capacidad ↔ aumento de maniobrabilidad | A-320: 7 computadores de 3 tipos duplicados ↔ razones de seguridad</text>
+
+        <!-- ANNOTATIONS LAYER -->
+        <g id="svg-annotations-layer">
+          <g transform="translate(555, 468)">
+            <rect x="0" y="0" width="290" height="22" class="svg-callout-box" />
+            <text x="8" y="15" class="svg-callout-text">4 FCCs IDÉNTICOS + VOTO CRUZADO CCDL</text>
+          </g>
+          <g transform="translate(945, 250)">
+            <rect x="0" y="0" width="120" height="22" class="svg-callout-box" />
+            <text x="6" y="15" class="svg-callout-text">FEEDBACK REAL ↔</text>
+          </g>
+          <g transform="translate(324, 344)">
+            <rect x="0" y="0" width="132" height="22" class="svg-callout-box" />
+            <text x="6" y="15" class="svg-callout-text">⚡ PREACOND. FCC</text>
+          </g>
+        </g>
+      `;
+    }
+
+    // =========================================================================
+    // RENDERING & INTERACTION LOGIC
+    // =========================================================================
+    function renderSchematic() {
+      const group = document.getElementById(`pan-zoom-group`);
+      if (!group) return;
+
+      let markup = ``;
+      if (currentArch === `b777`) markup = buildB777Svg();
+      else if (currentArch === `ace`) markup = buildAceSvg();
+      else markup = buildEurofighterSvg();
+
+      // Append interactive numbered pins directly over blocks and arrows
+      const archData = ARCHITECTURES[currentArch];
+      if (!archData) return;
+
+      let pinsMarkup = `<g id="svg-pins-layer">`;
+      archData.hotspots.forEach(function (hs) {
+        const meta = CATEGORY_META[hs.cat] || CATEGORY_META.id;
+        const isSelected = hs.id === currentHotspotId;
+        const isDimmed = currentCategory !== `all` && hs.cat !== currentCategory;
+        const selectedClass = isSelected ? ` is-selected` : ``;
+        const dimClass = isDimmed ? ` hotspot-dim` : ``;
+        pinsMarkup += `
+          <g class="hotspot-node pin-group${selectedClass}${dimClass}" data-hid="${hs.id}" transform="translate(${hs.x}, ${hs.y})" onclick="selectHotspot('${hs.id}')" tabindex="0" role="button" aria-label="Punto ${hs.num}: ${hs.title}">
+            <circle cx="0" cy="0" r="20" class="pin-halo" />
+            <circle cx="0" cy="0" r="15" class="pin-circle ${meta.pinClass}" />
+            <text x="0" y="0.5" class="pin-text">${hs.num}</text>
+          </g>
+        `;
+      });
+      pinsMarkup += `</g>`;
+
+      group.innerHTML = markup + pinsMarkup;
+
+      // Apply annotation toggle visibility
+      const annLayer = document.getElementById(`svg-annotations-layer`);
+      if (annLayer) {
+        annLayer.style.display = showAnnotations ? `block` : `none`;
+      }
+
+      applyCategoryDimming();
+      applyPanZoomTransform();
+      renderHotspotIndex();
+      renderInspector();
+      updateStatusBars();
+    }
+
+    function applyCategoryDimming() {
+      const archData = ARCHITECTURES[currentArch];
+      if (!archData) return;
+      const catById = {};
+      archData.hotspots.forEach(function (h) { catById[h.id] = h.cat; });
+
+      const nodes = document.querySelectorAll(`#pan-zoom-group .hotspot-node`);
+      nodes.forEach(function (el) {
+        const hid = el.getAttribute(`data-hid`);
+        if (!hid) return;
+        const matchCat = currentCategory === `all` || catById[hid] === currentCategory;
+        el.classList.toggle(`hotspot-dim`, !matchCat);
+        el.classList.toggle(`hotspot-target-active`, hid === currentHotspotId && !el.classList.contains(`pin-group`));
+      });
+
+      const pins = document.querySelectorAll(`#pan-zoom-group .pin-group`);
+      pins.forEach(function (p) {
+        p.classList.toggle(`is-selected`, p.getAttribute(`data-hid`) === currentHotspotId);
+      });
+    }
+
+    function renderHotspotIndex() {
+      const list = document.getElementById(`hotspot-index-list`);
+      const countEl = document.getElementById(`index-count`);
+      const archData = ARCHITECTURES[currentArch];
+      if (!list || !archData) return;
+
+      const filtered = archData.hotspots.filter(function (hs) {
+        return currentCategory === `all` || hs.cat === currentCategory;
+      });
+
+      if (countEl) {
+        countEl.textContent = `${filtered.length} de ${archData.hotspots.length} puntos`;
+      }
+
+      list.innerHTML = filtered.map(function (hs) {
+        const meta = CATEGORY_META[hs.cat] || CATEGORY_META.id;
+        const activeClass = hs.id === currentHotspotId ? ` is-active` : ``;
+        return `
+          <button type="button" class="index-item${activeClass}" onclick="selectHotspot('${hs.id}')">
+            <span class="index-num ${meta.badgeClass}">${hs.num}</span>
+            <span class="index-name">${hs.title}</span>
+            <span class="index-cat">${meta.label.split(' ')[0]}</span>
+          </button>
+        `;
+      }).join(``);
+    }
+
+    function renderInspector() {
+      const archData = ARCHITECTURES[currentArch];
+      if (!archData) return;
+      let hs = archData.hotspots.find(function (h) { return h.id === currentHotspotId; });
+      if (!hs) {
+        hs = archData.hotspots[0];
+        currentHotspotId = hs.id;
+      }
+
+      const meta = CATEGORY_META[hs.cat] || CATEGORY_META.id;
+      const badgeEl = document.getElementById(`insp-badge`);
+      const titleEl = document.getElementById(`insp-title`);
+      const flowEl = document.getElementById(`insp-flow`);
+      const sumEl = document.getElementById(`insp-summary`);
+      const bulletsEl = document.getElementById(`insp-bullets`);
+
+      if (badgeEl) {
+        badgeEl.className = `pin-badge ${meta.badgeClass}`;
+        badgeEl.textContent = `PIN ${hs.num} · ${meta.label.toUpperCase()}`;
+      }
+      if (titleEl) titleEl.textContent = hs.title;
+      if (flowEl) {
+        flowEl.textContent = hs.flow;
+        flowEl.className = hs.isFb ? `flow-pill is-fb` : `flow-pill`;
+      }
+      if (sumEl) sumEl.textContent = hs.summary;
+      if (bulletsEl) {
+        bulletsEl.innerHTML = hs.bullets.map(function (b) { return `<li>${b}</li>`; }).join(``);
+      }
+
+      visitedHotspots[hs.id] = true;
+      updateProgressCounters();
+    }
+
+    function updateStatusBars() {
+      const archData = ARCHITECTURES[currentArch];
+      const leftStatus = document.getElementById(`canvas-status-left`);
+      if (leftStatus && archData) {
+        leftStatus.textContent = archData.statusText;
+      }
+    }
+
+    function updateProgressCounters() {
+      const doneCount = checkedState.filter(Boolean).length;
+      const chkEl = document.getElementById(`checklist-progress`);
+      if (chkEl) chkEl.textContent = `${doneCount} / 6 ejes`;
+
+      const visitedCount = Object.keys(visitedHotspots).length;
+      const totalAll = ARCHITECTURES.b777.hotspots.length + ARCHITECTURES.ace.hotspots.length + ARCHITECTURES.ef.hotspots.length;
+      const visEl = document.getElementById(`visited-progress`);
+      if (visEl) visEl.textContent = `${visitedCount} / ${totalAll} puntos inspeccionados`;
+    }
+
+    // =========================================================================
+    // USER ACTIONS (HOISTED FUNCTIONS)
+    // =========================================================================
+    function selectArchitecture(archKey) {
+      if (!ARCHITECTURES[archKey]) return;
+      currentArch = archKey;
+      currentHotspotId = ARCHITECTURES[archKey].hotspots[0].id;
+
+      // Update tabs & KPI tiles
+      [`b777`, `ace`, `ef`].forEach(function (k) {
+        const tab = document.getElementById(`tab-${k}`);
+        const tile = document.getElementById(`tile-${k}`);
+        const active = k === archKey;
+        if (tab) {
+          tab.classList.toggle(`is-active`, active);
+          tab.setAttribute(`aria-selected`, active ? `true` : `false`);
+        }
+        if (tile) tile.classList.toggle(`is-active`, active);
+      });
+
+      resetView();
+      renderSchematic();
+      persistState();
+    }
+
+    function selectHotspot(hid) {
+      const archData = ARCHITECTURES[currentArch];
+      if (!archData) return;
+      const exists = archData.hotspots.some(function (h) { return h.id === hid; });
+      if (!exists) return;
+
+      currentHotspotId = hid;
+      applyCategoryDimming();
+      renderHotspotIndex();
+      renderInspector();
+      persistState();
+    }
+
+    function stepHotspot(delta) {
+      const archData = ARCHITECTURES[currentArch];
+      if (!archData) return;
+      const list = archData.hotspots.filter(function (hs) {
+        return currentCategory === `all` || hs.cat === currentCategory;
+      });
+      if (list.length === 0) return;
+
+      let idx = list.findIndex(function (h) { return h.id === currentHotspotId; });
+      if (idx === -1) idx = 0;
+      const nextIdx = (idx + delta + list.length) % list.length;
+      selectHotspot(list[nextIdx].id);
+    }
+
+    function setCategoryFilter(catKey) {
+      currentCategory = catKey;
+      const cats = [`all`, `id`, `core`, `in`, `out`, `fb`, `bus`];
+      cats.forEach(function (c) {
+        const btn = document.getElementById(`cat-${c}`);
+        if (btn) btn.classList.toggle(`is-active`, c === catKey);
+      });
+
+      // Jump to first visible hotspot if current is filtered out
+      const archData = ARCHITECTURES[currentArch];
+      if (archData && catKey !== `all`) {
+        const current = archData.hotspots.find(function (h) { return h.id === currentHotspotId; });
+        if (!current || current.cat !== catKey) {
+          const firstMatch = archData.hotspots.find(function (h) { return h.cat === catKey; });
+          if (firstMatch) currentHotspotId = firstMatch.id;
+        }
+      }
+
+      applyCategoryDimming();
+      renderHotspotIndex();
+      renderInspector();
+      persistState();
+    }
+
+    function toggleAnnotations() {
+      showAnnotations = !showAnnotations;
+      const btn = document.getElementById(`btn-annotations`);
+      if (btn) btn.classList.toggle(`is-on`, showAnnotations);
+      const layer = document.getElementById(`svg-annotations-layer`);
+      if (layer) layer.style.display = showAnnotations ? `block` : `none`;
+      persistState();
+    }
+
+    function toggleGrid() {
+      showGrid = !showGrid;
+      const btn = document.getElementById(`btn-grid`);
+      if (btn) btn.classList.toggle(`is-on`, showGrid);
+      const wrap = document.getElementById(`viewport-wrap`);
+      if (wrap) wrap.classList.toggle(`is-grid`, showGrid);
+      persistState();
+    }
+
+    function toggleChecklist(idx, checked) {
+      if (idx < 0 || idx > 5) return;
+      checkedState[idx] = Boolean(checked);
+      const card = document.getElementById(`chk-card-${idx}`);
+      if (card) card.classList.toggle(`is-done`, checkedState[idx]);
+      updateProgressCounters();
+      persistState();
+    }
+
+    function resetChecklist(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        const span = btn.querySelector(`span`);
+        if (span) span.textContent = `Confirmar reinicio`;
+        setTimeout(function () {
+          if (btn.dataset.armed === `true`) {
+            btn.dataset.armed = `false`;
+            const s = btn.querySelector(`span`);
+            if (s) s.textContent = `Reiniciar lista`;
+          }
+        }, 3500);
+        return;
+      }
+      btn.dataset.armed = `false`;
+      const span = btn.querySelector(`span`);
+      if (span) span.textContent = `Reiniciar lista`;
+
+      checkedState = [false, false, false, false, false, false];
+      for (let i = 0; i < 6; i++) {
+        const inp = document.getElementById(`chk-${i}`);
+        if (inp) inp.checked = false;
+        const card = document.getElementById(`chk-card-${i}`);
+        if (card) card.classList.remove(`is-done`);
+      }
+      updateProgressCounters();
+      persistState();
+    }
+
+    // =========================================================================
+    // ZOOM & PAN ENGINE (SVG VIEWBOX SPACE 1400 x 790)
+    // =========================================================================
+    function clampZoom(z) {
+      return Math.min(2.8, Math.max(0.55, z));
+    }
+
+    function applyPanZoomTransform() {
+      const group = document.getElementById(`pan-zoom-group`);
+      const readout = document.getElementById(`zoom-readout`);
+      if (group) {
+        group.setAttribute(`transform`, `translate(${panX.toFixed(1)}, ${panY.toFixed(1)}) scale(${zoomScale.toFixed(3)})`);
+      }
+      if (readout) {
+        readout.textContent = `${Math.round(zoomScale * 100)}%`;
+      }
+    }
+
+    function zoomBy(delta, pivotSvgX, pivotSvgY) {
+      const prevZoom = zoomScale;
+      const nextZoom = clampZoom(prevZoom + delta);
+      if (nextZoom === prevZoom) return;
+
+      const cx = typeof pivotSvgX === `number` ? pivotSvgX : 700;
+      const cy = typeof pivotSvgY === `number` ? pivotSvgY : 395;
+
+      // Keep pivot point stable in screen space
+      const ratio = nextZoom / prevZoom;
+      panX = cx - (cx - panX) * ratio;
+      panY = cy - (cy - panY) * ratio;
+      zoomScale = nextZoom;
+
+      applyPanZoomTransform();
+    }
+
+    function resetView() {
+      zoomScale = 1;
+      panX = 0;
+      panY = 0;
+      applyPanZoomTransform();
+    }
+
+    function focusCurrentHotspot() {
+      const archData = ARCHITECTURES[currentArch];
+      if (!archData) return;
+      const hs = archData.hotspots.find(function (h) { return h.id === currentHotspotId; });
+      if (!hs) return;
+
+      const targetZoom = 1.65;
+      zoomScale = targetZoom;
+      panX = 700 - hs.x * targetZoom;
+      panY = 395 - hs.y * targetZoom;
+      applyPanZoomTransform();
+    }
+
+    function setupPanZoomEvents() {
+      const wrap = document.getElementById(`viewport-wrap`);
+      const svg = document.getElementById(`schematic-svg`);
+      if (!wrap || !svg) return;
+
+      wrap.addEventListener(`wheel`, function (e) {
+        e.preventDefault();
+        const rect = svg.getBoundingClientRect();
+        if (rect.width === 0 || rect.height === 0) return;
+
+        // Convert pointer into SVG viewBox coordinates (1400 x 790 preserving aspect ratio)
+        const scaleX = rect.width / 1400;
+        const scaleY = rect.height / 790;
+        const fitScale = Math.min(scaleX, scaleY);
+        const offsetX = (rect.width - 1400 * fitScale) / 2;
+        const offsetY = (rect.height - 790 * fitScale) / 2;
+
+        const svgX = (e.clientX - rect.left - offsetX) / fitScale;
+        const svgY = (e.clientY - rect.top - offsetY) / fitScale;
+
+        const delta = e.deltaY < 0 ? 0.14 : -0.14;
+        zoomBy(delta, svgX, svgY);
+      }, { passive: false });
+
+      wrap.addEventListener(`pointerdown`, function (e) {
+        // Ignore clicks on zoom HUD or numbered pin badges
+        if (e.target && e.target.closest && (e.target.closest(`.zoom-hud`) || e.target.closest(`.pin-group`))) return;
+        isPanning = true;
+        panStartClientX = e.clientX;
+        panStartClientY = e.clientY;
+        panOriginX = panX;
+        panOriginY = panY;
+        wrap.classList.add(`is-panning`);
+      });
+
+      window.addEventListener(`pointermove`, function (e) {
+        if (!isPanning) return;
+        if (Math.hypot(e.clientX - panStartClientX, e.clientY - panStartClientY) < 4) return;
+        const rect = svg.getBoundingClientRect();
+        if (rect.width === 0 || rect.height === 0) return;
+        const fitScale = Math.min(rect.width / 1400, rect.height / 790);
+
+        const dx = (e.clientX - panStartClientX) / fitScale;
+        const dy = (e.clientY - panStartClientY) / fitScale;
+        panX = panOriginX + dx;
+        panY = panOriginY + dy;
+        applyPanZoomTransform();
+      });
+
+      window.addEventListener(`pointerup`, function () {
+        if (!isPanning) return;
+        isPanning = false;
+        wrap.classList.remove(`is-panning`);
+      });
+
+      // Keyboard navigation for zoom and hotspots
+      document.addEventListener(`keydown`, function (e) {
+        if (e.target && (e.target.tagName === `INPUT` || e.target.tagName === `TEXTAREA`)) return;
+        if (e.key === `+` || e.key === `=`) {
+          zoomBy(0.2);
+        } else if (e.key === `-` || e.key === `_`) {
+          zoomBy(-0.2);
+        } else if (e.key === `0`) {
+          resetView();
+        } else if (e.key === `ArrowRight`) {
+          stepHotspot(1);
+        } else if (e.key === `ArrowLeft`) {
+          stepHotspot(-1);
+        } else if (e.key === `Enter` && e.target && e.target.classList && e.target.classList.contains(`hotspot-node`)) {
+          const hid = e.target.getAttribute(`data-hid`);
+          if (hid) selectHotspot(hid);
+        }
+      });
+    }
+
+    function syncUiFromState() {
+      // Sync architecture tab & tile
+      [`b777`, `ace`, `ef`].forEach(function (k) {
+        const tab = document.getElementById(`tab-${k}`);
+        const tile = document.getElementById(`tile-${k}`);
+        const active = k === currentArch;
+        if (tab) {
+          tab.classList.toggle(`is-active`, active);
+          tab.setAttribute(`aria-selected`, active ? `true` : `false`);
+        }
+        if (tile) tile.classList.toggle(`is-active`, active);
+      });
+
+      // Sync category filter
+      [`all`, `id`, `core`, `in`, `out`, `fb`, `bus`].forEach(function (c) {
+        const btn = document.getElementById(`cat-${c}`);
+        if (btn) btn.classList.toggle(`is-active`, c === currentCategory);
+      });
+
+      // Sync toggles
+      const annBtn = document.getElementById(`btn-annotations`);
+      if (annBtn) annBtn.classList.toggle(`is-on`, showAnnotations);
+      const gridBtn = document.getElementById(`btn-grid`);
+      if (gridBtn) gridBtn.classList.toggle(`is-on`, showGrid);
+      const wrap = document.getElementById(`viewport-wrap`);
+      if (wrap) wrap.classList.toggle(`is-grid`, showGrid);
+
+      // Sync checklist checkboxes
+      for (let i = 0; i < 6; i++) {
+        const inp = document.getElementById(`chk-${i}`);
+        if (inp) inp.checked = Boolean(checkedState[i]);
+        const card = document.getElementById(`chk-card-${i}`);
+        if (card) card.classList.toggle(`is-done`, Boolean(checkedState[i]));
+      }
+    }
+
+    // =========================================================================
+    // INIT
+    // =========================================================================
+    async function initApp() {
+      await loadInitialState();
+      syncUiFromState();
+      renderSchematic();
+      setupPanZoomEvents();
+
+      if (window.lucide && typeof window.lucide.createIcons === `function`) {
+        window.lucide.createIcons();
+      }
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener(`DOMContentLoaded`, initApp);
+  </script>
+</body>
+</html>

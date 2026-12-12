@@ -1,0 +1,2563 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="carbon">
+  <title>Árboles de Fallos en Aviónica — Ejercicios Resueltos y Laboratorio FTA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,100..700;1,100..700&family=IBM+Plex+Mono:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/katex.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/contrib/auto-render.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Carbon palette */
+      --background: #ffffff;
+      --surface-container-low: #f4f4f4;
+      --surface-container: #f4f4f4;
+      --surface-container-high: #e0e0e0;
+
+      --on-surface: #161616;
+      --on-surface-variant: #525252;
+
+      --outline: #8d8d8d;
+      --outline-variant: #e0e0e0;
+
+      --primary: #0f62fe;
+      --primary-hover: #0043ce;
+      --on-primary: #ffffff;
+      --primary-container: #d0e2ff;
+      --on-primary-container: #161616;
+      --secondary: #6f6f6f;
+      --tertiary: #198038;
+      --error: #da1e28;
+      --on-error: #ffffff;
+
+      /* Semantic tokens */
+      --positive: #198038;
+      --positive-container: #defbe6;
+      --warning: #7d5d00;
+      --warning-container: #fcf4d6;
+      --error-container: #fff1f1;
+      --info-container: #edf5ff;
+      --focus: #0f62fe;
+
+      /* Data series */
+      --data-1: #0f62fe;
+      --data-2: #6929c4;
+      --data-3: #005d5d;
+      --data-4: #9f1853;
+      --data-context: #8d8d8d;
+
+      /* Typography */
+      --font-headline: 'IBM Plex Sans', sans-serif;
+      --font-body: 'IBM Plex Sans', sans-serif;
+      --font-label: 'IBM Plex Mono', monospace;
+
+      /* Type scale (narrative with crisp engineering density) */
+      --display-size: clamp(2.125rem, 1.4rem + 2.6vw, 3.25rem);
+      --headline-size: clamp(1.5rem, 1.15rem + 1.4vw, 2.125rem);
+      --subhead-size: clamp(1.125rem, 1.05rem + 0.4vw, 1.375rem);
+      --body-size: clamp(1rem, 0.96rem + 0.2vw, 1.0625rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Shape */
+      --rounded: 0.125rem;
+      --rounded-lg: 0.25rem;
+      --rounded-full: 0.75rem;
+
+      /* Style effects */
+      --shadow-1: 0 2px 6px rgb(0 0 0 / 0.1);
+      --shadow-2: 0 4px 12px rgb(0 0 0 / 0.12);
+      --rule: 1px solid var(--outline-variant);
+      --field-rule: 1px solid var(--outline);
+      --indicator: 2px solid var(--primary);
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    .page-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-xl);
+      padding: var(--space-xl) var(--space-lg) var(--space-3xl);
+      max-width: 1240px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Typography */
+    .label-mono {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--on-surface-variant);
+      display: block;
+    }
+
+    .display-title {
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 300;
+      line-height: 1.12;
+      letter-spacing: 0;
+      margin: var(--space-sm) 0 var(--space-md);
+      color: var(--on-surface);
+    }
+    .display-title strong { font-weight: 600; }
+
+    .section-title {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 300;
+      line-height: 1.2;
+      margin: var(--space-xs) 0 0;
+      color: var(--on-surface);
+    }
+    .section-title strong { font-weight: 600; }
+
+    .subhead {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      line-height: 1.3;
+      margin: 0 0 var(--space-sm);
+      color: var(--on-surface);
+    }
+
+    .prose {
+      max-width: 68ch;
+      color: var(--on-surface);
+      margin: 0 0 var(--space-md);
+    }
+    .prose-muted {
+      max-width: 68ch;
+      color: var(--on-surface-variant);
+      margin: 0 0 var(--space-md);
+      font-size: 0.9375rem;
+    }
+
+    /* Section separators */
+    .masthead {
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-xl);
+    }
+    .section-block {
+      border-top: var(--rule);
+      padding-top: var(--space-xl);
+    }
+    .section-head {
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-md);
+      margin-bottom: var(--space-lg);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-md);
+    }
+
+    /* Carbon flat gray layers */
+    .layer {
+      background: var(--surface-container);
+      border-radius: 0;
+      padding: var(--space-lg);
+    }
+    .layer .layer {
+      background: var(--surface-container-high);
+    }
+    .layer-white {
+      background: var(--background);
+      border: var(--rule);
+      border-radius: 0;
+      padding: var(--space-lg);
+    }
+
+    /* Carbon notification strip */
+    .notice-strip {
+      background: var(--info-container);
+      border-left: 3px solid var(--primary);
+      padding: var(--space-md) var(--space-lg);
+      margin-top: var(--space-lg);
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .notice-strip.is-success {
+      background: var(--positive-container);
+      border-left-color: var(--positive);
+    }
+    .notice-strip.is-error {
+      background: var(--error-container);
+      border-left-color: var(--error);
+    }
+    .notice-strip.is-warning {
+      background: var(--warning-container);
+      border-left-color: var(--warning);
+    }
+    .notice-title {
+      font-weight: 600;
+      font-size: 0.9375rem;
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .notice-body {
+      font-size: 0.9375rem;
+      color: var(--on-surface);
+      margin: 0;
+      max-width: 78ch;
+    }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .kpi-tile {
+      background: var(--surface-container);
+      padding: var(--space-md) var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .kpi-tile.is-primary-tile {
+      border-bottom: var(--indicator);
+    }
+    .kpi-value {
+      font-family: var(--font-label);
+      font-weight: 300;
+      font-size: 1.5rem;
+      color: var(--on-surface);
+      line-height: 1.2;
+    }
+    .kpi-caption {
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    /* Grids */
+    .card-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+      gap: var(--space-md);
+      margin-bottom: var(--space-lg);
+    }
+    .split-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .split-equal {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    /* Container-aware inner panels */
+    .card-wrapper { container-type: inline-size; }
+    @container (max-width: 480px) {
+      .dual-inputs { grid-template-columns: minmax(0, 1fr) !important; }
+    }
+
+    /* Navigation index pills */
+    .quick-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      margin-top: var(--space-md);
+    }
+    .nav-anchor {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      background: var(--surface-container);
+      color: var(--on-surface);
+      text-decoration: none;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      border-bottom: 2px solid transparent;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .nav-anchor:hover {
+      background: var(--surface-container-high);
+      border-bottom-color: var(--primary);
+    }
+
+    /* Carbon Tabs */
+    .tab-bar {
+      display: flex;
+      flex-wrap: wrap;
+      border-bottom: var(--rule);
+      gap: var(--space-xs);
+      margin-bottom: var(--space-lg);
+    }
+    .tab-btn {
+      appearance: none;
+      background: transparent;
+      border: 0;
+      border-bottom: 2px solid transparent;
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+      font-family: var(--font-body);
+      font-size: 0.9375rem;
+      font-weight: 400;
+      color: var(--on-surface-variant);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      transition: color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .tab-btn:hover {
+      color: var(--on-surface);
+      background: var(--surface-container);
+    }
+    .tab-btn.is-active {
+      color: var(--on-surface);
+      font-weight: 600;
+      border-bottom: var(--indicator);
+    }
+
+    /* Scheme Selector Grid (8 PDF schemes) */
+    .scheme-selector-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(135px, 100%), 1fr));
+      gap: var(--space-xs);
+      margin-bottom: var(--space-lg);
+    }
+    .scheme-tab {
+      appearance: none;
+      border: 0;
+      border-bottom: 2px solid var(--outline-variant);
+      background: var(--surface-container);
+      padding: var(--space-sm) var(--space-md);
+      min-height: 54px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .scheme-tab:hover {
+      background: var(--surface-container-high);
+    }
+    .scheme-tab.is-active {
+      background: var(--primary-container);
+      border-bottom: var(--indicator);
+    }
+    .scheme-tab-num {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--on-surface);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .scheme-tab-meta {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      color: var(--on-surface-variant);
+    }
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      display: inline-block;
+      background: var(--outline);
+      flex-shrink: 0;
+    }
+    .status-dot.is-saved {
+      background: var(--positive);
+    }
+
+    /* Buttons (Carbon sharp corners) */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: end;
+    }
+    .btn {
+      appearance: none;
+      border: 1px solid transparent;
+      border-radius: 0;
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-lg);
+      font-family: var(--font-body);
+      font-size: 0.9375rem;
+      font-weight: 400;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: var(--space-sm);
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+    .btn-secondary {
+      background: var(--background);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .btn-secondary:hover {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .btn-ghost {
+      background: var(--surface-container);
+      color: var(--on-surface);
+      border-color: var(--outline-variant);
+    }
+    .btn-ghost:hover {
+      background: var(--surface-container-high);
+    }
+    .btn-danger {
+      background: var(--background);
+      border-color: var(--error);
+      color: var(--error);
+    }
+    .btn-danger:hover {
+      background: var(--error-container);
+    }
+    .btn-sm {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      font-size: 0.875rem;
+    }
+    .btn.is-selected {
+      background: var(--on-surface);
+      color: var(--background);
+      border-color: var(--on-surface);
+    }
+
+    /* Form Controls */
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .field-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .input-ctrl, .select-ctrl {
+      width: 100%;
+      min-height: 44px;
+      background: var(--background);
+      border: 0;
+      border-bottom: var(--field-rule);
+      border-radius: 0;
+      padding: var(--space-xs) var(--space-md);
+      font-family: var(--font-body);
+      font-size: 0.9375rem;
+      color: var(--on-surface);
+    }
+    .select-ctrl {
+      padding-right: var(--space-xl);
+    }
+    .input-mono {
+      font-family: var(--font-label);
+    }
+    .input-ctrl:focus, .select-ctrl:focus {
+      outline: 2px solid var(--focus);
+      outline-offset: 0;
+    }
+
+    /* Range sliders */
+    .slider-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--space-md);
+      align-items: center;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      min-height: 44px;
+      cursor: pointer;
+    }
+
+    /* Tags */
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      height: 24px;
+      padding: 0 var(--space-sm);
+      border-radius: var(--rounded-full);
+      font-family: var(--font-body);
+      font-size: 0.75rem;
+      font-weight: 500;
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      white-space: nowrap;
+    }
+    .tag-ok {
+      background: var(--positive-container);
+      color: var(--positive);
+    }
+    .tag-fail {
+      background: var(--error-container);
+      color: var(--error);
+    }
+    .tag-neutral {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+
+    /* Tables */
+    .data-table-wrap {
+      overflow-x: auto;
+      border-top: var(--rule);
+      border-bottom: var(--rule);
+      margin: var(--space-md) 0;
+    }
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9375rem;
+    }
+    .data-table th {
+      background: var(--surface-container-high);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface);
+      text-align: left;
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--rule);
+    }
+    .data-table td {
+      padding: var(--space-sm) var(--space-md);
+      border-top: var(--rule);
+      color: var(--on-surface);
+      vertical-align: middle;
+    }
+    .data-table tbody tr:nth-child(even) {
+      background: var(--surface-container);
+    }
+    .data-table td.num, .data-table th.num {
+      text-align: right;
+      font-family: var(--font-label);
+    }
+
+    /* SVG Diagram Frames */
+    .diagram-frame {
+      background: var(--background);
+      border: var(--rule);
+      padding: var(--space-md);
+      overflow-x: auto;
+    }
+    .diagram-frame svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      min-width: 480px;
+    }
+    .diagram-frame.is-compact svg {
+      min-width: 0;
+    }
+    .svg-clickable {
+      cursor: pointer;
+    }
+    .svg-clickable:focus-visible {
+      outline: 2px solid var(--primary);
+    }
+
+    /* Math blocks */
+    .math-box {
+      background: var(--background);
+      border: var(--rule);
+      padding: var(--space-md);
+      margin-bottom: var(--space-md);
+    }
+    .katex-display {
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: var(--space-xs) 0;
+      margin: var(--space-sm) 0;
+      max-width: 100%;
+    }
+
+    /* Branch builder cards */
+    .branch-card {
+      background: var(--background);
+      border: var(--rule);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .branch-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-sm);
+    }
+    .comp-row {
+      display: grid;
+      grid-template-columns: minmax(120px, 1.4fr) minmax(80px, 0.8fr) minmax(80px, 0.8fr) auto;
+      gap: var(--space-sm);
+      align-items: end;
+      padding: var(--space-xs) 0;
+      border-bottom: var(--rule);
+    }
+    .comp-row:last-child {
+      border-bottom: 0;
+    }
+
+    /* List items */
+    .list-divided > * + * {
+      border-top: var(--rule);
+      padding-top: var(--space-md);
+      margin-top: var(--space-md);
+    }
+
+    /* Footer */
+    .site-footer {
+      border-top: var(--rule);
+      padding-top: var(--space-lg);
+      color: var(--on-surface-variant);
+      font-size: 0.875rem;
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    @media (max-width: 900px) {
+      .split-grid, .split-equal {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md);
+        gap: var(--space-lg);
+      }
+      .comp-row {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      }
+      .layer, .layer-white {
+        padding: var(--space-md);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-grid">
+    <!-- MASTHEAD -->
+    <header class="masthead">
+      <span class="label-mono">AVIÓNICA Y SISTEMAS DE AYUDA A LA NAVEGACIÓN · 4º INGENIERÍA AEROESPACIAL · ETSI SEVILLA</span>
+      <h1 class="display-title">Diagramas lógicos de <strong>árboles de fallos</strong> y fallo catastrófico</h1>
+      <p class="prose">
+        Guía técnica interactiva de análisis probabilístico de seguridad (<em>Fault Tree Analysis</em>, FTA) para sistemas de aviónica embarcados. Incluye los fundamentos booleanos, todos los problemas resueltos documentados en el temario de la asignatura y una estación de diseño interactiva para resolver los ocho esquemas de <em>Ejemplos problemas árbol de fallos.pdf</em> frente al límite normativo de evento catastrófico $P_{\text{total}} < 1{,}0 \times 10^{-9}$.
+      </p>
+
+      <nav class="quick-nav" aria-label="Navegación por secciones">
+        <a class="nav-anchor" href="#sec-fundamentos">01 · Álgebra lógica</a>
+        <a class="nav-anchor" href="#sec-potencia">02 · Sistema eléctrico (RAT)</a>
+        <a class="nav-anchor" href="#sec-apuntes">03 · ADIRU, FCC y APU</a>
+        <a class="nav-anchor" href="#sec-esquemas-pdf">04 · Estación 8 esquemas PDF</a>
+      </nav>
+
+      <div class="notice-strip" role="note" aria-label="Transparencia sobre fuentes gráficas">
+        <p class="notice-title">Nota metodológica sobre las láminas originales de «Ejemplos problemas árbol de fallos.pdf»</p>
+        <p class="notice-body">
+          En el contexto textual recibido, los ocho esquemas gráficos del PDF original figuran únicamente como marcadores de imagen con sus dimensiones en píxeles (láminas 1 a 8, desde $625 \times 600$ hasta $800 \times 594$ px), sin la imagen rasterizada ni transcripción de bloques. Para preservar el rigor ingenieril y no inventar arquitecturas no observadas, los apartados <strong>01–03</strong> desarrollan íntegramente los casos verificables en los apuntes de la asignatura, mientras que el apartado <strong>04</strong> proporciona una estación interactiva indexada para los <strong>8 esquemas del PDF</strong> donde configurar la topología observada, generar el diagrama lógico SVG, obtener el cálculo en $\text{LaTeX}$ y guardar cada solución.
+        </p>
+      </div>
+    </header>
+
+    <!-- KPI STRIP -->
+    <section aria-label="Indicadores de referencia normativa">
+      <div class="kpi-grid">
+        <article class="kpi-tile is-primary-tile">
+          <span class="label-mono">Criterio normativo catastrófico</span>
+          <div class="kpi-value">$P_{\text{total}} < 1{,}0 \times 10^{-9}$</div>
+          <p class="kpi-caption">Probabilidad máxima admisible por hora de vuelo para pérdida total crítica.</p>
+        </article>
+        <article class="kpi-tile">
+          <span class="label-mono">Caso referencia · Potencia eléctrica</span>
+          <div class="kpi-value">$4{,}9 \times 10^{-10}$</div>
+          <p class="kpi-caption">Doble bus independiente ($\text{Gen} + \text{GCU}$) respaldado por turbina $\text{RAT}$.</p>
+        </article>
+        <article class="kpi-tile">
+          <span class="label-mono">Láminas del PDF indexadas</span>
+          <div class="kpi-value">$8\text{ esquemas}$</div>
+          <p class="kpi-caption">Láminas 1 a 8 configurables con puertas $\text{AND}$, $\text{OR}$ y votación $k/n$.</p>
+        </article>
+        <article class="kpi-tile">
+          <span class="label-mono">Progreso archivado</span>
+          <div class="kpi-value" id="kpi-saved-count">$0 / 8$</div>
+          <p class="kpi-caption">Esquemas guardados con persistencia de sesión en el cuaderno.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- SECTION 01: FUNDAMENTALS -->
+    <section id="sec-fundamentos" class="section-block">
+      <div class="section-head">
+        <div>
+          <span class="label-mono">01 · Fundamentos matemáticos del análisis FTA</span>
+          <h2 class="section-title">Puertas lógicas, <strong>redundancia</strong> y aproximación de sucesos raros</h2>
+        </div>
+        <span class="tag tag-neutral">Sucesos independientes</span>
+      </div>
+
+      <p class="prose">
+        En aviónica, un diagrama lógico de árbol de fallos (FTA) relaciona de forma deductiva un <strong>evento cima catastrófico</strong> con los fallos básicos de sensores, buses, computadores y actuadores. La arquitectura física dicta la puerta lógica: los elementos imprescindibles en <em>serie funcional</em> se combinan con una puerta $\text{OR}$, mientras que los canales <em>redundantes en paralelo</em> requieren una puerta $\text{AND}$.
+      </p>
+
+      <div class="card-grid-3">
+        <!-- Gate OR -->
+        <article class="layer">
+          <span class="label-mono">Serie funcional · Unión</span>
+          <h3 class="subhead">Puerta $\text{OR}$ ($+$ lógico)</h3>
+          <div class="diagram-frame is-compact" style="margin-bottom: var(--space-md);">
+            <svg viewBox="0 0 240 125" aria-label="Símbolo normalizado de puerta lógica OR">
+              <line x1="120" y1="10" x2="120" y2="34" stroke="var(--on-surface)" stroke-width="1.5" />
+              <path d="M 94,76 Q 120,64 146,76 Q 144,46 120,32 Q 96,46 94,76 Z" fill="var(--surface-container)" stroke="var(--on-surface)" stroke-width="1.8" />
+              <text x="120" y="59" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600" fill="var(--on-surface)">OR</text>
+              <line x1="106" y1="71" x2="106" y2="106" stroke="var(--on-surface)" stroke-width="1.5" />
+              <line x1="134" y1="71" x2="134" y2="106" stroke="var(--on-surface)" stroke-width="1.5" />
+              <text x="106" y="118" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--on-surface-variant)">A</text>
+              <text x="134" y="118" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--on-surface-variant)">B</text>
+              <text x="165" y="55" font-family="IBM Plex Sans, sans-serif" font-size="11" fill="var(--on-surface-variant)">Basta 1 fallo</text>
+            </svg>
+          </div>
+          <p class="prose-muted">El fallo de salida se produce si falla <strong>cualquiera</strong> de las $n$ entradas. Para probabilidades pequeñas ($P_i \ll 1$), se desprecian los productos cruzados:</p>
+          <div class="math-box">
+            $$P_{\text{OR}} = 1 - \prod_{i=1}^{n}(1 - P_i) \approx \sum_{i=1}^{n} P_i$$
+          </div>
+        </article>
+
+        <!-- Gate AND -->
+        <article class="layer">
+          <span class="label-mono">Redundancia paralela · Intersección</span>
+          <h3 class="subhead">Puerta $\text{AND}$ ($\cdot$ lógico)</h3>
+          <div class="diagram-frame is-compact" style="margin-bottom: var(--space-md);">
+            <svg viewBox="0 0 240 125" aria-label="Símbolo normalizado de puerta lógica AND">
+              <line x1="120" y1="10" x2="120" y2="32" stroke="var(--on-surface)" stroke-width="1.5" />
+              <path d="M 96,74 L 96,52 A 24,22 0 0,1 144,52 L 144,74 Z" fill="var(--primary-container)" stroke="var(--primary)" stroke-width="1.8" />
+              <text x="120" y="58" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600" fill="var(--on-surface)">AND</text>
+              <line x1="106" y1="74" x2="106" y2="106" stroke="var(--on-surface)" stroke-width="1.5" />
+              <line x1="134" y1="74" x2="134" y2="106" stroke="var(--on-surface)" stroke-width="1.5" />
+              <text x="106" y="118" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--on-surface-variant)">A</text>
+              <text x="134" y="118" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--on-surface-variant)">B</text>
+              <text x="160" y="55" font-family="IBM Plex Sans, sans-serif" font-size="11" fill="var(--primary)">Fallo simultáneo</text>
+            </svg>
+          </div>
+          <p class="prose-muted">El fallo de salida exige que fallen <strong>todas</strong> las ramas independientes a la vez. Es el mecanismo clave para rebajar $P_{\text{total}}$ por debajo de $10^{-9}$:</p>
+          <div class="math-box">
+            $$P_{\text{AND}} = \prod_{i=1}^{n} P_i$$
+          </div>
+        </article>
+
+        <!-- Gate k-of-n -->
+        <article class="layer">
+          <span class="label-mono">Mayoría y consenso · Votación</span>
+          <h3 class="subhead">Puerta $k\text{-de-}n$</h3>
+          <div class="diagram-frame is-compact" style="margin-bottom: var(--space-md);">
+            <svg viewBox="0 0 240 125" aria-label="Símbolo de puerta lógica de votación k de n">
+              <line x1="120" y1="10" x2="120" y2="32" stroke="var(--on-surface)" stroke-width="1.5" />
+              <path d="M 94,76 Q 120,64 146,76 Q 144,46 120,32 Q 96,46 94,76 Z" fill="var(--surface-container)" stroke="var(--data-2)" stroke-width="1.8" />
+              <text x="120" y="58" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600" fill="var(--data-2)">2/3</text>
+              <line x1="102" y1="72" x2="102" y2="106" stroke="var(--on-surface)" stroke-width="1.5" />
+              <line x1="120" y1="68" x2="120" y2="106" stroke="var(--on-surface)" stroke-width="1.5" />
+              <line x1="138" y1="72" x2="138" y2="106" stroke="var(--on-surface)" stroke-width="1.5" />
+              <text x="102" y="118" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--on-surface-variant)">1</text>
+              <text x="120" y="118" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--on-surface-variant)">2</text>
+              <text x="138" y="118" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--on-surface-variant)">3</text>
+              <text x="160" y="55" font-family="IBM Plex Sans, sans-serif" font-size="11" fill="var(--on-surface-variant)">Al menos k fallos</text>
+            </svg>
+          </div>
+          <p class="prose-muted">Fallo cuando al menos $k$ de $n$ canales idénticos fallan (p. ej. pérdida de consenso en sensores triples $\text{ADIRU}$):</p>
+          <div class="math-box">
+            $$P_{k/n} = \sum_{j=k}^{n} \binom{n}{j} P^{j}(1 - P)^{n-j}$$
+          </div>
+        </article>
+      </div>
+
+      <!-- Interactive Gate Comparator -->
+      <div class="layer card-wrapper">
+        <span class="label-mono">Comprobador interactivo · Fórmula exacta vs. aproximación de apuntes</span>
+        <h3 class="subhead">¿Cuándo es válida la aproximación $P_{\text{OR}} \approx P_A + P_B$?</h3>
+        <div class="split-equal" style="margin-top: var(--space-md);">
+          <div class="layer-white" style="display: grid; gap: var(--space-md);">
+            <div class="field-group">
+              <label class="field-label" for="cmp-exp-a">Exponente de $P_A = 5{,}0 \times 10^{k_A}$ ($k_A$)</label>
+              <div class="slider-row">
+                <input type="range" id="cmp-exp-a" min="-6" max="-1" step="1" value="-4" oninput="updateGateComparator()">
+                <span class="label-mono" id="cmp-label-a">$5{,}0 \times 10^{-4}$</span>
+              </div>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="cmp-exp-b">Exponente de $P_B = 2{,}0 \times 10^{k_B}$ ($k_B$)</label>
+              <div class="slider-row">
+                <input type="range" id="cmp-exp-b" min="-6" max="-1" step="1" value="-4" oninput="updateGateComparator()">
+                <span class="label-mono" id="cmp-label-b">$2{,}0 \times 10^{-4}$</span>
+              </div>
+            </div>
+            <p class="prose-muted" style="margin: 0;">
+              Desplaza los exponentes hacia $10^{-1}$ para comprobar cómo el término sustractivo $-P_A P_B$ cobra importancia cuando las probabilidades dejan de ser pequeñas.
+            </p>
+          </div>
+          <div class="layer-white" id="cmp-output">
+            <!-- Dynamically updated with KaTeX -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 02: POWER SYSTEM SOLVED PROBLEM -->
+    <section id="sec-potencia" class="section-block">
+      <div class="section-head">
+        <div>
+          <span class="label-mono">02 · Problema resuelto del temario · Potencia eléctrica embarcada</span>
+          <h2 class="section-title">Sistema de <strong>generación dual</strong> y turbina de emergencia ($\text{RAT}$)</h2>
+        </div>
+        <span class="tag tag-ok" id="power-compliance-tag">Cumple normativa</span>
+      </div>
+
+      <p class="prose">
+        Enunciado de referencia (<em>Análisis y Diseño de Ejercicios Resueltos</em>, Problema 2): la pérdida total de potencia eléctrica embarcada conlleva consecuencias catastróficas y debe mantener una probabilidad inferior a $1{,}0 \times 10^{-9}$. La aeronave dispone de <strong>dos sistemas independientes de generación</strong> (cada uno formado por un generador y su unidad de control $\text{GCU}$), <strong>dos buses principales independientes</strong> y un sistema de emergencia independiente mediante <strong>Ram Air Turbine ($\text{RAT}$)</strong>.
+      </p>
+
+      <div class="data-table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Subsistema / Componente</th>
+              <th>Rol en el diagrama lógico</th>
+              <th>Puerta asociada</th>
+              <th class="num">Probabilidad de fallo nominal</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Generadores principales ($\text{Gen 1}$, $\text{Gen 2}$)</td>
+              <td>Fuente primaria independiente por bus</td>
+              <td>En serie ($\text{OR}$) con su $\text{GCU}$</td>
+              <td class="num">$P_{\text{Gen}} = 5{,}0 \times 10^{-4}$</td>
+            </tr>
+            <tr>
+              <td>Unidades de control ($\text{GCU 1}$, $\text{GCU 2}$)</td>
+              <td>Regulación de tensión y protección</td>
+              <td>En serie ($\text{OR}$) con su $\text{Gen}$</td>
+              <td class="num">$P_{\text{GCU}} = 2{,}0 \times 10^{-4}$</td>
+            </tr>
+            <tr>
+              <td>Buses principales ($\text{Bus 1}$, $\text{Bus 2}$)</td>
+              <td>Distribución redundante en paralelo</td>
+              <td>Paralelo ($\text{AND}$) hacia evento cima</td>
+              <td class="num">$P_{\text{Bus } i} \approx 7{,}0 \times 10^{-4}$</td>
+            </tr>
+            <tr>
+              <td>Sistema de emergencia ($\text{RAT}$)</td>
+              <td>Respaldo ante pérdida de ambos buses</td>
+              <td>Paralelo ($\text{AND}$) con los dos buses</td>
+              <td class="num">$P_{\text{RAT}} = 1{,}0 \times 10^{-3}$</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="split-grid">
+        <!-- Left: Interactive Fault Injection SVG -->
+        <div class="layer">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-sm); margin-bottom: var(--space-md);">
+            <div>
+              <span class="label-mono">Simulador de propagación de fallos</span>
+              <h3 class="subhead" style="margin: 0;">Diagrama lógico interactivo (pulsa en un bloque)</h3>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn btn-ghost btn-sm" onclick="setPowerScenario('nominal')">Nominal</button>
+              <button type="button" class="btn btn-ghost btn-sm" onclick="setPowerScenario('single')">Fallo Gen 1</button>
+              <button type="button" class="btn btn-ghost btn-sm" onclick="setPowerScenario('dualbus')">Pérdida 2 buses</button>
+              <button type="button" class="btn btn-ghost btn-sm" onclick="setPowerScenario('catastrophic')">Fallo total</button>
+            </div>
+          </div>
+
+          <div class="diagram-frame" id="power-svg-container">
+            <!-- Rendered by JS with clean tspan exponents -->
+          </div>
+
+          <p class="prose-muted" style="margin-top: var(--space-sm); margin-bottom: 0;">
+            Haz clic sobre $\text{Gen 1}$, $\text{GCU 1}$, $\text{Gen 2}$, $\text{GCU 2}$ o $\text{RAT}$ para simular un fallo real ($P = 1$) y comprobar qué puerta contiene la avería o cuándo se alcanza el evento cima.
+          </p>
+        </div>
+
+        <!-- Right: Analytical Math + Parametric Sensitivity -->
+        <div style="display: grid; gap: var(--space-md);">
+          <div class="layer-white" id="power-math-panel">
+            <!-- Dynamically updated with KaTeX -->
+          </div>
+
+          <div class="layer">
+            <span class="label-mono">Análisis de sensibilidad paramétrica</span>
+            <h3 class="subhead">Ajuste de fiabilidad de componentes</h3>
+            <div style="display: grid; gap: var(--space-md); margin-top: var(--space-md);">
+              <div class="field-group">
+                <label class="field-label" for="pwr-gen-mant">Probabilidad de cada generador ($P_{\text{Gen}} = \text{mantisa} \times 10^{-4}$)</label>
+                <div class="slider-row">
+                  <input type="range" id="pwr-gen-slider" min="1" max="20" step="0.5" value="5" oninput="syncPowerGenSlider(this.value)">
+                  <input type="number" id="pwr-gen-mant" class="input-ctrl input-mono" style="width: 84px;" min="0.5" max="50" step="0.5" value="5" oninput="syncPowerGenInput(this.value)">
+                </div>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="pwr-gcu-mant">Probabilidad de cada GCU ($P_{\text{GCU}} = \text{mantisa} \times 10^{-4}$)</label>
+                <div class="slider-row">
+                  <input type="range" id="pwr-gcu-slider" min="0.5" max="15" step="0.5" value="2" oninput="syncPowerGcuSlider(this.value)">
+                  <input type="number" id="pwr-gcu-mant" class="input-ctrl input-mono" style="width: 84px;" min="0.1" max="50" step="0.5" value="2" oninput="syncPowerGcuInput(this.value)">
+                </div>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="pwr-rat-mant">Probabilidad de fallo de la RAT ($P_{\text{RAT}} = \text{mantisa} \times 10^{-3}$)</label>
+                <div class="slider-row">
+                  <input type="range" id="pwr-rat-slider" min="0.5" max="10" step="0.5" value="1" oninput="syncPowerRatSlider(this.value)">
+                  <input type="number" id="pwr-rat-mant" class="input-ctrl input-mono" style="width: 84px;" min="0.1" max="50" step="0.5" value="1" oninput="syncPowerRatInput(this.value)">
+                </div>
+              </div>
+
+              <div class="btn-row">
+                <button type="button" class="btn btn-secondary btn-sm" onclick="resetPowerParams()">Restaurar valores nominales del problema</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 03: OTHER DOCUMENTED ARCHITECTURES -->
+    <section id="sec-apuntes" class="section-block">
+      <div class="section-head">
+        <div>
+          <span class="label-mono">03 · Otros esquemas críticos documentados en los apuntes</span>
+          <h2 class="section-title">Arquitecturas de <strong>navegación, mando y motor</strong></h2>
+        </div>
+        <span class="tag tag-neutral">ADIRU · FCC · ECB APU</span>
+      </div>
+
+      <p class="prose">
+        Además del sistema eléctrico, los apuntes de la asignatura describen tres patrones recurrentes en exámenes de diseño y análisis de árboles de fallos: la redundancia triple de unidades inerciales y datos de aire ($\text{ADIRU}$), la redundancia cuádruple en computadores de control de vuelo ($\text{FCC}$) y la lógica digital de detección de fallos térmicos en motor y $\text{ECB}$ de la $\text{APU}$.
+      </p>
+
+      <div class="tab-bar" role="tablist" aria-label="Arquitecturas del temario">
+        <button type="button" role="tab" class="tab-btn is-active" id="tab-adiru" aria-selected="true" onclick="selectCourseArch('adiru')">01 · Triple ADIRU ($\text{ADR} + \text{IR}$)</button>
+        <button type="button" role="tab" class="tab-btn" id="tab-fcc" aria-selected="false" onclick="selectCourseArch('fcc')">02 · 4 FCC Fly-by-Wire</button>
+        <button type="button" role="tab" class="tab-btn" id="tab-apu" aria-selected="false" onclick="selectCourseArch('apu')">03 · Detección térmica Motor / APU ECB</button>
+      </div>
+
+      <div class="split-grid" id="course-arch-container">
+        <div class="layer">
+          <div class="diagram-frame" id="course-arch-svg">
+            <!-- Rendered dynamically -->
+          </div>
+        </div>
+        <div style="display: grid; gap: var(--space-md);">
+          <div class="layer-white" id="course-arch-math">
+            <!-- Rendered dynamically with KaTeX -->
+          </div>
+          <div class="layer" id="course-arch-controls">
+            <!-- Interactive parameter or toggle controls -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 04: 8 SCHEMES WORKBENCH -->
+    <section id="sec-esquemas-pdf" class="section-block">
+      <div class="section-head">
+        <div>
+          <span class="label-mono">04 · Estación de resolución · Ejemplos problemas árbol de fallos.pdf</span>
+          <h2 class="section-title">Resuelve y archiva los <strong>8 esquemas del documento</strong></h2>
+        </div>
+        <span class="tag" id="workbench-status-tag">Esquema 1 seleccionado</span>
+      </div>
+
+      <p class="prose">
+        Selecciona la lámina correspondiente de <em>Ejemplos problemas árbol de fallos.pdf</em>, elige la topología lógica equivalente a tu esquema impreso y asigna las probabilidades de sus bloques básicos. La herramienta genera el diagrama normalizado $\text{SVG}$, la formulación booleana completa en $\text{LaTeX}$, la escala logarítmica comparativa frente a $1{,}0 \times 10^{-9}$ y guarda tu trabajo entre sesiones.
+      </p>
+
+      <!-- 8 Scheme Tabs -->
+      <div class="scheme-selector-grid" id="scheme-selector-grid" role="tablist" aria-label="Selector de los 8 esquemas del PDF">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- Active Scheme Workbench -->
+      <div class="split-grid">
+        <!-- Left: Topology & Component Builder -->
+        <div class="layer" style="display: grid; gap: var(--space-md);">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-sm); border-bottom: var(--rule); padding-bottom: var(--space-sm);">
+            <div>
+              <span class="label-mono" id="wb-source-meta">Lámina 1 (PDF) · 625 × 600 px</span>
+              <h3 class="subhead" style="margin: 0;" id="wb-heading">Configuración del Esquema 1</h3>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn btn-ghost btn-sm" onclick="applyWorkbenchPreset('power')">Preset Potencia</button>
+              <button type="button" class="btn btn-ghost btn-sm" onclick="applyWorkbenchPreset('dual_sp')">Preset Serie-Paralelo</button>
+              <button type="button" class="btn btn-ghost btn-sm" onclick="applyWorkbenchPreset('or_subs')">Preset Subsistemas</button>
+              <button type="button" class="btn btn-ghost btn-sm" onclick="applyWorkbenchPreset('voting')">Preset 2-de-3</button>
+            </div>
+          </div>
+
+          <div class="dual-inputs" style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-md);">
+            <div class="field-group">
+              <label class="field-label" for="wb-title-input">Título del sistema o evento cima</label>
+              <input type="text" id="wb-title-input" class="input-ctrl" oninput="updateWorkbenchMeta()">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="wb-topology-select">Topología lógica de cabecera</label>
+              <select id="wb-topology-select" class="select-ctrl" onchange="changeWorkbenchTopology(this.value)">
+                <option value="and_branches">Puerta AND en cima (ramas redundantes en paralelo)</option>
+                <option value="or_subsystems">Puerta OR en cima (subsistemas en serie con redundancia interna)</option>
+                <option value="k_of_n">Votación k-de-n en cima (canales simétricos)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Extra topology parameters -->
+          <div id="wb-topo-params" class="layer-white" style="padding: var(--space-md);">
+            <!-- Rendered by JS -->
+          </div>
+
+          <!-- Branches container -->
+          <div id="wb-branches-container" style="display: grid; gap: var(--space-md);">
+            <!-- Rendered by JS -->
+          </div>
+
+          <!-- Action buttons -->
+          <div class="btn-row" style="padding-top: var(--space-sm); border-top: var(--rule);">
+            <button type="button" class="btn btn-primary" onclick="saveCurrentScheme()">Guardar resolución del esquema</button>
+            <button type="button" class="btn btn-secondary" onclick="exportCurrentScheme()">Exportar memoria (.txt)</button>
+            <button type="button" class="btn btn-danger" id="wb-reset-btn" onclick="resetCurrentScheme(this)">Reiniciar esquema</button>
+          </div>
+          <div id="wb-save-feedback" aria-live="polite"></div>
+        </div>
+
+        <!-- Right: Generated SVG, Log Bar Chart & LaTeX Equations -->
+        <div style="display: grid; gap: var(--space-md);">
+          <div class="layer-white">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm); margin-bottom: var(--space-sm);">
+              <span class="label-mono">Diagrama lógico resultante</span>
+              <span class="tag" id="wb-verdict-tag">Evaluando…</span>
+            </div>
+            <div class="diagram-frame" id="wb-svg-diagram">
+              <!-- Generated dynamically -->
+            </div>
+          </div>
+
+          <div class="layer-white">
+            <span class="label-mono" style="margin-bottom: var(--space-sm);">Escala logarítmica de riesgo ($10^{-12}$ a $10^{-1}$)</span>
+            <div class="diagram-frame is-compact" id="wb-log-chart" style="border: 0; padding: 0;">
+              <!-- Generated dynamically -->
+            </div>
+          </div>
+
+          <div class="layer-white" id="wb-math-output">
+            <!-- Generated dynamically with KaTeX -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="site-footer">
+      <span class="label-mono">Fuentes de referencia del curso</span>
+      <p style="margin: 0;">
+        Contenido fundamentado en el material docente de 4º Grado en Ingeniería Aeroespacial (ETSI, Universidad de Sevilla): <em>Ejemplos problemas árbol de fallos.pdf</em>, <em>Análisis y diseño: ejercicios resueltos</em> (Problemas 1, 2 y 32), <em>Apuntes completos de Aviónica</em> ($\text{ADIRU}$, $\text{DECU}$, $\text{APU}$), <em>Resumen completo de Aviónica</em> ($\text{FCC}$ Fly-by-Wire y Figura 9 del $\text{ECB}$) y <em>Test completos explicados</em>.
+      </p>
+    </footer>
+  </main>
+
+  <api-shim></api-shim>
+  <script>
+    // =========================================================================
+    // 1. HELPER UTILITIES (Math, Formatting, SVG, KaTeX)
+    // =========================================================================
+    const THRESHOLD = 1e-9;
+
+    function renderMath(target) {
+      if (typeof renderMathInElement !== 'function') return;
+      const root = target || document.body;
+      renderMathInElement(root, {
+        delimiters: [
+          { left: '$$', right: '$$', display: true },
+          { left: '$', right: '$', display: false }
+        ],
+        throwOnError: false
+      });
+    }
+
+    function toSciParts(val) {
+      if (!isFinite(val) || val <= 0) {
+        return { mantissa: 0, exp: 0, isZero: true };
+      }
+      const exp = Math.floor(Math.log10(val));
+      let mantissa = val / Math.pow(10, exp);
+      // Clean floating point boundary (e.g. 9.999999999 -> 10)
+      if (mantissa >= 9.9995) {
+        return { mantissa: 1.0, exp: exp + 1, isZero: false };
+      }
+      return { mantissa: mantissa, exp: exp, isZero: false };
+    }
+
+    function formatLatexSci(val, decimals) {
+      const dec = typeof decimals === 'number' ? decimals : 2;
+      if (!isFinite(val) || val <= 0) return `0`;
+      if (val >= 0.999999) return `1{,}0`;
+      const parts = toSciParts(val);
+      const mStr = parts.mantissa.toFixed(dec).replace('.', '{,}');
+      if (parts.exp === 0) return mStr;
+      return `${mStr} \\times 10^{${parts.exp}}`;
+    }
+
+    function formatSvgSciTspan(val, decimals) {
+      const dec = typeof decimals === 'number' ? decimals : 1;
+      if (!isFinite(val) || val <= 0) return `0`;
+      if (val >= 0.999999) return `1,0`;
+      const parts = toSciParts(val);
+      const mStr = parts.mantissa.toFixed(dec).replace('.', ',');
+      if (parts.exp === 0) return mStr;
+      return `${mStr} × 10<tspan dy="-4" font-size="78%">${parts.exp}</tspan>`;
+    }
+
+    function escapeXml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function binom(n, k) {
+      if (k < 0 || k > n) return 0;
+      let res = 1;
+      for (let i = 1; i <= k; i++) {
+        res = (res * (n - i + 1)) / i;
+      }
+      return res;
+    }
+
+    function exactOr(probs) {
+      let prod = 1;
+      for (let i = 0; i < probs.length; i++) {
+        const p = Math.min(1, Math.max(0, probs[i]));
+        prod *= (1 - p);
+      }
+      return 1 - prod;
+    }
+
+    function approxOr(probs) {
+      let s = 0;
+      for (let i = 0; i < probs.length; i++) s += probs[i];
+      return Math.min(1, s);
+    }
+
+    function exactAnd(probs) {
+      let prod = 1;
+      for (let i = 0; i < probs.length; i++) {
+        prod *= Math.min(1, Math.max(0, probs[i]));
+      }
+      return prod;
+    }
+
+    function exactKofN(k, n, p) {
+      let total = 0;
+      const clampedP = Math.min(1, Math.max(0, p));
+      for (let j = k; j <= n; j++) {
+        total += binom(n, j) * Math.pow(clampedP, j) * Math.pow(1 - clampedP, n - j);
+      }
+      return total;
+    }
+
+    // =========================================================================
+    // 2. SECTION 01: GATE COMPARATOR
+    // =========================================================================
+    function updateGateComparator() {
+      const sliderA = document.getElementById('cmp-exp-a');
+      const sliderB = document.getElementById('cmp-exp-b');
+      const labelA = document.getElementById('cmp-label-a');
+      const labelB = document.getElementById('cmp-label-b');
+      const out = document.getElementById('cmp-output');
+      if (!sliderA || !sliderB || !out) return;
+
+      const expA = parseInt(sliderA.value, 10);
+      const expB = parseInt(sliderB.value, 10);
+      const pA = 5.0 * Math.pow(10, expA);
+      const pB = 2.0 * Math.pow(10, expB);
+
+      if (labelA) labelA.textContent = `$5{,}0 \\times 10^{${expA}}$`;
+      if (labelB) labelB.textContent = `$2{,}0 \\times 10^{${expB}}$`;
+
+      const pOrExact = pA + pB - pA * pB;
+      const pOrApprox = pA + pB;
+      const relErrPct = pOrExact > 0 ? ((pOrApprox - pOrExact) / pOrExact) * 100 : 0;
+      const pAnd = pA * pB;
+
+      out.innerHTML = `
+        <span class="label-mono">Resultado analítico comparado</span>
+        <div style="display: grid; gap: var(--space-sm); margin-top: var(--space-sm);">
+          <div class="math-box" style="margin: 0;">
+            $$P_{\\text{OR, exacto}} = P_A + P_B - P_A P_B = ${formatLatexSci(pOrExact, 3)}$$
+            $$P_{\\text{OR, aprox}} = P_A + P_B = ${formatLatexSci(pOrApprox, 3)}$$
+          </div>
+          <p style="margin: 0; font-size: 0.9375rem;">
+            Error relativo de la aproximación lineal: $\\varepsilon_{\\text{rel}} = ${relErrPct.toFixed(4).replace('.', '{,')}\\,\\%$.
+          </p>
+          <p style="margin: 0; font-size: 0.9375rem;">
+            Con puerta $\\text{AND}$ (canales en paralelo): $P_{\\text{AND}} = ${formatLatexSci(pAnd, 2)}$ ${pAnd < THRESHOLD ? `(cumple $< 1{,}0 \\times 10^{-9}$)` : `(supera el umbral catastrófico)`}.
+          </p>
+        </div>
+      `;
+
+      renderMath(labelA);
+      renderMath(labelB);
+      renderMath(out);
+    }
+
+    // =========================================================================
+    // 3. SECTION 02: POWER SYSTEM SOLVED CASE & FAULT INJECTION
+    // =========================================================================
+    const powerState = {
+      pGenMant: 5.0,
+      pGcuMant: 2.0,
+      pRatMant: 1.0,
+      faults: {
+        gen1: false,
+        gcu1: false,
+        gen2: false,
+        gcu2: false,
+        rat: false
+      }
+    };
+
+    function syncPowerGenSlider(val) {
+      const num = document.getElementById('pwr-gen-mant');
+      if (num) num.value = val;
+      powerState.pGenMant = Math.max(0.1, parseFloat(val) || 5.0);
+      updatePowerSystem();
+    }
+    function syncPowerGenInput(val) {
+      const sld = document.getElementById('pwr-gen-slider');
+      const v = Math.max(0.1, parseFloat(val) || 5.0);
+      if (sld) sld.value = Math.min(20, Math.max(1, v));
+      powerState.pGenMant = v;
+      updatePowerSystem();
+    }
+    function syncPowerGcuSlider(val) {
+      const num = document.getElementById('pwr-gcu-mant');
+      if (num) num.value = val;
+      powerState.pGcuMant = Math.max(0.1, parseFloat(val) || 2.0);
+      updatePowerSystem();
+    }
+    function syncPowerGcuInput(val) {
+      const sld = document.getElementById('pwr-gcu-slider');
+      const v = Math.max(0.1, parseFloat(val) || 2.0);
+      if (sld) sld.value = Math.min(15, Math.max(0.5, v));
+      powerState.pGcuMant = v;
+      updatePowerSystem();
+    }
+    function syncPowerRatSlider(val) {
+      const num = document.getElementById('pwr-rat-mant');
+      if (num) num.value = val;
+      powerState.pRatMant = Math.max(0.1, parseFloat(val) || 1.0);
+      updatePowerSystem();
+    }
+    function syncPowerRatInput(val) {
+      const sld = document.getElementById('pwr-rat-slider');
+      const v = Math.max(0.1, parseFloat(val) || 1.0);
+      if (sld) sld.value = Math.min(10, Math.max(0.5, v));
+      powerState.pRatMant = v;
+      updatePowerSystem();
+    }
+
+    function resetPowerParams() {
+      powerState.pGenMant = 5.0;
+      powerState.pGcuMant = 2.0;
+      powerState.pRatMant = 1.0;
+      powerState.faults = { gen1: false, gcu1: false, gen2: false, gcu2: false, rat: false };
+      const gS = document.getElementById('pwr-gen-slider');
+      const gN = document.getElementById('pwr-gen-mant');
+      const cS = document.getElementById('pwr-gcu-slider');
+      const cN = document.getElementById('pwr-gcu-mant');
+      const rS = document.getElementById('pwr-rat-slider');
+      const rN = document.getElementById('pwr-rat-mant');
+      if (gS) gS.value = 5;
+      if (gN) gN.value = 5;
+      if (cS) cS.value = 2;
+      if (cN) cN.value = 2;
+      if (rS) rS.value = 1;
+      if (rN) rN.value = 1;
+      updatePowerSystem();
+    }
+
+    function togglePowerFault(key) {
+      if (Object.prototype.hasOwnProperty.call(powerState.faults, key)) {
+        powerState.faults[key] = !powerState.faults[key];
+        updatePowerSystem();
+      }
+    }
+
+    function setPowerScenario(name) {
+      powerState.faults = { gen1: false, gcu1: false, gen2: false, gcu2: false, rat: false };
+      if (name === 'single') {
+        powerState.faults.gen1 = true;
+      } else if (name === 'dualbus') {
+        powerState.faults.gen1 = true;
+        powerState.faults.gcu2 = true;
+      } else if (name === 'catastrophic') {
+        powerState.faults.gen1 = true;
+        powerState.faults.gen2 = true;
+        powerState.faults.rat = true;
+      }
+      updatePowerSystem();
+    }
+
+    function updatePowerSystem() {
+      const pGenNom = powerState.pGenMant * 1e-4;
+      const pGcuNom = powerState.pGcuMant * 1e-4;
+      const pRatNom = powerState.pRatMant * 1e-3;
+
+      const f = powerState.faults;
+      const pGen1 = f.gen1 ? 1.0 : pGenNom;
+      const pGcu1 = f.gcu1 ? 1.0 : pGcuNom;
+      const pGen2 = f.gen2 ? 1.0 : pGenNom;
+      const pGcu2 = f.gcu2 ? 1.0 : pGcuNom;
+      const pRat = f.rat ? 1.0 : pRatNom;
+
+      const bus1Failed = f.gen1 || f.gcu1;
+      const bus2Failed = f.gen2 || f.gcu2;
+      const ratFailed = f.rat;
+      const topFailed = bus1Failed && bus2Failed && ratFailed;
+
+      const pBus1Approx = bus1Failed ? 1.0 : Math.min(1, pGen1 + pGcu1);
+      const pBus2Approx = bus2Failed ? 1.0 : Math.min(1, pGen2 + pGcu2);
+      const pBus1Exact = exactOr([pGen1, pGcu1]);
+      const pBus2Exact = exactOr([pGen2, pGcu2]);
+
+      const pTotalApprox = pBus1Approx * pBus2Approx * pRat;
+      const pTotalExact = pBus1Exact * pBus2Exact * pRat;
+      const compliant = pTotalExact < THRESHOLD;
+
+      // Update top compliance badge
+      const badge = document.getElementById('power-compliance-tag');
+      if (badge) {
+        if (topFailed) {
+          badge.className = 'tag tag-fail';
+          badge.textContent = 'Evento cima activo (P = 1)';
+        } else if (compliant) {
+          badge.className = 'tag tag-ok';
+          badge.innerHTML = 'Cumple ($< 10^{-9}$)';
+          renderMath(badge);
+        } else {
+          badge.className = 'tag tag-fail';
+          badge.innerHTML = 'Supera límite ($\\ge 10^{-9}$)';
+          renderMath(badge);
+        }
+      }
+
+      // Render SVG Diagram
+      const svgWrap = document.getElementById('power-svg-container');
+      if (svgWrap) {
+        const strokeTop = topFailed ? 'var(--error)' : 'var(--on-surface)';
+        const strokeB1 = bus1Failed ? 'var(--error)' : 'var(--on-surface)';
+        const strokeB2 = bus2Failed ? 'var(--error)' : 'var(--on-surface)';
+        const strokeRat = ratFailed ? 'var(--error)' : 'var(--on-surface)';
+        const wB1 = bus1Failed ? 2.5 : 1.5;
+        const wB2 = bus2Failed ? 2.5 : 1.5;
+        const wRat = ratFailed ? 2.5 : 1.5;
+        const wTop = topFailed ? 2.8 : 1.5;
+
+        const cGen1 = f.gen1 ? 'var(--error)' : 'var(--on-surface)';
+        const fGen1 = f.gen1 ? 'var(--error-container)' : 'var(--background)';
+        const cGcu1 = f.gcu1 ? 'var(--error)' : 'var(--on-surface)';
+        const fGcu1 = f.gcu1 ? 'var(--error-container)' : 'var(--background)';
+        const cGen2 = f.gen2 ? 'var(--error)' : 'var(--on-surface)';
+        const fGen2 = f.gen2 ? 'var(--error-container)' : 'var(--background)';
+        const cGcu2 = f.gcu2 ? 'var(--error)' : 'var(--on-surface)';
+        const fGcu2 = f.gcu2 ? 'var(--error-container)' : 'var(--background)';
+        const cRat = f.rat ? 'var(--error)' : 'var(--on-surface)';
+        const fRat = f.rat ? 'var(--error-container)' : 'var(--background)';
+
+        svgWrap.innerHTML = `
+          <svg viewBox="0 0 680 390" role="img" aria-label="Árbol de fallos del sistema de potencia eléctrica embarcada">
+            <!-- Top Event -->
+            <rect x="195" y="14" width="290" height="44" fill="${topFailed ? 'var(--error)' : 'var(--surface-container)'}" stroke="${strokeTop}" stroke-width="1.8" />
+            <text x="340" y="34" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="600" fill="${topFailed ? 'var(--on-error)' : 'var(--on-surface)'}">PÉRDIDA TOTAL DE POTENCIA ELÉCTRICA</text>
+            <text x="340" y="50" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="${topFailed ? 'var(--on-error)' : 'var(--primary)'}">P = ${formatSvgSciTspan(pTotalExact, 2)}</text>
+
+            <!-- Stem to Top AND Gate -->
+            <line x1="340" y1="58" x2="340" y2="86" stroke="${strokeTop}" stroke-width="${wTop}" />
+
+            <!-- Top AND Gate -->
+            <path d="M 314,132 L 314,108 A 26,22 0 0,1 366,108 L 366,132 Z" fill="${topFailed ? 'var(--error)' : 'var(--primary-container)'}" stroke="${topFailed ? 'var(--error)' : 'var(--primary)'}" stroke-width="1.8" />
+            <text x="340" y="116" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600" fill="${topFailed ? 'var(--on-error)' : 'var(--on-surface)'}">AND</text>
+
+            <!-- Orthogonal branches from AND Gate -->
+            <path d="M 322,132 V 154 H 145 V 176" fill="none" stroke="${strokeB1}" stroke-width="${wB1}" />
+            <path d="M 340,132 V 176" fill="none" stroke="${strokeB2}" stroke-width="${wB2}" />
+            <path d="M 358,132 V 154 H 555 V 296" fill="none" stroke="${strokeRat}" stroke-width="${wRat}" />
+
+            <!-- Bus 1 Box -->
+            <rect x="80" y="176" width="130" height="36" fill="${bus1Failed ? 'var(--error-container)' : 'var(--surface-container)'}" stroke="${strokeB1}" stroke-width="1.5" />
+            <text x="145" y="192" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="11" font-weight="600" fill="var(--on-surface)">Pérdida Bus 1</text>
+            <text x="145" y="206" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--on-surface-variant)">${formatSvgSciTspan(pBus1Exact, 1)}</text>
+
+            <!-- Bus 2 Box -->
+            <rect x="275" y="176" width="130" height="36" fill="${bus2Failed ? 'var(--error-container)' : 'var(--surface-container)'}" stroke="${strokeB2}" stroke-width="1.5" />
+            <text x="340" y="192" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="11" font-weight="600" fill="var(--on-surface)">Pérdida Bus 2</text>
+            <text x="340" y="206" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--on-surface-variant)">${formatSvgSciTspan(pBus2Exact, 1)}</text>
+
+            <!-- Stems to OR Gates -->
+            <line x1="145" y1="212" x2="145" y2="230" stroke="${strokeB1}" stroke-width="${wB1}" />
+            <line x1="340" y1="212" x2="340" y2="230" stroke="${strokeB2}" stroke-width="${wB2}" />
+
+            <!-- Bus 1 OR Gate -->
+            <path d="M 121,274 Q 145,263 169,274 Q 167,244 145,230 Q 123,244 121,274 Z" fill="${bus1Failed ? 'var(--error)' : 'var(--surface-container)'}" stroke="${strokeB1}" stroke-width="1.6" />
+            <text x="145" y="256" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600" fill="${bus1Failed ? 'var(--on-error)' : 'var(--on-surface)'}">OR</text>
+
+            <!-- Bus 2 OR Gate -->
+            <path d="M 316,274 Q 340,263 364,274 Q 362,244 340,230 Q 318,244 316,274 Z" fill="${bus2Failed ? 'var(--error)' : 'var(--surface-container)'}" stroke="${strokeB2}" stroke-width="1.6" />
+            <text x="340" y="256" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600" fill="${bus2Failed ? 'var(--on-error)' : 'var(--on-surface)'}">OR</text>
+
+            <!-- Wires to Basic Events -->
+            <path d="M 131,269 V 284 H 85 V 296" fill="none" stroke="${cGen1}" stroke-width="${f.gen1 ? 2.4 : 1.4}" />
+            <path d="M 159,269 V 284 H 205 V 296" fill="none" stroke="${cGcu1}" stroke-width="${f.gcu1 ? 2.4 : 1.4}" />
+            <path d="M 326,269 V 284 H 280 V 296" fill="none" stroke="${cGen2}" stroke-width="${f.gen2 ? 2.4 : 1.4}" />
+            <path d="M 354,269 V 284 H 400 V 296" fill="none" stroke="${cGcu2}" stroke-width="${f.gcu2 ? 2.4 : 1.4}" />
+
+            <!-- Basic Event: Gen 1 -->
+            <g class="svg-clickable" tabindex="0" role="button" aria-label="Alternar fallo en Gen 1" onclick="togglePowerFault('gen1')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();togglePowerFault('gen1');}">
+              <circle cx="85" cy="326" r="30" fill="${fGen1}" stroke="${cGen1}" stroke-width="${f.gen1 ? 2.2 : 1.5}" />
+              <text x="85" y="322" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="11" font-weight="600" fill="var(--on-surface)">Gen 1</text>
+              <text x="85" y="337" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="${cGen1}">${f.gen1 ? 'FALLO (1)' : formatSvgSciTspan(pGenNom, 1)}</text>
+            </g>
+
+            <!-- Basic Event: GCU 1 -->
+            <g class="svg-clickable" tabindex="0" role="button" aria-label="Alternar fallo en GCU 1" onclick="togglePowerFault('gcu1')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();togglePowerFault('gcu1');}">
+              <circle cx="205" cy="326" r="30" fill="${fGcu1}" stroke="${cGcu1}" stroke-width="${f.gcu1 ? 2.2 : 1.5}" />
+              <text x="205" y="322" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="11" font-weight="600" fill="var(--on-surface)">GCU 1</text>
+              <text x="205" y="337" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="${cGcu1}">${f.gcu1 ? 'FALLO (1)' : formatSvgSciTspan(pGcuNom, 1)}</text>
+            </g>
+
+            <!-- Basic Event: Gen 2 -->
+            <g class="svg-clickable" tabindex="0" role="button" aria-label="Alternar fallo en Gen 2" onclick="togglePowerFault('gen2')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();togglePowerFault('gen2');}">
+              <circle cx="280" cy="326" r="30" fill="${fGen2}" stroke="${cGen2}" stroke-width="${f.gen2 ? 2.2 : 1.5}" />
+              <text x="280" y="322" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="11" font-weight="600" fill="var(--on-surface)">Gen 2</text>
+              <text x="280" y="337" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="${cGen2}">${f.gen2 ? 'FALLO (1)' : formatSvgSciTspan(pGenNom, 1)}</text>
+            </g>
+
+            <!-- Basic Event: GCU 2 -->
+            <g class="svg-clickable" tabindex="0" role="button" aria-label="Alternar fallo en GCU 2" onclick="togglePowerFault('gcu2')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();togglePowerFault('gcu2');}">
+              <circle cx="400" cy="326" r="30" fill="${fGcu2}" stroke="${cGcu2}" stroke-width="${f.gcu2 ? 2.2 : 1.5}" />
+              <text x="400" y="322" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="11" font-weight="600" fill="var(--on-surface)">GCU 2</text>
+              <text x="400" y="337" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="${cGcu2}">${f.gcu2 ? 'FALLO (1)' : formatSvgSciTspan(pGcuNom, 1)}</text>
+            </g>
+
+            <!-- Basic Event: RAT -->
+            <g class="svg-clickable" tabindex="0" role="button" aria-label="Alternar fallo en RAT" onclick="togglePowerFault('rat')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();togglePowerFault('rat');}">
+              <circle cx="555" cy="326" r="32" fill="${fRat}" stroke="${cRat}" stroke-width="${f.rat ? 2.2 : 1.5}" />
+              <text x="555" y="321" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="11" font-weight="600" fill="var(--on-surface)">RAT</text>
+              <text x="555" y="336" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="${cRat}">${f.rat ? 'FALLO (1)' : formatSvgSciTspan(pRatNom, 1)}</text>
+            </g>
+
+            <text x="555" y="375" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="10" fill="var(--on-surface-variant)">Emergencia independiente</text>
+          </svg>
+        `;
+      }
+
+      // Render Analytical Math Panel
+      const mathPanel = document.getElementById('power-math-panel');
+      if (mathPanel) {
+        const marginFactor = pTotalExact > 0 ? (THRESHOLD / pTotalExact) : Infinity;
+        const anyInjected = f.gen1 || f.gcu1 || f.gen2 || f.gcu2 || f.rat;
+        const statusNoticeClass = topFailed ? 'is-error' : (compliant ? 'is-success' : 'is-error');
+        const statusMsg = topFailed
+          ? `Fallo catastrófico confirmado: han caído ambos buses principales y la $\\text{RAT}$ simultáneamente ($P_{\\text{total}} = 1{,}0$).`
+          : compliant
+            ? `El diseño <strong>cumple la normativa</strong> ($P_{\\text{total}} < 1{,}0 \\times 10^{-9}$) con un margen de seguridad de $${marginFactor.toFixed(2).replace('.', '{,')}\\times$.`
+            : `<strong>Incumplimiento normativo</strong>: $P_{\\text{total}} \\ge 1{,}0 \\times 10^{-9}$. Es necesario aumentar redundancia o reducir $P_i$.`;
+
+        mathPanel.innerHTML = `
+          <span class="label-mono">Desarrollo analítico${anyInjected ? ' (condicionado por fallos activos)' : ' nominal'}</span>
+          <div class="math-box" style="margin-top: var(--space-sm);">
+            $$P_{\\text{Bus 1}} = ${bus1Failed ? '1{,}0' : `${formatLatexSci(pGen1, 1)} + ${formatLatexSci(pGcu1, 1)} = ${formatLatexSci(pBus1Approx, 2)}`}$$
+            $$P_{\\text{Bus 2}} = ${bus2Failed ? '1{,}0' : `${formatLatexSci(pGen2, 1)} + ${formatLatexSci(pGcu2, 1)} = ${formatLatexSci(pBus2Approx, 2)}`}$$
+            $$P_{\\text{total, aprox}} = (${formatLatexSci(pBus1Approx, 2)}) \\cdot (${formatLatexSci(pBus2Approx, 2)}) \\cdot (${formatLatexSci(pRat, 1)}) = ${formatLatexSci(pTotalApprox, 2)}$$
+            $$P_{\\text{total, exacto}} = ${formatLatexSci(pTotalExact, 4)} ${compliant ? '<' : '\\ge'} 1{,}0 \\times 10^{-9}$$
+          </div>
+          <div class="notice-strip ${statusNoticeClass}" style="margin-top: 0;">
+            <p class="notice-body">${statusMsg}</p>
+          </div>
+        `;
+        renderMath(mathPanel);
+      }
+    }
+
+    // =========================================================================
+    // 4. SECTION 03: OTHER DOCUMENTED COURSE ARCHITECTURES
+    // =========================================================================
+    const courseArchState = {
+      active: 'adiru',
+      adiruPAdrMant: 3.0,
+      adiruPIrMant: 2.0,
+      fccPMant: 4.0,
+      fccMode: '4of4',
+      apuFaults: { sc: false, oc: false, roc: false, over: false }
+    };
+
+    function selectCourseArch(key) {
+      courseArchState.active = key;
+      ['adiru', 'fcc', 'apu'].forEach((k) => {
+        const btn = document.getElementById(`tab-${k}`);
+        if (btn) {
+          btn.classList.toggle('is-active', k === key);
+          btn.setAttribute('aria-selected', k === key ? 'true' : 'false');
+        }
+      });
+      renderCourseArch();
+    }
+
+    function updateAdiruParams(which, val) {
+      const v = Math.max(0.5, parseFloat(val) || 1.0);
+      if (which === 'adr') courseArchState.adiruPAdrMant = v;
+      if (which === 'ir') courseArchState.adiruPIrMant = v;
+      renderCourseArch();
+    }
+
+    function updateFccParams(val) {
+      courseArchState.fccPMant = Math.max(0.5, parseFloat(val) || 4.0);
+      renderCourseArch();
+    }
+
+    function setFccMode(mode) {
+      courseArchState.fccMode = mode;
+      renderCourseArch();
+    }
+
+    function toggleApuFault(key) {
+      if (Object.prototype.hasOwnProperty.call(courseArchState.apuFaults, key)) {
+        courseArchState.apuFaults[key] = !courseArchState.apuFaults[key];
+        renderCourseArch();
+      }
+    }
+
+    function renderCourseArch() {
+      const svgEl = document.getElementById('course-arch-svg');
+      const mathEl = document.getElementById('course-arch-math');
+      const ctrlEl = document.getElementById('course-arch-controls');
+      if (!svgEl || !mathEl || !ctrlEl) return;
+
+      if (courseArchState.active === 'adiru') {
+        const pAdr = courseArchState.adiruPAdrMant * 1e-4;
+        const pIr = courseArchState.adiruPIrMant * 1e-4;
+        const pUnit = exactOr([pAdr, pIr]);
+        const pTotalLoss = Math.pow(pUnit, 3);
+        const p2of3 = exactKofN(2, 3, pUnit);
+
+        svgEl.innerHTML = `
+          <svg viewBox="0 0 680 350" role="img" aria-label="Árbol de fallos de triple redundancia ADIRU">
+            <rect x="200" y="14" width="280" height="42" fill="var(--surface-container)" stroke="var(--on-surface)" stroke-width="1.6" />
+            <text x="340" y="33" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="12" font-weight="600" fill="var(--on-surface)">PÉRDIDA TOTAL DE DATOS ADIRU</text>
+            <text x="340" y="48" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10.5" fill="var(--primary)">P = ${formatSvgSciTspan(pTotalLoss, 2)}</text>
+
+            <line x1="340" y1="56" x2="340" y2="82" stroke="var(--on-surface)" stroke-width="1.5" />
+            <path d="M 314,126 L 314,104 A 26,22 0 0,1 366,104 L 366,126 Z" fill="var(--primary-container)" stroke="var(--primary)" stroke-width="1.8" />
+            <text x="340" y="111" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11.5" font-weight="600" fill="var(--on-surface)">AND</text>
+
+            <path d="M 322,126 V 146 H 115 V 170" fill="none" stroke="var(--on-surface)" stroke-width="1.5" />
+            <path d="M 340,126 V 170" fill="none" stroke="var(--on-surface)" stroke-width="1.5" />
+            <path d="M 358,126 V 146 H 565 V 170" fill="none" stroke="var(--on-surface)" stroke-width="1.5" />
+
+            ${[
+              { x: 115, title: 'ADIRU 1 (Piloto)' },
+              { x: 340, title: 'ADIRU 2 (Copiloto)' },
+              { x: 565, title: 'ADIRU 3 (Reserva)' }
+            ].map((u) => `
+              <rect x="${u.x - 65}" y="170" width="130" height="34" fill="var(--surface-container)" stroke="var(--on-surface)" stroke-width="1.4" />
+              <text x="${u.x}" y="185" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="11" font-weight="600" fill="var(--on-surface)">${u.title}</text>
+              <text x="${u.x}" y="198" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="var(--on-surface-variant)">${formatSvgSciTspan(pUnit, 1)}</text>
+              <line x1="${u.x}" y1="204" x2="${u.x}" y2="220" stroke="var(--on-surface)" stroke-width="1.4" />
+              <path d="M ${u.x - 20},258 Q ${u.x},248 ${u.x + 20},258 Q ${u.x + 18},232 ${u.x},220 Q ${u.x - 18},232 ${u.x - 20},258 Z" fill="var(--surface-container)" stroke="var(--on-surface)" stroke-width="1.5" />
+              <text x="${u.x}" y="242" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="600" fill="var(--on-surface)">OR</text>
+              <path d="M ${u.x - 12},254 V 268 H ${u.x - 42} V 280" fill="none" stroke="var(--on-surface)" stroke-width="1.4" />
+              <path d="M ${u.x + 12},254 V 268 H ${u.x + 42} V 280" fill="none" stroke="var(--on-surface)" stroke-width="1.4" />
+              <circle cx="${u.x - 42}" cy="306" r="26" fill="var(--background)" stroke="var(--on-surface)" stroke-width="1.4" />
+              <text x="${u.x - 42}" y="303" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="10.5" font-weight="600" fill="var(--on-surface)">ADR</text>
+              <text x="${u.x - 42}" y="316" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="8.5" fill="var(--on-surface-variant)">${formatSvgSciTspan(pAdr, 1)}</text>
+              <circle cx="${u.x + 42}" cy="306" r="26" fill="var(--background)" stroke="var(--on-surface)" stroke-width="1.4" />
+              <text x="${u.x + 42}" y="303" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="10.5" font-weight="600" fill="var(--on-surface)">IR</text>
+              <text x="${u.x + 42}" y="316" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="8.5" fill="var(--on-surface-variant)">${formatSvgSciTspan(pIr, 1)}</text>
+            `).join('')}
+          </svg>
+        `;
+
+        mathEl.innerHTML = `
+          <span class="label-mono">Triple redundancia ADIRU · Análisis</span>
+          <p class="prose-muted" style="margin-top: var(--space-xs);">
+            Cada $\\text{ADIRU}$ combina un computador de datos de aire ($\\text{ADR}$) y una referencia inercial láser ($\\text{IR}$). La aeronave embarca 3 unidades independientes: piloto, copiloto y reserva.
+          </p>
+          <div class="math-box">
+            $$P_{\\text{ADIRU}} \\approx P_{\\text{ADR}} + P_{\\text{IR}} = ${formatLatexSci(pAdr, 1)} + ${formatLatexSci(pIr, 1)} = ${formatLatexSci(pUnit, 2)}$$
+            $$P_{\\text{pérdida total (3/3)}} = \\left(P_{\\text{ADIRU}}\\right)^{3} = ${formatLatexSci(pTotalLoss, 2)}$$
+            $$P_{\\text{pérdida mayoría (2/3)}} = 3 P_{\\text{ADIRU}}^{2}(1-P_{\\text{ADIRU}}) + P_{\\text{ADIRU}}^{3} = ${formatLatexSci(p2of3, 2)}$$
+          </div>
+          <div class="notice-strip ${pTotalLoss < THRESHOLD ? 'is-success' : 'is-error'}" style="margin-top: 0;">
+            <p class="notice-body">
+              Pérdida total (3 de 3): ${pTotalLoss < THRESHOLD ? `cumple $< 1{,}0 \\times 10^{-9}$` : `supera $1{,}0 \\times 10^{-9}$`}. Observa que la pérdida de votación (2 de 3) exige $P_{\\text{ADIRU}}$ mucho menor si no existe degradación controlada a modo manual.
+            </p>
+          </div>
+        `;
+
+        ctrlEl.innerHTML = `
+          <span class="label-mono">Parámetros por canal</span>
+          <div style="display: grid; gap: var(--space-md); margin-top: var(--space-sm);">
+            <div class="field-group">
+              <label class="field-label" for="adiru-adr-rng">$P_{\\text{ADR}}$ (mantisa $\\times 10^{-4}$)</label>
+              <div class="slider-row">
+                <input type="range" id="adiru-adr-rng" min="0.5" max="10" step="0.5" value="${courseArchState.adiruPAdrMant}" oninput="updateAdiruParams('adr', this.value)">
+                <span class="label-mono">$${courseArchState.adiruPAdrMant.toFixed(1).replace('.', '{,')} \\times 10^{-4}$</span>
+              </div>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="adiru-ir-rng">$P_{\\text{IR}}$ (mantisa $\\times 10^{-4}$)</label>
+              <div class="slider-row">
+                <input type="range" id="adiru-ir-rng" min="0.5" max="10" step="0.5" value="${courseArchState.adiruPIrMant}" oninput="updateAdiruParams('ir', this.value)">
+                <span class="label-mono">$${courseArchState.adiruPIrMant.toFixed(1).replace('.', '{,')} \\times 10^{-4}$</span>
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (courseArchState.active === 'fcc') {
+        const pFcc = courseArchState.fccPMant * 1e-3;
+        const k = courseArchState.fccMode === '4of4' ? 4 : courseArchState.fccMode === '3of4' ? 3 : 2;
+        const pResult = exactKofN(k, 4, pFcc);
+        const gateLabel = k === 4 ? 'AND' : `${k}/4`;
+
+        svgEl.innerHTML = `
+          <svg viewBox="0 0 680 310" role="img" aria-label="Árbol de fallos de redundancia cuádruple FCC Fly-by-Wire">
+            <rect x="195" y="14" width="290" height="44" fill="var(--surface-container)" stroke="var(--on-surface)" stroke-width="1.6" />
+            <text x="340" y="33" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="12" font-weight="600" fill="var(--on-surface)">PÉRDIDA CONTROL FLY-BY-WIRE (${k} DE 4)</text>
+            <text x="340" y="49" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10.5" fill="var(--primary)">P = ${formatSvgSciTspan(pResult, 2)}</text>
+
+            <line x1="340" y1="58" x2="340" y2="90" stroke="var(--on-surface)" stroke-width="1.5" />
+            <path d="M 310,136 L 310,112 A 30,22 0 0,1 370,112 L 370,136 Z" fill="var(--primary-container)" stroke="var(--primary)" stroke-width="1.8" />
+            <text x="340" y="120" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600" fill="var(--on-surface)">${gateLabel}</text>
+
+            ${[110, 260, 420, 570].map((cx, idx) => `
+              <path d="M ${318 + idx * 14.6},136 V 162 H ${cx} V 202" fill="none" stroke="var(--on-surface)" stroke-width="1.5" />
+              <circle cx="${cx}" cy="236" r="34" fill="var(--background)" stroke="var(--on-surface)" stroke-width="1.5" />
+              <text x="${cx}" y="232" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="11.5" font-weight="600" fill="var(--on-surface)">FCC ${idx + 1}</text>
+              <text x="${cx}" y="247" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="var(--on-surface-variant)">${formatSvgSciTspan(pFcc, 1)}</text>
+            `).join('')}
+
+            <text x="340" y="294" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="11" fill="var(--on-surface-variant)">4 computadores de control de vuelo independientes implementando las leyes de pilotaje</text>
+          </svg>
+        `;
+
+        mathEl.innerHTML = `
+          <span class="label-mono">Redundancia cuádruple FCC · Análisis</span>
+          <p class="prose-muted" style="margin-top: var(--space-xs);">
+            Los sistemas críticos $\\text{FCS}$ (<em>Flight Control System</em>) emplean 4 $\\text{FCC}$ independientes para tolerar fallos múltiples sin perder la envolvente de vuelo protegida.
+          </p>
+          <div class="math-box">
+            $$P_{\\text{FCC}} = ${formatLatexSci(pFcc, 1)}$$
+            $$P_{${k}/4} = \\sum_{j=${k}}^{4} \\binom{4}{j} P_{\\text{FCC}}^{j}(1 - P_{\\text{FCC}})^{4-j} = ${formatLatexSci(pResult, 2)}$$
+          </div>
+          <div class="notice-strip ${pResult < THRESHOLD ? 'is-success' : 'is-error'}" style="margin-top: 0;">
+            <p class="notice-body">
+              Con $P_{\\text{FCC}} = ${formatLatexSci(pFcc, 1)}$ en criterio ${k}-de-4, el fallo alcanza $${formatLatexSci(pResult, 2)}$ (${pResult < THRESHOLD ? 'cumple' : 'no cumple'} el límite de $1{,}0 \\times 10^{-9}$).
+            </p>
+          </div>
+        `;
+
+        ctrlEl.innerHTML = `
+          <span class="label-mono">Criterio de fallo y fiabilidad por computador</span>
+          <div style="display: grid; gap: var(--space-md); margin-top: var(--space-sm);">
+            <div class="btn-row">
+              <button type="button" class="btn btn-ghost btn-sm ${courseArchState.fccMode === '4of4' ? 'is-selected' : ''}" onclick="setFccMode('4of4')">4 de 4 (AND total)</button>
+              <button type="button" class="btn btn-ghost btn-sm ${courseArchState.fccMode === '3of4' ? 'is-selected' : ''}" onclick="setFccMode('3of4')">3 de 4</button>
+              <button type="button" class="btn btn-ghost btn-sm ${courseArchState.fccMode === '2of4' ? 'is-selected' : ''}" onclick="setFccMode('2of4')">2 de 4</button>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="fcc-p-rng">$P_{\\text{FCC}}$ (mantisa $\\times 10^{-3}$)</label>
+              <div class="slider-row">
+                <input type="range" id="fcc-p-rng" min="0.5" max="10" step="0.5" value="${courseArchState.fccPMant}" oninput="updateFccParams(this.value)">
+                <span class="label-mono">$${courseArchState.fccPMant.toFixed(1).replace('.', '{,')} \\times 10^{-3}$</span>
+              </div>
+            </div>
+          </div>
+        `;
+      } else {
+        // APU ECB / Engine temperature logic
+        const f = courseArchState.apuFaults;
+        const sensorFault = f.sc || f.oc || f.roc;
+        const anyApuAlert = sensorFault || f.over;
+        const cSc = f.sc ? 'var(--error)' : 'var(--on-surface)';
+        const cOc = f.oc ? 'var(--error)' : 'var(--on-surface)';
+        const cRoc = f.roc ? 'var(--error)' : 'var(--on-surface)';
+        const cOver = f.over ? 'var(--error)' : 'var(--on-surface)';
+        const cSens = sensorFault ? 'var(--error)' : 'var(--on-surface)';
+        const cTop = anyApuAlert ? 'var(--error)' : 'var(--on-surface)';
+
+        svgEl.innerHTML = `
+          <svg viewBox="0 0 680 360" role="img" aria-label="Árbol lógico de detección de fallos térmicos en motor y ECB de la APU">
+            <rect x="180" y="14" width="320" height="42" fill="${anyApuAlert ? 'var(--error)' : 'var(--surface-container)'}" stroke="${cTop}" stroke-width="1.8" />
+            <text x="340" y="33" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="12" font-weight="600" fill="${anyApuAlert ? 'var(--on-error)' : 'var(--on-surface)'}">AVISO DE FALLO TÉRMICO MOTOR / ECB APU</text>
+            <text x="340" y="48" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" fill="${anyApuAlert ? 'var(--on-error)' : 'var(--primary)'}">${anyApuAlert ? 'ALARMA ACTIVA' : 'LÓGICA NOMINAL (0)'}</text>
+
+            <line x1="340" y1="56" x2="340" y2="82" stroke="${cTop}" stroke-width="${anyApuAlert ? 2.4 : 1.5}" />
+            <path d="M 314,126 Q 340,114 366,126 Q 364,96 340,82 Q 316,96 314,126 Z" fill="${anyApuAlert ? 'var(--error)' : 'var(--surface-container)'}" stroke="${cTop}" stroke-width="1.6" />
+            <text x="340" y="108" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600" fill="${anyApuAlert ? 'var(--on-error)' : 'var(--on-surface)'}">OR</text>
+
+            <path d="M 326,121 V 144 H 215 V 166" fill="none" stroke="${cSens}" stroke-width="${sensorFault ? 2.4 : 1.5}" />
+            <path d="M 354,121 V 144 H 555 V 274" fill="none" stroke="${cOver}" stroke-width="${f.over ? 2.4 : 1.5}" />
+
+            <rect x="125" y="166" width="180" height="34" fill="${sensorFault ? 'var(--error-container)' : 'var(--surface-container)'}" stroke="${cSens}" stroke-width="1.5" />
+            <text x="215" y="187" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="11" font-weight="600" fill="var(--on-surface)">Fallo de sensorado (ECB)</text>
+
+            <line x1="215" y1="200" x2="215" y2="218" stroke="${cSens}" stroke-width="${sensorFault ? 2.2 : 1.4}" />
+            <path d="M 191,258 Q 215,248 239,258 Q 237,230 215,218 Q 193,230 191,258 Z" fill="${sensorFault ? 'var(--error)' : 'var(--surface-container)'}" stroke="${cSens}" stroke-width="1.5" />
+            <text x="215" y="242" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10.5" font-weight="600" fill="${sensorFault ? 'var(--on-error)' : 'var(--on-surface)'}">OR</text>
+
+            <path d="M 200,254 V 266 H 80 V 276" fill="none" stroke="${cSc}" stroke-width="${f.sc ? 2.2 : 1.4}" />
+            <path d="M 215,253 V 276" fill="none" stroke="${cOc}" stroke-width="${f.oc ? 2.2 : 1.4}" />
+            <path d="M 230,254 V 266 H 360 V 276" fill="none" stroke="${cRoc}" stroke-width="${f.roc ? 2.2 : 1.4}" />
+
+            <!-- Short Circuit -->
+            <g class="svg-clickable" tabindex="0" role="button" aria-label="Simular Fallo 126 Short Circuit" onclick="toggleApuFault('sc')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleApuFault('sc');}">
+              <rect x="20" y="276" width="120" height="62" fill="${f.sc ? 'var(--error-container)' : 'var(--background)'}" stroke="${cSc}" stroke-width="${f.sc ? 2.2 : 1.4}" />
+              <text x="80" y="295" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="600" fill="${cSc}">FALLO 126</text>
+              <text x="80" y="311" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="10.5" fill="var(--on-surface)">Short Circuit</text>
+              <text x="80" y="326" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="var(--on-surface-variant)">R muy baja / T &lt; 100</text>
+            </g>
+
+            <!-- Open Circuit -->
+            <g class="svg-clickable" tabindex="0" role="button" aria-label="Simular Fallo 128 Open Circuit" onclick="toggleApuFault('oc')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleApuFault('oc');}">
+              <rect x="155" y="276" width="120" height="62" fill="${f.oc ? 'var(--error-container)' : 'var(--background)'}" stroke="${cOc}" stroke-width="${f.oc ? 2.2 : 1.4}" />
+              <text x="215" y="295" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="600" fill="${cOc}">FALLO 128</text>
+              <text x="215" y="311" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="10.5" fill="var(--on-surface)">Open Circuit</text>
+              <text x="215" y="326" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="var(--on-surface-variant)">R muy alta / T baja</text>
+            </g>
+
+            <!-- ROC Fault -->
+            <g class="svg-clickable" tabindex="0" role="button" aria-label="Simular Fallo 129 ROC Fault" onclick="toggleApuFault('roc')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleApuFault('roc');}">
+              <rect x="290" y="276" width="140" height="62" fill="${f.roc ? 'var(--error-container)' : 'var(--background)'}" stroke="${cRoc}" stroke-width="${f.roc ? 2.2 : 1.4}" />
+              <text x="360" y="295" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="600" fill="${cRoc}">FALLO 129 · ROC</text>
+              <text x="360" y="311" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="10.5" fill="var(--on-surface)">Bloques Z<tspan dy="-4" font-size="78%">-1</tspan><tspan dy="4" font-size="100%"> + ABS</tspan></text>
+              <text x="360" y="326" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="var(--on-surface-variant)">|T(k) - T(k-1)| alto</text>
+            </g>
+
+            <!-- Overtemp -->
+            <g class="svg-clickable" tabindex="0" role="button" aria-label="Simular Sobretemperatura T mayor que 1000" onclick="toggleApuFault('over')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleApuFault('over');}">
+              <rect x="490" y="276" width="130" height="62" fill="${f.over ? 'var(--error-container)' : 'var(--background)'}" stroke="${cOver}" stroke-width="${f.over ? 2.2 : 1.4}" />
+              <text x="555" y="295" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="600" fill="${cOver}">MOTOR</text>
+              <text x="555" y="311" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="10.5" fill="var(--on-surface)">Sobretemperatura</text>
+              <text x="555" y="326" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="var(--on-surface-variant)">T &gt; 1000</text>
+            </g>
+          </svg>
+        `;
+
+        mathEl.innerHTML = `
+          <span class="label-mono">Lógica ECB de la APU y temperatura de motor</span>
+          <p class="prose-muted" style="margin-top: var(--space-xs);">
+            Los problemas 1 y 32 y la Figura 9 del temario combinan comparadores de temperatura ($T < 100$ o $T > 1000$), el bloque de retardo unitario $Z^{-1}$ y el valor absoluto $\\text{ABS}$ para detectar tres códigos de fallo de la $\\text{ECB}$:
+          </p>
+          <div class="math-box">
+            $$\\text{Fallo}_{\\text{ROC}} \\iff \\left| T(k) - Z^{-1}T(k) \\right| > \\Delta T_{\\text{máx}}$$
+            $$\\text{Alarma} = \\text{Fallo}_{126\\,\\text{(SC)}} \\lor \\text{Fallo}_{128\\,\\text{(OC)}} \\lor \\text{Fallo}_{129\\,\\text{(ROC)}} \\lor (T > 1000)$$
+          </div>
+          <p class="prose-muted" style="margin-bottom: 0;">
+            Haz clic en los bloques del diagrama para activar cualquiera de los códigos $\\text{ECB}$ (126, 128, 129) o la condición real de sobretemperatura.
+          </p>
+        `;
+
+        ctrlEl.innerHTML = `
+          <span class="label-mono">Inyector de códigos ECB</span>
+          <div class="btn-row" style="margin-top: var(--space-sm);">
+            <button type="button" class="btn btn-ghost btn-sm ${f.sc ? 'is-selected' : ''}" onclick="toggleApuFault('sc')">126 Short Circuit</button>
+            <button type="button" class="btn btn-ghost btn-sm ${f.oc ? 'is-selected' : ''}" onclick="toggleApuFault('oc')">128 Open Circuit</button>
+            <button type="button" class="btn btn-ghost btn-sm ${f.roc ? 'is-selected' : ''}" onclick="toggleApuFault('roc')">129 ROC ($Z^{-1}$)</button>
+            <button type="button" class="btn btn-ghost btn-sm ${f.over ? 'is-selected' : ''}" onclick="toggleApuFault('over')">$T > 1000$</button>
+          </div>
+        `;
+      }
+
+      renderMath(mathEl);
+      renderMath(ctrlEl);
+    }
+
+    // =========================================================================
+    // 5. SECTION 04: 8 PDF SCHEMES WORKBENCH & PERSISTENCE
+    // =========================================================================
+    const PDF_METADATA = [
+      { id: 1, tag: 'Lámina 1 (PDF)', dims: '625 × 600 px' },
+      { id: 2, tag: 'Lámina 2 (PDF)', dims: '541 × 600 px' },
+      { id: 3, tag: 'Lámina 3 (PDF)', dims: '800 × 442 px' },
+      { id: 4, tag: 'Lámina 4 (PDF)', dims: '744 × 496 px' },
+      { id: 5, tag: 'Lámina 5 (PDF)', dims: '800 × 569 px' },
+      { id: 6, tag: 'Lámina 6 (PDF)', dims: '800 × 594 px' },
+      { id: 7, tag: 'Lámina 7 (PDF)', dims: '628 × 397 px' },
+      { id: 8, tag: 'Lámina 8 (PDF)', dims: '793 × 546 px' }
+    ];
+
+    function makeDefaultScheme(id) {
+      return {
+        id: id,
+        title: `Esquema ${id} — Sistema aeronáutico`,
+        topology: 'and_branches',
+        kVal: 2,
+        nVal: 3,
+        saved: false,
+        branches: [
+          {
+            name: 'Canal principal A',
+            items: [
+              { label: 'Unidad 1', mant: 5.0, exp: -4 },
+              { label: 'Controlador 1', mant: 2.0, exp: -4 }
+            ]
+          },
+          {
+            name: 'Canal principal B',
+            items: [
+              { label: 'Unidad 2', mant: 5.0, exp: -4 },
+              { label: 'Controlador 2', mant: 2.0, exp: -4 }
+            ]
+          },
+          {
+            name: 'Sistema de reserva',
+            items: [
+              { label: 'Reserva', mant: 1.0, exp: -3 }
+            ]
+          }
+        ]
+      };
+    }
+
+    const workbenchState = {
+      activeSchemeId: 1,
+      schemes: {}
+    };
+
+    for (let i = 1; i <= 8; i++) {
+      workbenchState.schemes[i] = makeDefaultScheme(i);
+    }
+
+    function getActiveScheme() {
+      return workbenchState.schemes[workbenchState.activeSchemeId];
+    }
+
+    function selectWorkbenchScheme(id) {
+      workbenchState.activeSchemeId = id;
+      const resetBtn = document.getElementById('wb-reset-btn');
+      if (resetBtn) {
+        resetBtn.dataset.armed = 'false';
+        resetBtn.textContent = 'Reiniciar esquema';
+      }
+      const fb = document.getElementById('wb-save-feedback');
+      if (fb) fb.innerHTML = '';
+      renderWorkbench();
+    }
+
+    function applyWorkbenchPreset(presetKey) {
+      const s = getActiveScheme();
+      if (presetKey === 'power') {
+        s.title = `Esquema ${s.id} — Potencia eléctrica (2 buses + RAT)`;
+        s.topology = 'and_branches';
+        s.branches = [
+          { name: 'Bus Principal 1', items: [{ label: 'Gen 1', mant: 5.0, exp: -4 }, { label: 'GCU 1', mant: 2.0, exp: -4 }] },
+          { name: 'Bus Principal 2', items: [{ label: 'Gen 2', mant: 5.0, exp: -4 }, { label: 'GCU 2', mant: 2.0, exp: -4 }] },
+          { name: 'Emergencia RAT', items: [{ label: 'RAT', mant: 1.0, exp: -3 }] }
+        ];
+      } else if (presetKey === 'dual_sp') {
+        s.title = `Esquema ${s.id} — Doble canal serie-paralelo`;
+        s.topology = 'and_branches';
+        s.branches = [
+          { name: 'Rama Hidráulica A', items: [{ label: 'Bomba A', mant: 3.0, exp: -4 }, { label: 'Válvula A', mant: 1.5, exp: -4 }, { label: 'Sensor A', mant: 1.0, exp: -4 }] },
+          { name: 'Rama Hidráulica B', items: [{ label: 'Bomba B', mant: 3.0, exp: -4 }, { label: 'Válvula B', mant: 1.5, exp: -4 }, { label: 'Sensor B', mant: 1.0, exp: -4 }] }
+        ];
+      } else if (presetKey === 'or_subs') {
+        s.title = `Esquema ${s.id} — Subsistemas críticos en serie`;
+        s.topology = 'or_subsystems';
+        s.branches = [
+          { name: 'Subsistema Generación (2 canales)', items: [{ label: 'Canal Gen 1', mant: 1.0, exp: -5 }, { label: 'Canal Gen 2', mant: 1.0, exp: -5 }] },
+          { name: 'Subsistema Actuación (3 canales)', items: [{ label: 'Actuador 1', mant: 5.0, exp: -4 }, { label: 'Actuador 2', mant: 5.0, exp: -4 }, { label: 'Actuador 3', mant: 5.0, exp: -4 }] }
+        ];
+      } else if (presetKey === 'voting') {
+        s.title = `Esquema ${s.id} — Consenso por votación 2-de-3`;
+        s.topology = 'k_of_n';
+        s.kVal = 2;
+        s.nVal = 3;
+        s.branches = [
+          { name: 'Canal tipo (repetido n veces)', items: [{ label: 'Sensor', mant: 2.0, exp: -5 }, { label: 'Procesador', mant: 1.0, exp: -5 }] }
+        ];
+      }
+      renderWorkbench();
+    }
+
+    function updateWorkbenchMeta() {
+      const s = getActiveScheme();
+      const titleInput = document.getElementById('wb-title-input');
+      if (titleInput) s.title = titleInput.value;
+      renderWorkbenchOutputs();
+    }
+
+    function changeWorkbenchTopology(topo) {
+      const s = getActiveScheme();
+      s.topology = topo;
+      if (topo === 'k_of_n') {
+        if (!s.branches.length) {
+          s.branches = [{ name: 'Canal unitario', items: [{ label: 'Bloque', mant: 1.0, exp: -5 }] }];
+        }
+        s.nVal = Math.max(2, Math.min(5, s.nVal || 3));
+        s.kVal = Math.max(1, Math.min(s.nVal, s.kVal || 2));
+      } else if (s.branches.length < 2) {
+        s.branches.push({ name: 'Rama 2', items: [{ label: 'Bloque B', mant: 1.0, exp: -4 }] });
+      }
+      renderWorkbench();
+    }
+
+    function updateVotingParams(which, val) {
+      const s = getActiveScheme();
+      const v = parseInt(val, 10);
+      if (which === 'n') {
+        s.nVal = Math.max(2, Math.min(5, v || 3));
+        if (s.kVal > s.nVal) s.kVal = s.nVal;
+      } else {
+        s.kVal = Math.max(1, Math.min(s.nVal, v || 2));
+      }
+      renderWorkbench();
+    }
+
+    function addBranch() {
+      const s = getActiveScheme();
+      if (s.branches.length >= 4) return;
+      const idx = s.branches.length + 1;
+      s.branches.push({
+        name: s.topology === 'or_subsystems' ? `Subsistema ${idx}` : `Rama ${idx}`,
+        items: [{ label: `Elemento ${idx}.1`, mant: 2.0, exp: -4 }]
+      });
+      renderWorkbench();
+    }
+
+    function removeBranch(bIdx) {
+      const s = getActiveScheme();
+      if (s.branches.length <= 2) return;
+      s.branches.splice(bIdx, 1);
+      renderWorkbench();
+    }
+
+    function updateBranchName(bIdx, val) {
+      const s = getActiveScheme();
+      if (s.branches[bIdx]) s.branches[bIdx].name = val;
+      renderWorkbenchOutputs();
+    }
+
+    function addItemToBranch(bIdx) {
+      const s = getActiveScheme();
+      const b = s.branches[bIdx];
+      if (!b || b.items.length >= 4) return;
+      b.items.push({ label: `Bloque ${b.items.length + 1}`, mant: 1.0, exp: -4 });
+      renderWorkbench();
+    }
+
+    function removeItemFromBranch(bIdx, iIdx) {
+      const s = getActiveScheme();
+      const b = s.branches[bIdx];
+      if (!b || b.items.length <= 1) return;
+      b.items.splice(iIdx, 1);
+      renderWorkbench();
+    }
+
+    function updateItemField(bIdx, iIdx, field, val) {
+      const s = getActiveScheme();
+      const item = s.branches[bIdx] && s.branches[bIdx].items[iIdx];
+      if (!item) return;
+      if (field === 'label') {
+        item.label = val;
+      } else if (field === 'mant') {
+        const m = parseFloat(val);
+        item.mant = isFinite(m) ? Math.max(0.1, Math.min(9.99, m)) : 1.0;
+      } else if (field === 'exp') {
+        const e = parseInt(val, 10);
+        item.exp = isFinite(e) ? Math.max(-9, Math.min(-1, e)) : -4;
+      }
+      renderWorkbenchOutputs();
+    }
+
+    function computeSchemeMetrics(s) {
+      const branchResults = [];
+      for (let i = 0; i < s.branches.length; i++) {
+        const b = s.branches[i];
+        const probs = b.items.map((it) => it.mant * Math.pow(10, it.exp));
+        if (s.topology === 'or_subsystems') {
+          // Each subsystem is an AND of its redundant channels
+          const pSub = exactAnd(probs);
+          branchResults.push({ name: b.name, probs: probs, pExact: pSub, pApprox: pSub, gate: 'AND' });
+        } else {
+          // Each branch (in and_branches or k_of_n) is an OR of series components
+          const pExact = exactOr(probs);
+          const pApprox = approxOr(probs);
+          branchResults.push({ name: b.name, probs: probs, pExact: pExact, pApprox: pApprox, gate: 'OR' });
+        }
+      }
+
+      let pTotalExact = 0;
+      let pTotalApprox = 0;
+      if (s.topology === 'and_branches') {
+        pTotalExact = exactAnd(branchResults.map((r) => r.pExact));
+        pTotalApprox = exactAnd(branchResults.map((r) => r.pApprox));
+      } else if (s.topology === 'or_subsystems') {
+        pTotalExact = exactOr(branchResults.map((r) => r.pExact));
+        pTotalApprox = approxOr(branchResults.map((r) => r.pApprox));
+      } else {
+        const unit = branchResults[0] || { pExact: 0, pApprox: 0 };
+        pTotalExact = exactKofN(s.kVal, s.nVal, unit.pExact);
+        pTotalApprox = binom(s.nVal, s.kVal) * Math.pow(unit.pApprox, s.kVal);
+      }
+
+      return {
+        branches: branchResults,
+        pTotalExact: pTotalExact,
+        pTotalApprox: pTotalApprox,
+        compliant: pTotalExact < THRESHOLD
+      };
+    }
+
+    function renderSchemeSelector() {
+      const grid = document.getElementById('scheme-selector-grid');
+      if (!grid) return;
+      let savedCount = 0;
+      grid.innerHTML = PDF_METADATA.map((meta) => {
+        const sc = workbenchState.schemes[meta.id];
+        if (sc && sc.saved) savedCount++;
+        const isActive = workbenchState.activeSchemeId === meta.id;
+        return `
+          <button type="button" role="tab" class="scheme-tab ${isActive ? 'is-active' : ''}" aria-selected="${isActive ? 'true' : 'false'}" onclick="selectWorkbenchScheme(${meta.id})">
+            <span class="scheme-tab-num">
+              <span>ESQUEMA ${meta.id}</span>
+              <span class="status-dot ${sc && sc.saved ? 'is-saved' : ''}" title="${sc && sc.saved ? 'Guardado' : 'Pendiente'}"></span>
+            </span>
+            <span class="scheme-tab-meta">${meta.dims}</span>
+          </button>
+        `;
+      }).join('');
+
+      const kpiSaved = document.getElementById('kpi-saved-count');
+      if (kpiSaved) {
+        kpiSaved.textContent = `$${savedCount} / 8$`;
+        renderMath(kpiSaved);
+      }
+    }
+
+    function renderWorkbench() {
+      renderSchemeSelector();
+      const s = getActiveScheme();
+      const meta = PDF_METADATA[s.id - 1];
+
+      const statusTag = document.getElementById('workbench-status-tag');
+      if (statusTag) statusTag.textContent = `Esquema ${s.id} · ${s.saved ? 'Guardado' : 'En edición'}`;
+
+      const srcMeta = document.getElementById('wb-source-meta');
+      if (srcMeta) srcMeta.textContent = `${meta.tag} · ${meta.dims}`;
+
+      const heading = document.getElementById('wb-heading');
+      if (heading) heading.textContent = `Configuración del Esquema ${s.id}`;
+
+      const titleInput = document.getElementById('wb-title-input');
+      if (titleInput) titleInput.value = s.title;
+
+      const topoSelect = document.getElementById('wb-topology-select');
+      if (topoSelect) topoSelect.value = s.topology;
+
+      // Render topology parameters
+      const topoParamsEl = document.getElementById('wb-topo-params');
+      if (topoParamsEl) {
+        if (s.topology === 'k_of_n') {
+          topoParamsEl.innerHTML = `
+            <div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-md);">
+              <div class="field-group">
+                <label class="field-label" for="wb-k-select">Fallos mínimos ($k$)</label>
+                <select id="wb-k-select" class="select-ctrl" onchange="updateVotingParams('k', this.value)">
+                  ${[1, 2, 3, 4, 5].filter((v) => v <= s.nVal).map((v) => `<option value="${v}" ${s.kVal === v ? 'selected' : ''}>${v}</option>`).join('')}
+                </select>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="wb-n-select">Canales idénticos ($n$)</label>
+                <select id="wb-n-select" class="select-ctrl" onchange="updateVotingParams('n', this.value)">
+                  ${[2, 3, 4, 5].map((v) => `<option value="${v}" ${s.nVal === v ? 'selected' : ''}>${v}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+          `;
+        } else {
+          topoParamsEl.innerHTML = `
+            <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-sm);">
+              <span style="font-size: 0.9375rem;">
+                ${s.topology === 'and_branches'
+                  ? 'Cada rama agrupa sus elementos en serie ($\\text{OR}$) y todas las ramas convergen en una puerta $\\text{AND}$ superior.'
+                  : 'Cada subsistema agrupa canales redundantes en paralelo ($\\text{AND}$) y los subsistemas convergen en una puerta $\\text{OR}$ superior.'}
+              </span>
+              ${s.branches.length < 4 ? `<button type="button" class="btn btn-secondary btn-sm" onclick="addBranch()">+ Añadir ${s.topology === 'or_subsystems' ? 'subsistema' : 'rama'}</button>` : ''}
+            </div>
+          `;
+        }
+        renderMath(topoParamsEl);
+      }
+
+      // Render branches editor
+      const branchesWrap = document.getElementById('wb-branches-container');
+      if (branchesWrap) {
+        const listToRender = s.topology === 'k_of_n' ? [s.branches[0]] : s.branches;
+        branchesWrap.innerHTML = listToRender.map((branch, bIdx) => `
+          <div class="branch-card">
+            <div class="branch-head">
+              <div class="field-group" style="flex: 1 1 200px;">
+                <label class="field-label" for="br-name-${bIdx}">${s.topology === 'k_of_n' ? 'Nombre del canal tipo' : s.topology === 'or_subsystems' ? `Subsistema ${bIdx + 1} (puerta AND)` : `Rama ${bIdx + 1} (puerta OR)`}</label>
+                <input type="text" id="br-name-${bIdx}" class="input-ctrl" value="${escapeXml(branch.name)}" oninput="updateBranchName(${bIdx}, this.value)">
+              </div>
+              <div class="btn-row">
+                ${branch.items.length < 4 ? `<button type="button" class="btn btn-ghost btn-sm" onclick="addItemToBranch(${bIdx})">+ Bloque</button>` : ''}
+                ${s.topology !== 'k_of_n' && s.branches.length > 2 ? `<button type="button" class="btn btn-danger btn-sm" onclick="removeBranch(${bIdx})">Quitar</button>` : ''}
+              </div>
+            </div>
+            <div>
+              ${branch.items.map((it, iIdx) => `
+                <div class="comp-row">
+                  <div class="field-group">
+                    <label class="field-label" for="it-lbl-${bIdx}-${iIdx}">Elemento</label>
+                    <input type="text" id="it-lbl-${bIdx}-${iIdx}" class="input-ctrl" value="${escapeXml(it.label)}" oninput="updateItemField(${bIdx}, ${iIdx}, 'label', this.value)">
+                  </div>
+                  <div class="field-group">
+                    <label class="field-label" for="it-mant-${bIdx}-${iIdx}">Mantisa</label>
+                    <input type="number" id="it-mant-${bIdx}-${iIdx}" class="input-ctrl input-mono" min="0.1" max="9.9" step="0.1" value="${it.mant}" oninput="updateItemField(${bIdx}, ${iIdx}, 'mant', this.value)">
+                  </div>
+                  <div class="field-group">
+                    <label class="field-label" for="it-exp-${bIdx}-${iIdx}">Exponente ($10^{k}$)</label>
+                    <select id="it-exp-${bIdx}-${iIdx}" class="select-ctrl input-mono" onchange="updateItemField(${bIdx}, ${iIdx}, 'exp', this.value)">
+                      ${[-1, -2, -3, -4, -5, -6, -7, -8, -9].map((e) => `<option value="${e}" ${it.exp === e ? 'selected' : ''}>k = ${e}</option>`).join('')}
+                    </select>
+                  </div>
+                  <div>
+                    ${branch.items.length > 1 ? `<button type="button" class="btn btn-ghost btn-sm" aria-label="Eliminar elemento" onclick="removeItemFromBranch(${bIdx}, ${iIdx})">Quitar</button>` : ''}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `).join('');
+        renderMath(branchesWrap);
+      }
+
+      renderWorkbenchOutputs();
+    }
+
+    function renderWorkbenchOutputs() {
+      const s = getActiveScheme();
+      const metrics = computeSchemeMetrics(s);
+
+      // Verdict Tag
+      const verdictTag = document.getElementById('wb-verdict-tag');
+      if (verdictTag) {
+        verdictTag.className = `tag ${metrics.compliant ? 'tag-ok' : 'tag-fail'}`;
+        verdictTag.innerHTML = metrics.compliant ? 'Cumple ($< 10^{-9}$)' : 'Excede ($\\ge 10^{-9}$)';
+        renderMath(verdictTag);
+      }
+
+      // Build Dynamic SVG Fault Tree
+      const svgContainer = document.getElementById('wb-svg-diagram');
+      if (svgContainer) {
+        const W = 720;
+        const H = 385;
+        const topGateLabel = s.topology === 'and_branches' ? 'AND' : (s.topology === 'or_subsystems' ? 'OR' : `${s.kVal}/${s.nVal}`);
+        const isTopOr = s.topology === 'or_subsystems';
+        const branchesToDraw = s.topology === 'k_of_n'
+          ? Array.from({ length: s.nVal }, (_, idx) => ({
+              name: `Canal ${idx + 1}`,
+              items: s.branches[0].items,
+              pExact: metrics.branches[0].pExact,
+              gate: 'OR'
+            }))
+          : s.branches.map((b, idx) => ({
+              name: b.name,
+              items: b.items,
+              pExact: metrics.branches[idx].pExact,
+              gate: metrics.branches[idx].gate
+            }));
+
+        const count = branchesToDraw.length;
+        const marginX = 76;
+        const spanW = W - 2 * marginX;
+        const branchX = branchesToDraw.map((_, idx) => count === 1 ? W / 2 : marginX + (idx * spanW) / (count - 1));
+        const verdictColor = metrics.compliant ? 'var(--tertiary)' : 'var(--error)';
+
+        let branchesSvg = '';
+        for (let b = 0; b < count; b++) {
+          const cx = branchX[b];
+          const br = branchesToDraw[b];
+          const topWireX = W / 2 - 18 + (count > 1 ? (b * 36) / (count - 1) : 18);
+          const gatePath = br.gate === 'AND'
+            ? `<path d="M ${cx - 18},254 L ${cx - 18},234 A 18,16 0 0,1 ${cx + 18},234 L ${cx + 18},254 Z" fill="var(--primary-container)" stroke="var(--primary)" stroke-width="1.5" />`
+            : `<path d="M ${cx - 18},256 Q ${cx},247 ${cx + 18},256 Q ${cx + 16},232 ${cx},220 Q ${cx - 16},232 ${cx - 18},256 Z" fill="var(--surface-container)" stroke="var(--on-surface)" stroke-width="1.5" />`;
+
+          const mCount = br.items.length;
+          const subSpan = Math.min(130, spanW / count - 14);
+          const itemXs = br.items.map((_, j) => mCount === 1 ? cx : cx - subSpan / 2 + (j * subSpan) / (mCount - 1));
+          const boxW = Math.max(96, Math.min(150, spanW / count - 12));
+
+          let itemsSvg = '';
+          if (mCount === 1) {
+            const it = br.items[0];
+            const pIt = it.mant * Math.pow(10, it.exp);
+            itemsSvg += `
+              <line x1="${cx}" y1="202" x2="${cx}" y2="288" stroke="var(--on-surface)" stroke-width="1.4" />
+              <circle cx="${cx}" cy="316" r="28" fill="var(--background)" stroke="var(--on-surface)" stroke-width="1.4" />
+              <text x="${cx}" y="313" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="9.5" font-weight="600" fill="var(--on-surface)">${escapeXml(it.label.slice(0, 11))}</text>
+              <text x="${cx}" y="327" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="8.5" fill="var(--on-surface-variant)">${formatSvgSciTspan(pIt, 1)}</text>
+            `;
+          } else {
+            itemsSvg += `
+              <line x1="${cx}" y1="202" x2="${cx}" y2="220" stroke="var(--on-surface)" stroke-width="1.4" />
+              ${gatePath}
+              <text x="${cx}" y="242" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.5" font-weight="600" fill="var(--on-surface)">${br.gate}</text>
+            `;
+            for (let j = 0; j < mCount; j++) {
+              const ix = itemXs[j];
+              const it = br.items[j];
+              const pIt = it.mant * Math.pow(10, it.exp);
+              const wireStart = cx - 10 + (j * 20) / (mCount - 1);
+              itemsSvg += `
+                <path d="M ${wireStart},252 V 270 H ${ix} V 290" fill="none" stroke="var(--on-surface)" stroke-width="1.2" />
+                <circle cx="${ix}" cy="316" r="24" fill="var(--background)" stroke="var(--on-surface)" stroke-width="1.3" />
+                <text x="${ix}" y="313" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="8.5" font-weight="600" fill="var(--on-surface)">${escapeXml(it.label.slice(0, 9))}</text>
+                <text x="${ix}" y="326" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="8" fill="var(--on-surface-variant)">${formatSvgSciTspan(pIt, 1)}</text>
+              `;
+            }
+          }
+
+          branchesSvg += `
+            <path d="M ${topWireX},126 V 146 H ${cx} V 168" fill="none" stroke="var(--on-surface)" stroke-width="1.5" />
+            <rect x="${cx - boxW / 2}" y="168" width="${boxW}" height="34" fill="var(--surface-container)" stroke="var(--on-surface)" stroke-width="1.4" />
+            <text x="${cx}" y="183" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="10" font-weight="600" fill="var(--on-surface)">${escapeXml(br.name.slice(0, 18))}</text>
+            <text x="${cx}" y="196" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="var(--on-surface-variant)">${formatSvgSciTspan(br.pExact, 1)}</text>
+            ${itemsSvg}
+          `;
+        }
+
+        const topGateSvg = isTopOr
+          ? `<path d="M ${W / 2 - 26},128 Q ${W / 2},116 ${W / 2 + 26},128 Q ${W / 2 + 24},98 ${W / 2},84 Q ${W / 2 - 24},98 ${W / 2 - 26},128 Z" fill="var(--surface-container)" stroke="var(--on-surface)" stroke-width="1.8" />`
+          : `<path d="M ${W / 2 - 26},126 L ${W / 2 - 26},104 A 26,20 0 0,1 ${W / 2 + 26},104 L ${W / 2 + 26},126 Z" fill="var(--primary-container)" stroke="var(--primary)" stroke-width="1.8" />`;
+
+        svgContainer.innerHTML = `
+          <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Diagrama lógico de árbol de fallos generado para el Esquema ${s.id}">
+            <rect x="${W / 2 - 170}" y="14" width="340" height="44" fill="var(--surface-container)" stroke="${verdictColor}" stroke-width="1.8" />
+            <text x="${W / 2}" y="32" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="11.5" font-weight="600" fill="var(--on-surface)">${escapeXml(s.title.slice(0, 44))}</text>
+            <text x="${W / 2}" y="49" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10.5" font-weight="600" fill="${verdictColor}">P = ${formatSvgSciTspan(metrics.pTotalExact, 2)}</text>
+
+            <line x1="${W / 2}" y1="58" x2="${W / 2}" y2="84" stroke="var(--on-surface)" stroke-width="1.6" />
+            ${topGateSvg}
+            <text x="${W / 2}" y="112" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600" fill="var(--on-surface)">${topGateLabel}</text>
+
+            ${branchesSvg}
+
+            <text x="${W / 2}" y="370" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="var(--on-surface-variant)">ESQUEMA ${s.id} · UMBRAL CATASTRÓFICO = 1,0 × 10<tspan dy="-4" font-size="78%">-9</tspan></text>
+          </svg>
+        `;
+      }
+
+      // Build Log-Scale Comparison SVG Chart (10^-12 to 10^-1)
+      const logChartEl = document.getElementById('wb-log-chart');
+      if (logChartEl) {
+        const rows = metrics.branches.map((b) => ({ label: b.name, val: b.pExact, isTotal: false }));
+        rows.push({ label: 'Evento Cima (Total)', val: metrics.pTotalExact, isTotal: true });
+
+        const cw = 520;
+        const rowH = 34;
+        const topPad = 24;
+        const ch = topPad + rows.length * rowH + 28;
+        const leftX = 148;
+        const rightX = 490;
+        const plotW = rightX - leftX;
+
+        function logToX(p) {
+          const logVal = p > 0 ? Math.max(-12, Math.min(-1, Math.log10(p))) : -12;
+          return leftX + ((logVal + 12) / 11) * plotW;
+        }
+        const threshX = logToX(THRESHOLD);
+
+        let ticksSvg = '';
+        for (let e = -12; e <= -1; e += 2) {
+          const tx = leftX + ((e + 12) / 11) * plotW;
+          ticksSvg += `
+            <line x1="${tx}" y1="${topPad}" x2="${tx}" y2="${ch - 22}" stroke="var(--outline-variant)" stroke-width="1" />
+            <text x="${tx}" y="${ch - 6}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="var(--on-surface-variant)">10<tspan dy="-3" font-size="78%">${e}</tspan></text>
+          `;
+        }
+
+        const barsSvg = rows.map((r, idx) => {
+          const y = topPad + idx * rowH + 6;
+          const xEnd = logToX(r.val);
+          const barW = Math.max(4, xEnd - leftX);
+          const barColor = r.isTotal ? (metrics.compliant ? 'var(--tertiary)' : 'var(--error)') : 'var(--data-1)';
+          return `
+            <text x="${leftX - 8}" y="${y + 14}" text-anchor="end" font-family="IBM Plex Sans, sans-serif" font-size="10.5" font-weight="${r.isTotal ? '600' : '400'}" fill="var(--on-surface)">${escapeXml(r.label.slice(0, 20))}</text>
+            <rect x="${leftX}" y="${y + 3}" width="${barW}" height="14" fill="${barColor}" />
+            <text x="${Math.min(rightX - 5, leftX + barW + 6)}" y="${y + 14}" font-family="IBM Plex Mono, monospace" font-size="9" fill="var(--on-surface)">${formatSvgSciTspan(r.val, 1)}</text>
+          `;
+        }).join('');
+
+        logChartEl.innerHTML = `
+          <svg viewBox="0 0 ${cw} ${ch}" role="img" aria-label="Gráfica logarítmica de probabilidad de fallo frente al límite catastrófico">
+            ${ticksSvg}
+            <line x1="${threshX}" y1="${topPad - 4}" x2="${threshX}" y2="${ch - 20}" stroke="var(--error)" stroke-width="1.8" stroke-dasharray="4 3" />
+            <text x="${threshX}" y="13" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" font-weight="600" fill="var(--error)">LÍMITE 10<tspan dy="-3" font-size="78%">-9</tspan></text>
+            ${barsSvg}
+          </svg>
+        `;
+      }
+
+      // Build Dynamic LaTeX Derivation
+      const mathOut = document.getElementById('wb-math-output');
+      if (mathOut) {
+        const branchFormulas = metrics.branches.map((b, idx) => {
+          const terms = b.probs.map((p) => formatLatexSci(p, 1)).join(b.gate === 'AND' ? ' \\cdot ' : ' + ');
+          return `$$P_{\\text{${b.gate === 'AND' ? 'S' : 'R'}${idx + 1}}} ${b.probs.length > 1 && b.gate === 'OR' ? '\\approx' : '='} ${terms} = ${formatLatexSci(b.pExact, 3)}$$`;
+        }).join('');
+
+        let topEq = '';
+        if (s.topology === 'and_branches') {
+          const mult = metrics.branches.map((_, idx) => `P_{\\text{R${idx + 1}}}`).join(' \\cdot ');
+          const vals = metrics.branches.map((b) => `(${formatLatexSci(b.pExact, 2)})`).join(' \\cdot ');
+          topEq = `$$P_{\\text{total}} = ${mult} = ${vals} = ${formatLatexSci(metrics.pTotalExact, 3)}$$`;
+        } else if (s.topology === 'or_subsystems') {
+          const sum = metrics.branches.map((_, idx) => `P_{\\text{S${idx + 1}}}`).join(' + ');
+          topEq = `$$P_{\\text{total, aprox}} = ${sum} = ${formatLatexSci(metrics.pTotalApprox, 3)}$$
+                   $$P_{\\text{total, exacto}} = 1 - \\prod_{j=1}^{${metrics.branches.length}}(1 - P_{\\text{S}j}) = ${formatLatexSci(metrics.pTotalExact, 3)}$$`;
+        } else {
+          topEq = `$$P_{${s.kVal}/${s.nVal}} = \\sum_{j=${s.kVal}}^{${s.nVal}} \\binom{${s.nVal}}{j} P_{\\text{canal}}^{j}(1 - P_{\\text{canal}})^{${s.nVal}-j} = ${formatLatexSci(metrics.pTotalExact, 3)}$$`;
+        }
+
+        mathOut.innerHTML = `
+          <span class="label-mono">Ecuaciones booleanas y cálculo del Esquema ${s.id}</span>
+          <div class="math-box" style="margin-top: var(--space-sm);">
+            ${branchFormulas}
+            ${topEq}
+          </div>
+          <div class="notice-strip ${metrics.compliant ? 'is-success' : 'is-error'}" style="margin-top: 0;">
+            <p class="notice-body">
+              ${metrics.compliant
+                ? `Dictamen: $P_{\\text{total}} = ${formatLatexSci(metrics.pTotalExact, 3)} < 1{,}0 \\times 10^{-9}$. El esquema cumple el requisito de evento catastrófico.`
+                : `Dictamen: $P_{\\text{total}} = ${formatLatexSci(metrics.pTotalExact, 3)} \\ge 1{,}0 \\times 10^{-9}$. Se requiere mayor redundancia o componentes de menor tasa de fallo.`}
+            </p>
+          </div>
+        `;
+        renderMath(mathOut);
+      }
+    }
+
+    // =========================================================================
+    // 6. STATE PERSISTENCE (notebookAppApi) & EXPORT
+    // =========================================================================
+    async function persistAllSchemes() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
+        try {
+          await window.notebookAppApi.setAppState({
+            activeSchemeId: workbenchState.activeSchemeId,
+            schemes: workbenchState.schemes
+          });
+        } catch (err) {
+          // Safe fallback if running outside host container
+        }
+      }
+    }
+
+    async function saveCurrentScheme() {
+      const s = getActiveScheme();
+      s.saved = true;
+      await persistAllSchemes();
+      renderSchemeSelector();
+      const statusTag = document.getElementById('workbench-status-tag');
+      if (statusTag) statusTag.textContent = `Esquema ${s.id} · Guardado`;
+
+      const fb = document.getElementById('wb-save-feedback');
+      if (fb) {
+        const metrics = computeSchemeMetrics(s);
+        fb.innerHTML = `
+          <div class="notice-strip is-success" style="margin-top: 0;">
+            <p class="notice-body">Esquema ${s.id} guardado correctamente ($P_{\\text{total}} = ${formatLatexSci(metrics.pTotalExact, 3)}$).</p>
+          </div>
+        `;
+        renderMath(fb);
+      }
+    }
+
+    async function resetCurrentScheme(btn) {
+      if (btn.dataset.armed !== 'true') {
+        btn.dataset.armed = 'true';
+        btn.textContent = 'Confirmar reinicio';
+        return;
+      }
+      btn.dataset.armed = 'false';
+      btn.textContent = 'Reiniciar esquema';
+      const id = workbenchState.activeSchemeId;
+      workbenchState.schemes[id] = makeDefaultScheme(id);
+      await persistAllSchemes();
+      const fb = document.getElementById('wb-save-feedback');
+      if (fb) {
+        fb.innerHTML = `
+          <div class="notice-strip" style="margin-top: 0;">
+            <p class="notice-body">Esquema ${id} restaurado a su configuración base.</p>
+          </div>
+        `;
+      }
+      renderWorkbench();
+    }
+
+    function exportCurrentScheme() {
+      const s = getActiveScheme();
+      const metrics = computeSchemeMetrics(s);
+      const lines = [
+        `MEMORIA DE CÁLCULO FTA - ESQUEMA ${s.id}`,
+        `Título: ${s.title}`,
+        `Topología: ${s.topology}`,
+        `----------------------------------------`,
+        ...metrics.branches.map((b, idx) => `Rama/Subsistema ${idx + 1} (${b.name}, puerta ${b.gate}): P = ${b.pExact.toExponential(4)}`),
+        `----------------------------------------`,
+        `Probabilidad total exacta: ${metrics.pTotalExact.toExponential(4)}`,
+        `Probabilidad total aproximada: ${metrics.pTotalApprox.toExponential(4)}`,
+        `Verificación normativa (< 1.0e-9): ${metrics.compliant ? 'CUMPLE' : 'NO CUMPLE'}`
+      ];
+      const textContent = lines.join('\n');
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === 'function') {
+        window.notebookAppApi.triggerFileDownload({
+          content: textContent,
+          contentType: 'text/plain',
+          encoding: 'UTF-8',
+          filename: `esquema_${s.id}_fta.txt`
+        });
+      }
+      const fb = document.getElementById('wb-save-feedback');
+      if (fb) {
+        fb.innerHTML = `
+          <div class="notice-strip" style="margin-top: 0;">
+            <p class="notice-body">Memoria del Esquema ${s.id} preparada para descarga ($P_{\\text{total}} = ${formatLatexSci(metrics.pTotalExact, 3)}$).</p>
+          </div>
+        `;
+        renderMath(fb);
+      }
+    }
+
+    // =========================================================================
+    // 7. INITIALIZATION
+    // =========================================================================
+    async function initApp() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && saved.schemes) {
+            for (let i = 1; i <= 8; i++) {
+              if (saved.schemes[i]) {
+                workbenchState.schemes[i] = saved.schemes[i];
+              }
+            }
+            if (saved.activeSchemeId >= 1 && saved.activeSchemeId <= 8) {
+              workbenchState.activeSchemeId = saved.activeSchemeId;
+            }
+          }
+        } catch (err) {
+          // Start with clean default state
+        }
+      }
+
+      renderMath(document.body);
+      updateGateComparator();
+      updatePowerSystem();
+      renderCourseArch();
+      renderWorkbench();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
