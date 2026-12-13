@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tema 8: Sistemas Eléctricos de Aeronave, MEA y Pilas de Combustible — Teoría</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✈️</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b1116; --surface: #121b22; --surface-2: #17232c;
+      --border: #233340; --border-strong: #344c5e;
+      --text: #edf3f7; --text-muted: #93a7b5;
+      --accent: #58c4dc; --accent-soft: rgba(88, 196, 220, 0.14);
+      --amber: #e6b450; --amber-soft: rgba(230, 180, 80, 0.14);
+      --green: #68d391; --green-soft: rgba(104, 211, 145, 0.14);
+      --purple: #b794f4; --purple-soft: rgba(183, 148, 244, 0.14);
+      --red: #f56565; --red-soft: rgba(245, 101, 101, 0.14);
+      --font-head: 'Instrument Sans', system-ui, sans-serif;
+      --font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+    html[data-theme="light"] {
+      color-scheme: light;
+      --bg: #f6f8fa; --surface: #ffffff; --surface-2: #eef2f6;
+      --border: #d0d7de; --border-strong: #9fb0c0;
+      --text: #16202a; --text-muted: #52606d;
+      --accent: #0b7285; --accent-soft: rgba(11, 114, 133, 0.10);
+      --amber: #b26a00; --amber-soft: rgba(178, 106, 0, 0.10);
+      --green: #1b7f46; --green-soft: rgba(27, 127, 70, 0.10);
+      --purple: #6b46c1; --purple-soft: rgba(107, 70, 193, 0.10);
+      --red: #c53030; --red-soft: rgba(197, 48, 48, 0.10);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font-body); line-height: 1.65; -webkit-font-smoothing: antialiased; }
+    .topbar { position: sticky; top: 0; z-index: 40; background: var(--surface); border-bottom: 1px solid var(--border); }
+    .topbar-inner { max-width: 1220px; margin: 0 auto; padding: 0.75rem 1.25rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+    .back-link { font-family: var(--font-mono); font-size: 0.82rem; color: var(--accent); text-decoration: none; display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.35rem 0.65rem; border: 1px solid var(--border); border-radius: 0.45rem; background: var(--surface-2); }
+    .back-link:hover { border-color: var(--accent); }
+    .topbar-meta { display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap; }
+    .badge-block { font-family: var(--font-mono); font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.06em; padding: 0.25rem 0.6rem; border-radius: 999px; background: var(--green-soft); color: var(--green); border: 1px solid var(--border); }
+    .theme-btn { font-family: var(--font-mono); font-size: 0.78rem; background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 0.45rem; padding: 0.35rem 0.7rem; cursor: pointer; }
+    .theme-btn:hover { border-color: var(--accent); }
+    .layout { max-width: 1220px; margin: 0 auto; padding: 2rem 1.25rem 4rem; display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 2rem; align-items: start; }
+    .toc { position: sticky; top: 4.5rem; background: var(--surface); border: 1px solid var(--border); border-radius: 0.75rem; padding: 1rem; max-height: calc(100vh - 5.5rem); overflow-y: auto; }
+    .toc-title { font-family: var(--font-mono); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); margin: 0 0 0.75rem; padding-bottom: 0.5rem; border-bottom: 1px solid var(--border); }
+    .toc-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.25rem; }
+    .toc-link { display: block; text-decoration: none; color: var(--text-muted); font-size: 0.84rem; padding: 0.35rem 0.55rem; border-radius: 0.4rem; border-left: 2px solid transparent; transition: all 120ms ease; }
+    .toc-link:hover { color: var(--text); background: var(--surface-2); }
+    .toc-link.is-active { color: var(--accent); background: var(--accent-soft); border-left-color: var(--accent); font-weight: 600; }
+    main { max-width: 880px; min-width: 0; }
+    .hero { background: var(--surface); border: 1px solid var(--border); border-radius: 0.9rem; padding: 1.75rem; margin-bottom: 2rem; }
+    .eyebrow { font-family: var(--font-mono); font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--green); display: block; margin-bottom: 0.5rem; }
+    h1 { font-family: var(--font-head); font-size: clamp(1.65rem, 1.25rem + 1.6vw, 2.35rem); line-height: 1.18; margin: 0 0 0.75rem; letter-spacing: -0.02em; }
+    .hero-desc { color: var(--text-muted); margin: 0 0 1.15rem; font-size: 0.98rem; }
+    .meta-pills { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+    .pill { font-family: var(--font-mono); font-size: 0.74rem; padding: 0.25rem 0.6rem; border-radius: 0.4rem; background: var(--surface-2); border: 1px solid var(--border); color: var(--text-muted); }
+    section.topic-sec { background: var(--surface); border: 1px solid var(--border); border-radius: 0.85rem; padding: 1.5rem 1.6rem; margin-bottom: 1.5rem; scroll-margin-top: 4.8rem; }
+    h2 { font-family: var(--font-head); font-size: 1.38rem; margin: 0 0 0.9rem; padding-bottom: 0.55rem; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 0.6rem; }
+    .sec-num { font-family: var(--font-mono); font-size: 0.8rem; padding: 0.15rem 0.5rem; border-radius: 0.35rem; background: var(--accent-soft); color: var(--accent); }
+    h3 { font-family: var(--font-head); font-size: 1.08rem; margin: 1.25rem 0 0.5rem; }
+    p { margin: 0 0 0.85rem; }
+    ul, ol { margin: 0 0 0.95rem; padding-left: 1.3rem; }
+    li { margin-bottom: 0.35rem; }
+    code { font-family: var(--font-mono); font-size: 0.86em; background: var(--surface-2); padding: 0.1rem 0.38rem; border-radius: 0.3rem; border: 1px solid var(--border); }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 0.9rem; margin: 0.9rem 0; }
+    .mini-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 0.65rem; padding: 0.95rem 1rem; }
+    .mini-card h4 { margin: 0 0 0.4rem; font-family: var(--font-head); font-size: 0.96rem; color: var(--accent); }
+    .mini-card p:last-child, .mini-card ul:last-child { margin-bottom: 0; }
+    .table-wrap { overflow-x: auto; margin: 0.9rem 0 1rem; border: 1px solid var(--border); border-radius: 0.6rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; min-width: 580px; }
+    th, td { padding: 0.6rem 0.75rem; text-align: left; border-bottom: 1px solid var(--border); }
+    th { background: var(--surface-2); font-family: var(--font-mono); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); }
+    tr:last-child td { border-bottom: none; }
+    .formula-box { background: var(--surface-2); border: 1px solid var(--border-strong); border-left: 3px solid var(--accent); border-radius: 0.55rem; padding: 0.9rem 1.1rem; margin: 0.9rem 0; overflow-x: auto; }
+    .formula-label { font-family: var(--font-mono); font-size: 0.74rem; color: var(--accent); text-transform: uppercase; margin-bottom: 0.35rem; display: block; }
+    .callout { border-radius: 0.65rem; padding: 0.95rem 1.1rem; margin: 1rem 0; border: 1px solid var(--border); }
+    .callout-title { font-family: var(--font-mono); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; margin-bottom: 0.4rem; display: block; }
+    .callout--warn { background: var(--red-soft); border-color: var(--red); }
+    .callout--warn .callout-title { color: var(--red); }
+    .callout--link { background: var(--accent-soft); border-color: var(--accent); }
+    .callout--link .callout-title { color: var(--accent); }
+    .link-chips { display: flex; flex-wrap: wrap; gap: 0.55rem; margin-top: 0.5rem; }
+    .chip-link { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.4rem 0.75rem; border-radius: 0.45rem; background: var(--surface); border: 1px solid var(--border-strong); color: var(--text); text-decoration: none; font-size: 0.84rem; font-weight: 500; }
+    .chip-link:hover { border-color: var(--accent); color: var(--accent); }
+    .svg-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 0.65rem; padding: 0.9rem; margin: 1rem 0; overflow-x: auto; }
+    .svg-box svg { width: 100%; height: auto; display: block; min-width: 580px; }
+    .svg-caption { font-size: 0.8rem; color: var(--text-muted); margin-top: 0.5rem; font-family: var(--font-mono); }
+    .bottom-nav { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap; margin-top: 2rem; padding-top: 1.25rem; border-top: 1px solid var(--border); }
+    .nav-btn { text-decoration: none; color: var(--text); background: var(--surface); border: 1px solid var(--border); padding: 0.6rem 0.95rem; border-radius: 0.55rem; font-size: 0.88rem; font-weight: 500; }
+    .nav-btn:hover { border-color: var(--accent); color: var(--accent); }
+    @media (max-width: 960px) { .layout { grid-template-columns: 1fr; } .toc { position: static; max-height: none; } }
+    @media print { .topbar, .toc, .bottom-nav, .theme-btn { display: none !important; } .layout { display: block; padding: 0; } section.topic-sec { break-inside: avoid; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="back-link" href="../../index.html">← Volver al Portal</a>
+      <div class="topbar-meta">
+        <span class="badge-block">Bloque I · Aviónica · Tema 8</span>
+        <button class="theme-btn" id="theme-toggle" type="button" onclick="toggleTheme()">☀️ Modo claro</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="toc" aria-label="Índice del tema">
+      <h2 class="toc-title">Contenido del Tema 8</h2>
+      <ul class="toc-list">
+        <li><a class="toc-link" href="#sec-1">1. Tensiones, B787 y electrónica</a></li>
+        <li><a class="toc-link" href="#sec-2">2. Distribución en Airbus C-295</a></li>
+        <li><a class="toc-link" href="#sec-3">3. APU y ECB</a></li>
+        <li><a class="toc-link" href="#sec-4">4. POA → MEA → AEA y EMA</a></li>
+        <li><a class="toc-link" href="#sec-5">5. Baterías y supercondensadores</a></li>
+        <li><a class="toc-link" href="#sec-6">6. Pilas de combustible (Fuel Cells)</a></li>
+        <li><a class="toc-link" href="#sec-resumen">Resumen clave de examen</a></li>
+      </ul>
+    </aside>
+
+    <main>
+      <div class="hero">
+        <span class="eyebrow">Bloque I · Aviónica (Dra. Mª Ángeles Martín Prats)</span>
+        <h1>Tema 8: Sistemas Eléctricos de Aeronave, MEA y Pilas de Combustible</h1>
+        <p class="hero-desc">
+          Generación y distribución eléctrica embarcada: transición de frecuencia fija (115 VAC 400 Hz) a frecuencia variable (230 VAC) y HVDC (270/540 VDC), arquitectura Boeing 787, distribución del Airbus C-295, APU/ECB, actuadores EHA/EMA y convertidor matricial, almacenamiento en supercondensadores y electroquímica de pilas de combustible.
+        </p>
+        <div class="meta-pills">
+          <span class="pill">Fuente: Tema 8_ASN_Coll.pdf (63 diaps.)</span>
+          <span class="pill">4º GIA · ETSI Sevilla</span>
+          <span class="pill">Casos: B787, A380, C-295, INTA PEMFC</span>
+        </div>
+      </div>
+
+      <div class="callout callout--link">
+        <span class="callout-title">Módulos interactivos y simuladores relacionados</span>
+        <div class="link-chips">
+          <a class="chip-link" href="./simulador_srg_y_bus_270vdc.html">⚡ Simulador SRG y Bus 270 VDC →</a>
+          <a class="chip-link" href="../fta/problemas_arbol_de_fallos_examen.html">🌳 Árbol de Fallos Eléctrico con RAT →</a>
+        </div>
+      </div>
+
+      <section class="topic-sec" id="sec-1">
+        <h2><span class="sec-num">01</span> Evolución de tensiones, Boeing 787 y electrónica de potencia</h2>
+        <ul>
+          <li><strong>Tensiones y frecuencias estándar:</strong> clásicamente <code>115 VAC @ 400 Hz CF</code> (A320, A330, A340), <code>28 VDC</code> y <code>26 VAC</code>; transición moderna hacia <strong>generadores de frecuencia variable (VFG)</strong> <code>230/400 VAC @ 360–800 Hz</code> (<strong>A380, A350</strong>, eliminando la caja hidromecánica CSD/IDG) y buses <strong>HVDC</strong> (<code>270 / 350 / 540 VDC</code>).</li>
+          <li><strong>Fuentes de potencia:</strong> generadores de motor, <strong>APU</strong>, potencia externa (<strong>GPU</strong>) y turbina de impacto aéreo (<strong>RAT</strong>) para emergencias.</li>
+          <li><strong>Arquitectura Tradicional vs. Boeing 787 (MEA):</strong> frente a `1×120 kVA` @ `115 VAC` con bahía E/E única y *circuit breakers* mecánicos, el <strong>B787</strong> monta <strong>2×250 kVA por motor</strong> (1 MVA principal) con *feeders* a <strong>230 VAC</strong>, APU `2×225 kVA`, dos bahías (*Forward/Aft E/E Bay*) y distribución remota mediante <strong>RPDUs</strong> con interruptores de estado sólido (<strong>SSPCs</strong>).</li>
+          <li><strong>Conversión de potencia:</strong> <code>TR</code> clásico de 12 pulsos (`115/200 VAC → 28 VDC`); <code>BCRU</code> (ATRU `→ 270 VDC` + Buck `→ 28 VDC`); <code>BBCU</code> bidireccional (`270/540 VDC ↔ 28 VDC` con transformador HF); anillo UAV MEA a <strong>270 VDC</strong> con supercondensador (ESD) y bus 28 VDC.</li>
+        </ul>
+
+        <div class="svg-box">
+          <svg viewBox="0 0 760 110" role="img" aria-label="Cadena de potencia del actuador EHA del Airbus A380">
+            <rect x="10" y="25" width="115" height="60" rx="6" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.5"/>
+            <text x="67" y="50" text-anchor="middle" fill="var(--accent)" font-family="JetBrains Mono" font-size="11" font-weight="700">115 VAC</text>
+            <text x="67" y="68" text-anchor="middle" fill="var(--text-muted)" font-size="10">Red eléctrica</text>
+
+            <path d="M125 55 L148 55" stroke="var(--text-muted)" stroke-width="1.8"/>
+            <rect x="150" y="25" width="120" height="60" rx="6" fill="var(--surface)" stroke="var(--amber)" stroke-width="1.5"/>
+            <text x="210" y="50" text-anchor="middle" fill="var(--amber)" font-family="JetBrains Mono" font-size="11" font-weight="700">Rectificador</text>
+            <text x="210" y="68" text-anchor="middle" fill="var(--text)" font-size="10">Bus 270 VDC</text>
+
+            <path d="M270 55 L293 55" stroke="var(--text-muted)" stroke-width="1.8"/>
+            <rect x="295" y="25" width="115" height="60" rx="6" fill="var(--surface)" stroke="var(--purple)" stroke-width="1.5"/>
+            <text x="352" y="50" text-anchor="middle" fill="var(--purple)" font-family="JetBrains Mono" font-size="11" font-weight="700">Inversor PWM</text>
+            <text x="352" y="68" text-anchor="middle" fill="var(--text-muted)" font-size="10">Control velocidad</text>
+
+            <path d="M410 55 L433 55" stroke="var(--text-muted)" stroke-width="1.8"/>
+            <rect x="435" y="25" width="110" height="60" rx="6" fill="var(--surface)" stroke="var(--green)" stroke-width="1.5"/>
+            <text x="490" y="50" text-anchor="middle" fill="var(--green)" font-family="JetBrains Mono" font-size="11" font-weight="700">Motor PMSM</text>
+            <text x="490" y="68" text-anchor="middle" fill="var(--text-muted)" font-size="10">Imanes perm.</text>
+
+            <path d="M545 55 L568 55" stroke="var(--text-muted)" stroke-width="1.8"/>
+            <rect x="570" y="25" width="175" height="60" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+            <text x="657" y="50" text-anchor="middle" fill="var(--accent)" font-family="JetBrains Mono" font-size="11" font-weight="700">Bomba + Cilindro</text>
+            <text x="657" y="68" text-anchor="middle" fill="var(--text)" font-size="10">Superficie de vuelo</text>
+          </svg>
+          <div class="svg-caption">Fig. 8.1 · Cadena electro-hidrostática interna de un actuador EHA del Airbus A380 (115 VAC → 270 VDC → PWM → PMSM → bomba local).</div>
+        </div>
+      </section>
+
+      <section class="topic-sec" id="sec-2">
+        <h2><span class="sec-num">02</span> Distribución eléctrica y caso real Airbus C-295</h2>
+        <p>Toda red de distribución comprende 5 funciones: <em>Busbar</em>, <em>Protection</em>, <em>Control</em>, <em>Wiring</em> y <em>Loads</em>. En el <strong>Airbus C-295</strong> se estructura en tres planos:</p>
+        <ul>
+          <li><strong>Generación DC:</strong> <code>GEN 1/2</code> (contactores <code>LC1/2</code>) → <code>GEN BUS NO. 1/2</code>; <code>BAT 1/2</code> → <code>BAT BUS NO. 1/2</code>; <code>DC GPU</code>; contactores de enlace (<code>GB1/2, BT1/2, GG1/2</code>) y respaldo desde alternadores/GPU AC vía <code>TRU 1/2</code>.</li>
+          <li><strong>Buses 115/26 VAC:</strong> dos inversores estáticos (<code>INV 1/2</code>) alimentados desde <code>BAT BUS NO. 1/2</code> con transferencia redundante.</li>
+          <li><strong>Buses Misceláneos:</strong> dos generadores AC de frecuencia variable (<code>26 kVA</code>) → <code>AC WILD FREQ BUS 1/2</code> → <code>TRU 1/2 (300 A)</code> → <code>LH/RH MISC BUS</code> → barras <code>MISC 1–4</code>.</li>
+        </ul>
+      </section>
+
+      <section class="topic-sec" id="sec-3">
+        <h2><span class="sec-num">03</span> APU y Controlador Electrónico (ECB)</h2>
+        <p>
+          La <strong>APU</strong> es una turbomáquina de doble eje alojada en el <strong>cono de cola</strong> dentro de un compartimento ignífugo de fibra de carbono: integra sección de potencia, compresor de carga (aire acondicionado y arranque neumático de motores) y 2 generadores eléctricos. La <strong>ECB</strong> (en el A380 situada en la <strong>sección 18</strong>) realiza 4 tareas: (1) secuencia de autoencendido; (2) monitorización; (3) apagados automáticos de seguridad y (4) comunicación digital y aislamiento de fallos con el avión.
+        </p>
+      </section>
+
+      <section class="topic-sec" id="sec-4">
+        <h2><span class="sec-num">04</span> Hoja de ruta POA → MEA → AEA, EMA y Convertidor Matricial</h2>
+        <p>
+          Evolución: <strong>POA</strong> (<em>Power Optimized Aircraft</em>) → <strong>MEA</strong> → <strong>AEA</strong> (<em>All Electric Aircraft</em>) → Hidrógeno/Pilas de combustible.
+        </p>
+        <ul>
+          <li><strong>Actuadores Electromecánicos (EMA):</strong> sustituyen circuitos hidráulicos pesados (ej. prototipo EMA para timón de cola).</li>
+          <li><strong>Convertidor Matricial (3×3):</strong> conversión AC-AC directa mediante matriz de <strong>9 interruptores bidireccionales</strong>, FPGA + microcontrolador con <strong>27 enlaces de fibra óptica</strong> y control PWM para montaje anular ultracompacto en motor.</li>
+          <li><strong>Estrategia Airbus en 5 pasos para Fuel Cells:</strong> Step 1 (2007, <em>Flying Test Bed</em> $H_2$) → Step 2 (Emergencia $H_2$) → Step 3 (APU por reformado de queroseno: Desulfuración → Reformado → Clean-Up) → Step 4 (Potencia primaria queroseno) → Step 5 (Combustibles alternativos / tanque $H_2$).</li>
+        </ul>
+      </section>
+
+      <section class="topic-sec" id="sec-5">
+        <h2><span class="sec-num">05</span> Almacenamiento: Baterías Ni-Cd y Supercondensadores</h2>
+        <p>
+          Frente a las baterías clásicas <code>Ni-Cd</code> de 28 VDC, los <strong>supercondensadores</strong> almacenan energía electrostáticamente en doble capa sobre electrodos de carbono activo/nanotubos (área específica $\sim 10^3\text{ m}^2/\text{g}$, capacidad $\sim 10^2\text{ F/g}$; ejemplo <strong>Maxwell serie MC de 2600 F</strong>) operando entre <code>-40 °C y +65 °C</code> con respuesta ultrarrápida ante picos de potencia.
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Parámetro</th><th>Unidad</th><th>PbA</th><th>NiMH</th><th>Li-Ion</th><th>Ultracapacitor</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Densidad de energía volumétrica</td><td>Wh/L</td><td>75</td><td>100</td><td>190</td><td><strong>5</strong></td></tr>
+              <tr><td>Energía específica gravimétrica</td><td>Wh/kg</td><td>35</td><td>55</td><td>100</td><td><strong>4</strong></td></tr>
+              <tr><td>Densidad de potencia volumétrica*</td><td>W/L</td><td>1600</td><td>2000</td><td>2800</td><td><strong>4500</strong></td></tr>
+              <tr><td>Potencia específica gravimétrica*</td><td>W/kg</td><td>550</td><td>1000</td><td>1300</td><td><strong>3500</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout callout--warn">
+          <span class="callout-title">Aclaración sobre la tabla original (p. 42)</span>
+          <p style="margin-bottom: 0;">La diapositiva original rotula por errata las dos últimas filas como <em>Energy Density / Specific Energy</em>; por sus unidades (<code>W/L</code> y <code>W/kg</code>) corresponden a <strong>densidad de potencia y potencia específica</strong>.</p>
+        </div>
+      </section>
+
+      <section class="topic-sec" id="sec-6">
+        <h2><span class="sec-num">06</span> Pilas de Combustible (Fuel Cells)</h2>
+        <p>
+          Descubiertas por Sir William Robert Grove, transforman energía química directamente en electricidad, agua y calor sin combustión. En la <strong>PEMFC</strong>, la membrana de Nafion conduce protones ($H^+$) mientras los electrones ($e^-$) circulan por la carga externa.
+        </p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Tipo</th><th>Electrolito</th><th>Temp.</th><th>Portador</th><th>Catalizador</th><th>Reacción Ánodo / Cátodo</th><th>Uso principal</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>PEMFC</strong></td><td>Nafion (sólido)</td><td>60–100 °C</td><td>$H^+$</td><td>Platino</td><td>Án: $H_2 \to 2H^+ + 2e^-$<br>Cát: $\frac{1}{2}O_2 + 2H^+ + 2e^- \to H_2O$</td><td>Transporte, aeronáutica, portátil (arranque rápido)</td></tr>
+              <tr><td><strong>AFC</strong></td><td>KOH (aq.)</td><td>90–100 °C</td><td>$OH^-$</td><td>—</td><td>Án: $H_2 + 2OH^- \to 2H_2O + 2e^-$<br>Cát: $\frac{1}{2}O_2 + H_2O + 2e^- \to 2OH^-$</td><td><strong>Militar y espacial</strong> (exige eliminar $CO_2$)</td></tr>
+              <tr><td><strong>PAFC</strong></td><td>$H_3PO_4$</td><td>175–200 °C</td><td>$H^+$</td><td>Platino</td><td>Igual que PEMFC</td><td>Cogeneración (hasta 85 % ef., tolera $H_2$ impuro)</td></tr>
+              <tr><td><strong>MCFC</strong></td><td>Carbonatos Li/Na/K</td><td>600–1000 °C</td><td>$CO_3^{2-}$</td><td>Níquel</td><td>Án: $H_2 + CO_3^{2-} \to H_2O + CO_2 + 2e^-$<br>Cát: $\frac{1}{2}O_2 + CO_2 + 2e^- \to CO_3^{2-}$</td><td>Generación masiva (corrosión por alta T)</td></tr>
+              <tr><td><strong>SOFC</strong></td><td>$(Zr,Y)O_2$ sólido</td><td>800–1000 °C</td><td>$O^{2-}$</td><td>Perovskitas</td><td>Án: $H_2 + O^{2-} \to H_2O + 2e^-$<br>Cát: $\frac{1}{2}O_2 + 2e^- \to O^{2-}$</td><td>Generación masiva (sellos a alta T)</td></tr>
+              <tr><td><strong>DMFC</strong></td><td>Nafion</td><td>60–100 °C</td><td>$H^+$</td><td>Platino</td><td>Metanol directo ($CH_3OH$)</td><td>Portátil, transporte, aeronáutica</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="formula-box">
+          <span class="formula-label">Potencial termodinámico (Nernst) y curva de polarización</span>
+          $$V_0 = 1{,}229 - \frac{(T - 298{,}15)\,\Delta S}{nF} + \frac{RT}{nF}\ln\!\left(P_{H_2}\,P_{O_2}^{0{,}5}\right)$$
+          $$V = V_0 - V_{\text{act}} - V_{\text{conc}} - V_{\text{ohm}} = V_0 - \frac{k}{\alpha}\ln\!\left(\frac{i}{i_0}\right) + k\ln\!\left(1 - \frac{i}{i_l}\right) - i\,R_{\text{ohm}}, \qquad k = \frac{RT}{nF}$$
+        </div>
+        <p style="font-size: 0.88rem; color: var(--text-muted);">
+          <em>Nota de signo:</em> al ser $1 - i/i_l &lt; 1$, $\ln(1-i/i_l) &lt; 0$, por lo que $+k\ln(1-i/i_l)$ representa la caída de polarización por concentración $-V_{\text{conc}}$ (en la diapositiva p. 53 aparece escrito con signo menos delante de $k\ln(1-i/i_l)$). Las pérdidas irreversibles están dominadas por el <strong>cátodo</strong> (400–600 mV); aumentar presión y temperatura eleva $V(i)$, mientras que trazas de CO (60 ppm) lo degradan. Ejemplo nacional: planta piloto PEMFC del <strong>INTA</strong>.
+        </p>
+
+        <div class="svg-box">
+          <svg viewBox="0 0 760 175" role="img" aria-label="Curva de polarización de una pila de combustible">
+            <line x1="65" y1="20" x2="65" y2="145" stroke="var(--text-muted)" stroke-width="1.5"/>
+            <line x1="65" y1="145" x2="720" y2="145" stroke="var(--text-muted)" stroke-width="1.5"/>
+            <line x1="65" y1="32" x2="700" y2="32" stroke="var(--border-strong)" stroke-dasharray="4 4"/>
+            <text x="58" y="36" text-anchor="end" fill="var(--text-muted)" font-family="JetBrains Mono" font-size="11">V₀</text>
+            <text x="58" y="145" text-anchor="end" fill="var(--text-muted)" font-family="JetBrains Mono" font-size="11">0</text>
+            <text x="720" y="162" text-anchor="end" fill="var(--text-muted)" font-family="JetBrains Mono" font-size="11">Densidad de corriente i (A/cm²)</text>
+
+            <path d="M 65 32 Q 95 62, 165 70 L 520 96 Q 625 104, 650 143" fill="none" stroke="var(--accent)" stroke-width="3"/>
+
+            <rect x="75" y="18" width="120" height="22" rx="4" fill="var(--amber-soft)"/>
+            <text x="135" y="33" text-anchor="middle" fill="var(--amber)" font-family="JetBrains Mono" font-size="10">1. Activación (ln i/i₀)</text>
+
+            <rect x="280" y="54" width="175" height="22" rx="4" fill="var(--green-soft)"/>
+            <text x="367" y="69" text-anchor="middle" fill="var(--green)" font-family="JetBrains Mono" font-size="10">2. Pérdidas Óhmicas (i·R)</text>
+
+            <rect x="520" y="114" width="185" height="22" rx="4" fill="var(--red-soft)"/>
+            <text x="612" y="129" text-anchor="middle" fill="var(--red)" font-family="JetBrains Mono" font-size="10">3. Concentración (i → i_l)</text>
+          </svg>
+          <div class="svg-caption">Fig. 8.2 · Curva de polarización V(i) de una pila de combustible con sus tres regiones características.</div>
+        </div>
+      </section>
+
+      <section class="topic-sec" id="sec-resumen">
+        <h2><span class="sec-num">✓</span> Resumen rápido y puntos clave de examen</h2>
+        <ul>
+          <li><strong>B787 MEA:</strong> 2×250 kVA/motor a <strong>230 VAC VF</strong>, eliminación de sangrado neumático, RPDUs y SSPCs.</li>
+          <li><strong>A380 / A350:</strong> VFG <code>360–800 Hz</code> (sin CSD/IDG) y actuadores EHA alimentados a <strong>270 VDC</strong> rectificados.</li>
+          <li><strong>Supercondensadores vs. Li-Ion:</strong> altísima potencia específica (<code>3500 W/kg</code>), bajísima energía específica (<code>4 Wh/kg</code>).</li>
+          <li><strong>Pilas de combustible:</strong> 3 regiones en $V(i)$ (activación, óhmica, concentración); mayores pérdidas irreversibles en el <strong>cátodo</strong>.</li>
+        </ul>
+      </section>
+
+      <nav class="bottom-nav" aria-label="Navegación entre temas">
+        <a class="nav-btn" href="./tema_7_buses_avionica.html">← Tema 7: Buses de Aviónica</a>
+        <a class="nav-btn" href="./tema_9_comunicaciones_avion.html">Tema 9: Comunicaciones en el Avión →</a>
+      </nav>
+    </main>
+  </div>
+
+  <script>
+    function applyTheme(t){document.documentElement.setAttribute('data-theme',t);const b=document.getElementById('theme-toggle');if(b)b.textContent=t==='light'?'🌙 Modo oscuro':'☀️ Modo claro';try{localStorage.setItem('avionica_theme',t);}catch(_){}}
+    function toggleTheme(){applyTheme(document.documentElement.getAttribute('data-theme')==='light'?'dark':'light');}
+    (function(){try{const s=localStorage.getItem('avionica_theme');if(s==='light'||s==='dark')applyTheme(s);}catch(_){}})();
+    function initScrollSpy(){const ls=Array.from(document.querySelectorAll('.toc-link')),ss=ls.map(a=>document.querySelector(a.getAttribute('href'))).filter(Boolean);if(!ss.length)return;const o=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting)ls.forEach(l=>l.classList.toggle('is-active',l.getAttribute('href')==='#'+e.target.id));});},{rootMargin:'-20% 0px -65% 0px'});ss.forEach(s=>o.observe(s));}
+    function renderMathSafe(){if(typeof renderMathInElement==='function')renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});}
+    document.addEventListener('DOMContentLoaded',()=>{initScrollSpy();renderMathSafe();});
+    window.addEventListener('load',renderMathSafe);
+  </script>
+</body>
+</html>

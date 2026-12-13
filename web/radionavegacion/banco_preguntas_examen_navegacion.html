@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Banco Interactivo de Examen: 59 Preguntas Oficiales (Antenas, Radar y Ayudas) — Navegación</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✈️</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b1116; --surface: #121b22; --surface-2: #17232c;
+      --border: #233340; --border-strong: #344c5e;
+      --text: #edf3f7; --text-muted: #93a7b5;
+      --accent: #58c4dc; --accent-soft: rgba(88, 196, 220, 0.14);
+      --amber: #e6b450; --amber-soft: rgba(230, 180, 80, 0.14);
+      --green: #68d391; --green-soft: rgba(104, 211, 145, 0.14);
+      --red: #f56565; --red-soft: rgba(245, 101, 101, 0.14);
+      --font-head: 'Instrument Sans', system-ui, sans-serif;
+      --font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+    html[data-theme="light"] {
+      color-scheme: light;
+      --bg: #f6f8fa; --surface: #ffffff; --surface-2: #eef2f6;
+      --border: #d0d7de; --border-strong: #9fb0c0;
+      --text: #16202a; --text-muted: #52606d;
+      --accent: #0b7285; --accent-soft: rgba(11, 114, 133, 0.10);
+      --amber: #b26a00; --amber-soft: rgba(178, 106, 0, 0.10);
+      --green: #1b7f46; --green-soft: rgba(27, 127, 70, 0.10);
+      --red: #c53030; --red-soft: rgba(197, 48, 48, 0.10);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font-body); line-height: 1.55; -webkit-font-smoothing: antialiased; }
+    .topbar { position: sticky; top: 0; z-index: 40; background: var(--surface); border-bottom: 1px solid var(--border); }
+    .topbar-inner { max-width: 1120px; margin: 0 auto; padding: 0.75rem 1.25rem; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; }
+    .back-link { font-family: var(--font-mono); font-size: 0.82rem; color: var(--accent); text-decoration: none; padding: 0.35rem 0.65rem; border: 1px solid var(--border); border-radius: 0.45rem; background: var(--surface-2); }
+    .back-link:hover { border-color: var(--accent); }
+    .btn { font-family: var(--font-mono); font-size: 0.78rem; background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 0.45rem; padding: 0.4rem 0.75rem; cursor: pointer; }
+    .btn:hover { border-color: var(--accent); }
+    .btn.is-active { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); font-weight: 600; }
+    .btn-primary { background: var(--accent); color: #081214; border-color: var(--accent); font-weight: 600; }
+    .container { max-width: 1120px; margin: 0 auto; padding: 1.75rem 1.25rem 4rem; }
+    .hero { background: var(--surface); border: 1px solid var(--border); border-radius: 0.85rem; padding: 1.5rem; margin-bottom: 1.5rem; }
+    .eyebrow { font-family: var(--font-mono); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); display: block; margin-bottom: 0.45rem; }
+    h1 { font-family: var(--font-head); font-size: clamp(1.5rem, 1.2rem + 1.4vw, 2.15rem); margin: 0 0 0.55rem; line-height: 1.2; }
+    .hero p { color: var(--text-muted); margin: 0; font-size: 0.95rem; }
+
+    .controls-bar {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 0.75rem;
+      padding: 1rem; margin-bottom: 1.25rem; display: flex; flex-direction: column; gap: 0.85rem;
+    }
+    .controls-row { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; justify-content: space-between; }
+    .btn-group { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+    .search-box { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 0.45rem; padding: 0.45rem 0.75rem; font-family: var(--font-body); font-size: 0.88rem; min-width: 230px; flex: 0 1 280px; }
+
+    .stats-bar { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.65rem; margin-bottom: 1.5rem; }
+    .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 0.6rem; padding: 0.75rem 0.95rem; }
+    .stat-lbl { font-family: var(--font-mono); font-size: 0.7rem; text-transform: uppercase; color: var(--text-muted); display: block; }
+    .stat-val { font-family: var(--font-mono); font-size: 1.25rem; font-weight: 700; color: var(--accent); }
+    .progress-track { height: 7px; background: var(--surface-2); border-radius: 999px; overflow: hidden; margin-top: 0.35rem; }
+    .progress-fill { height: 100%; background: var(--green); width: 0%; transition: width 200ms ease; }
+
+    .q-card { background: var(--surface); border: 1px solid var(--border); border-radius: 0.75rem; padding: 1.25rem 1.35rem; margin-bottom: 1rem; }
+    .q-head { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin-bottom: 0.65rem; flex-wrap: wrap; }
+    .q-num { font-family: var(--font-mono); font-size: 0.78rem; font-weight: 700; color: var(--accent); background: var(--accent-soft); padding: 0.2rem 0.55rem; border-radius: 0.35rem; }
+    .q-block { font-family: var(--font-mono); font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; }
+    .q-text { font-size: 0.98rem; font-weight: 500; margin: 0 0 0.85rem; }
+    .q-fig { background: var(--surface-2); border: 1px solid var(--border); border-radius: 0.55rem; padding: 0.65rem; margin: 0 0 0.9rem; overflow-x: auto; }
+    .q-fig svg { max-width: 380px; width: 100%; height: auto; display: block; margin: 0 auto; }
+
+    .opts-list { display: flex; flex-direction: column; gap: 0.45rem; }
+    .opt-btn {
+      text-align: left; background: var(--surface-2); color: var(--text);
+      border: 1px solid var(--border); border-radius: 0.5rem; padding: 0.65rem 0.85rem;
+      font-family: var(--font-body); font-size: 0.9rem; cursor: pointer; display: flex; gap: 0.6rem; align-items: flex-start;
+      transition: border-color 120ms ease, background-color 120ms ease;
+    }
+    .opt-btn:hover:not(:disabled) { border-color: var(--accent); }
+    .opt-btn.is-selected { border-color: var(--accent); background: var(--accent-soft); }
+    .opt-btn.is-correct { border-color: var(--green); background: var(--green-soft); }
+    .opt-btn.is-wrong { border-color: var(--red); background: var(--red-soft); }
+    .opt-ltr { font-family: var(--font-mono); font-size: 0.78rem; font-weight: 700; color: var(--text-muted); min-width: 1.35rem; }
+
+    .exp-box {
+      margin-top: 0.85rem; padding: 0.85rem 1rem; border-radius: 0.55rem;
+      background: var(--surface-2); border: 1px solid var(--border-strong); border-left: 3px solid var(--amber);
+      font-size: 0.88rem; display: none;
+    }
+    .exp-box.is-visible { display: block; }
+    .exp-title { font-family: var(--font-mono); font-size: 0.74rem; text-transform: uppercase; color: var(--amber); font-weight: 700; margin-bottom: 0.3rem; display: block; }
+    .open-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin-top: 0.5rem; }
+
+    .exam-footer {
+      position: sticky; bottom: 0.75rem; z-index: 30;
+      background: var(--surface); border: 1px solid var(--border-strong); border-radius: 0.75rem;
+      padding: 0.85rem 1.15rem; display: none; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+    }
+    .exam-footer.is-visible { display: flex; }
+    .empty-msg { text-align: center; padding: 2.5rem; color: var(--text-muted); border: 1px dashed var(--border); border-radius: 0.75rem; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="back-link" href="../../index.html">← Volver al Portal</a>
+      <div style="display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap;">
+        <a class="back-link" href="./tema_3_ayudas_navegacion.html">📖 Teoría Tema 3</a>
+        <button class="btn" id="theme-toggle" type="button" onclick="toggleTheme()">☀️ Modo claro</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="hero">
+      <span class="eyebrow">Bloque II · Ayudas a la Navegación · Preguntas Oficiales de Examen</span>
+      <h1>Banco Interactivo de 59 Preguntas (Antenas, Radar y Ayudas)</h1>
+      <p>
+        Las 59 preguntas exactas de <code>Preguntas_examen.pdf</code> (incluyendo diagramas vectoriales fieles, ejercicios abiertos paso a paso y demostraciones matemáticas para todas las cuestiones). Elige entre <strong>Modo Estudio</strong> (corrección instantánea) o <strong>Modo Examen</strong> (simulación y nota final).
+      </p>
+    </div>
+
+    <div class="controls-bar">
+      <div class="controls-row">
+        <div class="btn-group" role="group" aria-label="Filtrar por bloque">
+          <button class="btn is-active" data-cat="all" onclick="setBlock('all', this)">Todas (59)</button>
+          <button class="btn" data-cat="1" onclick="setBlock('1', this)">1. Antenas (12)</button>
+          <button class="btn" data-cat="2" onclick="setBlock('2', this)">2. Radar (23)</button>
+          <button class="btn" data-cat="3" onclick="setBlock('3', this)">3. Ayudas a la Nav. (24)</button>
+        </div>
+        <div class="btn-group" role="group" aria-label="Modo de práctica">
+          <button class="btn is-active" id="mode-study" onclick="setMode('study')">Modo Estudio</button>
+          <button class="btn" id="mode-exam" onclick="setMode('exam')">Modo Examen</button>
+          <button class="btn" id="btn-only-wrong" onclick="toggleOnlyWrong()">Solo falladas</button>
+          <button class="btn" onclick="resetProgress()">Reiniciar</button>
+        </div>
+      </div>
+      <div class="controls-row">
+        <input type="search" id="q-search" class="search-box" placeholder="Buscar por enunciado, fórmula o tema (ej. DME, Friis, VOR, MTI, GP...)" oninput="renderQuestions()">
+        <span style="font-family:var(--font-mono); font-size:0.78rem; color:var(--text-muted);" id="visible-count"></span>
+      </div>
+    </div>
+
+    <div class="stats-bar">
+      <div class="stat-card">
+        <span class="stat-lbl">Respondidas</span>
+        <span class="stat-val" id="st-answered">0 / 59</span>
+        <div class="progress-track"><div class="progress-fill" id="st-bar"></div></div>
+      </div>
+      <div class="stat-card">
+        <span class="stat-lbl">Aciertos</span>
+        <span class="stat-val" style="color:var(--green);" id="st-correct">0</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-lbl">Fallos</span>
+        <span class="stat-val" style="color:var(--red);" id="st-wrong">0</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-lbl">Nota estimada (/10)</span>
+        <span class="stat-val" style="color:var(--amber);" id="st-score">—</span>
+      </div>
+    </div>
+
+    <div id="questions-root"></div>
+
+    <div class="exam-footer" id="exam-footer">
+      <span id="exam-status-text" style="font-family:var(--font-mono); font-size:0.84rem;"></span>
+      <button class="btn btn-primary" type="button" onclick="gradeExam()">Corregir y Mostrar Soluciones</button>
+    </div>
+  </div>
+
+  <script>
+    const FIGS = {
+      q10: `<svg viewBox="0 0 320 150"><line x1="160" y1="12" x2="160" y2="135" stroke="var(--text-muted)" stroke-width="1.5"/><line x1="50" y1="80" x2="275" y2="80" stroke="var(--text-muted)" stroke-width="1.5"/><line x1="195" y1="45" x2="95" y2="130" stroke="var(--text-muted)" stroke-width="1.5"/><line x1="125" y1="62" x2="125" y2="108" stroke="var(--accent)" stroke-width="3"/><line x1="195" y1="52" x2="195" y2="98" stroke="var(--red)" stroke-width="3"/><text x="167" y="22" fill="var(--text)" font-family="JetBrains Mono" font-size="11">z</text><text x="266" y="74" fill="var(--text)" font-family="JetBrains Mono" font-size="11">y</text><text x="90" y="138" fill="var(--text)" font-family="JetBrains Mono" font-size="11">x</text><text x="95" y="65" fill="var(--accent)" font-family="JetBrains Mono" font-size="11">+I₀</text><text x="202" y="108" fill="var(--red)" font-family="JetBrains Mono" font-size="11">−I₀</text><text x="160" y="146" text-anchor="middle" fill="var(--text-muted)" font-size="10">Separados λ/2 sobre plano x-y (contrafase)</text></svg>`,
+      q11: `<svg viewBox="0 0 320 150"><line x1="160" y1="12" x2="160" y2="135" stroke="var(--text-muted)" stroke-width="1.5"/><line x1="50" y1="80" x2="275" y2="80" stroke="var(--text-muted)" stroke-width="1.5"/><line x1="195" y1="45" x2="95" y2="130" stroke="var(--text-muted)" stroke-width="1.5"/><line x1="125" y1="62" x2="125" y2="108" stroke="var(--accent)" stroke-width="3"/><line x1="195" y1="52" x2="195" y2="98" stroke="var(--accent)" stroke-width="3"/><text x="167" y="22" fill="var(--text)" font-family="JetBrains Mono" font-size="11">z</text><text x="266" y="74" fill="var(--text)" font-family="JetBrains Mono" font-size="11">y</text><text x="90" y="138" fill="var(--text)" font-family="JetBrains Mono" font-size="11">x</text><text x="95" y="65" fill="var(--accent)" font-family="JetBrains Mono" font-size="11">+I₀</text><text x="202" y="108" fill="var(--accent)" font-family="JetBrains Mono" font-size="11">+I₀</text><text x="160" y="146" text-anchor="middle" fill="var(--text-muted)" font-size="10">Separados λ/2 sobre plano x-y (en fase)</text></svg>`,
+      q12: `<svg viewBox="0 0 320 140"><line x1="55" y1="18" x2="55" y2="115" stroke="var(--text-muted)" stroke-dasharray="4 3"/><line x1="40" y1="100" x2="265" y2="100" stroke="var(--text-muted)" stroke-dasharray="4 3"/><circle cx="80" cy="100" r="6" fill="var(--accent)"/><circle cx="170" cy="100" r="6" fill="var(--accent)"/><line x1="80" y1="100" x2="245" y2="25" stroke="var(--amber)" stroke-width="1.5"/><line x1="170" y1="100" x2="275" y2="52" stroke="var(--amber)" stroke-width="1.5"/><text x="58" y="24" fill="var(--text)" font-family="JetBrains Mono" font-size="11">z</text><text x="255" y="114" fill="var(--text)" font-family="JetBrains Mono" font-size="11">y</text><text x="125" y="120" text-anchor="middle" fill="var(--accent)" font-family="JetBrains Mono" font-size="11">L</text><text x="205" y="94" fill="var(--amber)" font-family="JetBrains Mono" font-size="11">α</text></svg>`,
+      q28: `<svg viewBox="0 0 360 145"><line x1="60" y1="15" x2="60" y2="120" stroke="var(--text-muted)"/><line x1="60" y1="70" x2="340" y2="70" stroke="var(--border-strong)" stroke-dasharray="3 3"/><text x="54" y="24" text-anchor="end" fill="var(--text)" font-family="JetBrains Mono" font-size="10">+50 MHz</text><text x="54" y="118" text-anchor="end" fill="var(--text)" font-family="JetBrains Mono" font-size="10">−50 MHz</text><polyline points="60,112 135,25 210,112 285,25" fill="none" stroke="var(--accent)" stroke-width="2.2"/><polyline points="72,112 147,25 222,112 297,25" fill="none" stroke="var(--amber)" stroke-width="1.8" stroke-dasharray="4 3"/><text x="142" y="16" fill="var(--green)" font-family="JetBrains Mono" font-size="10">2 µs</text><text x="330" y="65" text-anchor="end" fill="var(--text-muted)" font-family="JetBrains Mono" font-size="10">t (ms): 0..6..12</text></svg>`,
+      q33: `<svg viewBox="0 0 240 145"><circle cx="120" cy="82" r="44" fill="none" stroke="var(--border-strong)" stroke-dasharray="4 3"/><line x1="120" y1="82" x2="120" y2="18" stroke="var(--text-muted)" stroke-dasharray="3 3"/><line x1="120" y1="82" x2="160" y2="62" stroke="var(--accent)" stroke-width="1.5"/><line x1="160" y1="62" x2="178" y2="95" stroke="var(--amber)" stroke-width="2"/><text x="120" y="14" text-anchor="middle" fill="var(--text)" font-family="JetBrains Mono" font-size="11">N</text><text x="132" y="58" fill="var(--text)" font-family="JetBrains Mono" font-size="11">α</text><text x="137" y="88" fill="var(--accent)" font-family="JetBrains Mono" font-size="11">R</text><text x="176" y="76" fill="var(--amber)" font-family="JetBrains Mono" font-size="11">v</text></svg>`,
+      q34: `<svg viewBox="0 0 240 145"><circle cx="120" cy="82" r="44" fill="none" stroke="var(--border-strong)" stroke-dasharray="4 3"/><line x1="120" y1="82" x2="120" y2="18" stroke="var(--text-muted)" stroke-dasharray="3 3"/><line x1="120" y1="82" x2="75" y2="37" stroke="var(--green)" stroke-dasharray="3 3"/><line x1="120" y1="82" x2="160" y2="62" stroke="var(--accent)" stroke-width="1.5"/><line x1="160" y1="62" x2="178" y2="95" stroke="var(--amber)" stroke-width="2"/><text x="120" y="14" text-anchor="middle" fill="var(--text)" font-family="JetBrains Mono" font-size="11">N</text><text x="64" y="34" fill="var(--green)" font-family="JetBrains Mono" font-size="10">NO (π/4)</text><text x="134" y="60" fill="var(--text)" font-family="JetBrains Mono" font-size="11">α</text><text x="176" y="76" fill="var(--amber)" font-family="JetBrains Mono" font-size="11">v</text></svg>`,
+      q35: `<svg viewBox="0 0 260 150"><line x1="145" y1="125" x2="145" y2="15" stroke="var(--text-muted)" stroke-dasharray="4 3"/><ellipse cx="145" cy="65" rx="28" ry="12" transform="rotate(-35 145 65)" fill="none" stroke="var(--accent)" stroke-width="2"/><text x="152" y="20" fill="var(--text)" font-family="JetBrains Mono" font-size="11">z</text><text x="162" y="42" fill="var(--amber)" font-family="JetBrains Mono" font-size="11">α</text><text x="110" y="108" fill="var(--green)" font-family="JetBrains Mono" font-size="11">fR ↑ ↓ f₀</text><rect x="125" y="122" width="40" height="18" fill="none" stroke="var(--text-muted)"/></svg>`,
+      q36: `<svg viewBox="0 0 360 130"><line x1="40" y1="102" x2="40" y2="25" stroke="var(--text-muted)" stroke-dasharray="3 3"/><text x="40" y="20" text-anchor="middle" fill="var(--text)" font-family="JetBrains Mono" font-size="10">N</text><circle cx="40" cy="102" r="8" fill="none" stroke="var(--accent)" stroke-width="2"/><text x="40" y="122" text-anchor="middle" fill="var(--accent)" font-family="JetBrains Mono" font-size="10">AAA</text><line x1="40" y1="102" x2="140" y2="48" stroke="var(--text)" stroke-width="2"/><text x="80" y="68" fill="var(--amber)" font-family="JetBrains Mono" font-size="10">T1 (30° sobre E)</text><rect x="136" y="44" width="8" height="8" fill="var(--amber)"/><text x="140" y="38" text-anchor="middle" fill="var(--amber)" font-family="JetBrains Mono" font-size="10">X</text><line x1="144" y1="48" x2="335" y2="48" stroke="var(--text)" stroke-width="2"/><text x="195" y="42" fill="var(--green)" font-family="JetBrains Mono" font-size="10">T2</text><text x="305" y="42" fill="var(--green)" font-family="JetBrains Mono" font-size="10">T3</text><rect x="242" y="40" width="16" height="16" fill="none" stroke="var(--accent)" stroke-width="2"/><text x="250" y="72" text-anchor="middle" fill="var(--accent)" font-family="JetBrains Mono" font-size="10">BBB</text><line x1="250" y1="48" x2="250" y2="12" stroke="var(--text-muted)" stroke-dasharray="3 3"/><text x="250" y="9" text-anchor="middle" fill="var(--text)" font-family="JetBrains Mono" font-size="10">N (90°)</text></svg>`,
+      q55: `<svg viewBox="0 0 320 140"><line x1="45" y1="20" x2="45" y2="115" stroke="var(--text-muted)"/><line x1="45" y1="115" x2="300" y2="115" stroke="var(--text)" stroke-width="2"/><text x="235" y="130" fill="var(--text-muted)" font-size="10">Plano conductor</text><circle cx="45" cy="40" r="4" fill="var(--amber)"/><text x="54" y="44" fill="var(--amber)" font-family="JetBrains Mono" font-size="10">SBO (H = 11,3 λ)</text><circle cx="45" cy="82" r="4" fill="var(--accent)"/><text x="54" y="86" fill="var(--accent)" font-family="JetBrains Mono" font-size="10">CSB</text><line x1="45" y1="115" x2="280" y2="30" stroke="var(--green)" stroke-width="1.8"/><text x="260" y="25" fill="var(--green)" font-family="JetBrains Mono" font-size="10">Senda φ₀</text></svg>`
+    };
+
+    // [id, block, type('mc'|'open'), text, options, correctIdx, explanation, figKey?]
+    const QUESTIONS = [
+      // === BLOQUE 1: ANTENAS (1–12) ===
+      [1, '1', 'mc', 'La directividad de una antena es 10. Si emite una potencia de 3 W, ¿qué valor tomará la intensidad de radiación (W/sr) en la dirección de máxima ganancia?',
+        ['0.00067 (W/sr)', '0.03 (W/sr)', '0.7 (W/sr)', '2.39 (W/sr)'], 3,
+        '$U_{\\max} = D_0\\cdot U_i = D_0 \\dfrac{P_T}{4\\pi} = \\dfrac{10 \\times 3}{4\\pi} = 2{,}387 \\approx \\mathbf{2{,}39\\text{ W/sr}}$.'],
+      [2, '1', 'mc', 'La directividad de una antena es 15. Si emite una potencia de 5 W, ¿qué valor tomará la intensidad de radiación (W/sr) en la dirección de máxima ganancia?',
+        ['5,97 (W/sr)', '10,45 (W/sr)', '2,34 (W/sr)', '0,33 (W/sr)'], 0,
+        '$U_{\\max} = \\dfrac{15 \\times 5}{4\\pi} = \\dfrac{75}{12{,}566} = \\mathbf{5{,}97\\text{ W/sr}}$.'],
+      [3, '1', 'mc', 'La directividad de una antena es 5. Si emite una potencia de 1 W, ¿qué valor tomará la intensidad de radiación (W/sr) en la dirección de máxima ganancia?',
+        ['0,40 (W/sr)', '3,26 (W/sr)', '0,52 (W/sr)', '0,023 (W/sr)'], 0,
+        '$U_{\\max} = \\dfrac{5 \\times 1}{4\\pi} = 0{,}398 \\approx \\mathbf{0{,}40\\text{ W/sr}}$.'],
+      [4, '1', 'mc', 'La directividad de una antena es 2. Si emite una potencia de 20 W, ¿qué valor tomará la intensidad de radiación (W/sr) en la dirección de máxima ganancia?',
+        ['3,18 (W/sr)', '5,21 (W/sr)', '10,39 (W/sr)', '1,42 (W/sr)'], 0,
+        '$U_{\\max} = \\dfrac{2 \\times 20}{4\\pi} = \\dfrac{40}{4\\pi} = \\mathbf{3{,}18\\text{ W/sr}}$.'],
+      [5, '1', 'mc', 'Un radiador emite toda su potencia ($P$) distribuida uniformemente sobre un casquete esférico de superficie $A$ y radio $R$. Se supone que el radiador está situado en el centro de la esfera. Calcule la intensidad de radiación (W/sr) en cualquier dirección contenida en el casquete.',
+        ['$U = P R^2 / A$', '$U = P A / R^2$', '$U = P R / A^{0.5}$', '$U = P A^{0.5} / R^2$'], 0,
+        'El ángulo sólido del casquete es $\\Omega = A / R^2$. Al distribuirse uniformemente, $U = \\dfrac{P}{\\Omega} = \\dfrac{P R^2}{A}$.'],
+      [6, '1', 'mc', 'La directividad de una antena es 10. Si emite una potencia de 3 W, ¿qué valor tomará la densidad de radiación ($\\text{nW/m}^2$) en la dirección de máxima ganancia y a 10 km de distancia?',
+        ['23.87 (nW/m²)', '30.23 (nW/m²)', '50.29 (nW/m²)', '0.41 (μW/m²)'], 0,
+        '$S = \\dfrac{U_{\\max}}{r^2} = \\dfrac{D_0 P_T}{4\\pi r^2} = \\dfrac{10\\times 3}{4\\pi (10^4)^2} = 2{,}387\\times 10^{-8}\\text{ W/m}^2 = \\mathbf{23{,}87\\text{ nW/m}^2}$.'],
+      [7, '1', 'mc', 'La directividad de una antena receptora es 10 a la frecuencia de 500 MHz. Si sobre ella incide una densidad de radiación de $50\\text{ nW/m}^2$ alineada en polarización y dirección, en adaptación de impedancia, ¿qué potencia se entrega a la carga?',
+        ['3.45 (nW)', '14.32 (nW)', '34.91 (nW)', '67.10 (nW)'], 1,
+        '$\\lambda = c/f = 3\\times 10^8 / 500\\times 10^6 = 0{,}6\\text{ m}$. $A_{\\text{eff}} = \\dfrac{\\lambda^2 D_0}{4\\pi} = \\dfrac{0{,}36\\times 10}{4\\pi} = 0{,}2865\\text{ m}^2$. $P_L = S\\cdot A_{\\text{eff}} = 50\\times 0{,}2865 = \\mathbf{14{,}32\\text{ nW}}$.'],
+      [8, '1', 'mc', 'Sobre un dipolo en $\\lambda/2$ ($D_0=1{,}643$) situado verticalmente y adaptado en impedancia incide una radiación de 300 MHz polarizada verticalmente con $E = 1\\text{ mV/m}$ (valor de pico). Con $\\eta_0 = 120\\pi\\;\\Omega$, halle la potencia entregada a la carga.',
+        ['30.34 nW', '13.45 nW', '0.173 nW', '34.45 pW'], 2,
+        '$\\lambda = 1\\text{ m}$, $A_{\\text{eff}} = \\dfrac{1^2 \\times 1{,}643}{4\\pi} = 0{,}1307\\text{ m}^2$. $S = \\dfrac{E^2}{2\\eta_0} = \\dfrac{(10^{-3})^2}{240\\pi} = 1{,}326\\text{ nW/m}^2$. $P_L = S\\cdot A_{\\text{eff}} = \\mathbf{0{,}173\\text{ nW}}$.'],
+      [9, '1', 'open', 'El campo eléctrico que incide en un dipolo $\\lambda/2$, alineado en polarización, vale $E = 0{,}1\\text{ mV/m}$. Con $R_r = 75\\;\\Omega$, sin pérdidas óhmicas, adaptación de impedancias, $D_0 = 1{,}643$, $f = 300\\text{ MHz}$ y $\\eta_0 = 120\\pi\\;\\Omega$, ¿cuánto vale el valor de pico de la tensión a la entrada del receptor?',
+        null, null,
+        'Solución oficial del PDF: $\\lambda = c/f = 1\\text{ m}$ y $A_{\\text{eff}} = \\lambda^2 D_0 / (4\\pi) = 0{,}131\\text{ m}^2$. La potencia recibida es $P_{RX} = \\left(\\dfrac{E^2}{2\\eta_0}\\right)A_{\\text{eff}} = \\dfrac{V_p^2}{2 R_r}$. Evaluando la primera igualdad resulta $P_{RX} = 1{,}734\\text{ pW}$ y despejando $V_p$ se obtiene $V_p = \\mathbf{16{,}13\\ \\mu\\text{V}}$.'],
+      [10, '1', 'mc', 'Dos dipolos están alineados con el eje $x$, centrados en el origen sobre el plano $x$-$y$ y separados $\\lambda/2$. Si están alimentados con corrientes en contrafase ($+I_0$ y $-I_0$), las intensidades de radiación en las direcciones $y$ y $z$, respectivamente, son:',
+        ['nula y máxima', 'máxima y nula', 'nula y nula', 'máxima y máxima'], 1,
+        'Al estar en contrafase ($\\Delta\\alpha = \\pi$): en el eje $z$ la distancia a ambos dipolos es igual, luego los campos llegan opuestos y se cancelan (<strong>nula en $z$</strong>). En el eje $y$ la separación $\\lambda/2$ introduce otros $180^\circ$ de desfase espacial que compensan la contrafase, sumando en fase (<strong>máxima en $y$</strong>).', 'q10'],
+      [11, '1', 'mc', 'Dos dipolos están alineados con el eje $x$, centrados en el origen sobre el plano $x$-$y$ y separados $\\lambda/2$. Si están alimentados con igual valor de corriente ($+I_0$ y $+I_0$), las intensidades de radiación en las direcciones $y$ y $z$, respectivamente, son:',
+        ['nula y máxima', 'máxima y nula', 'nula y nula', 'máxima y máxima'], 0,
+        'Alimentados en fase ($\\Delta\\alpha = 0$): sobre el eje $z$ ambos llegan a igual distancia y suman constructivamente (<strong>máxima en $z$</strong>). Sobre el eje $y$, el retardo $\\lambda/2$ produce desfase de $180^\circ$ y cancelación destructiva (<strong>nula en $y$</strong>).', 'q11'],
+      [12, '1', 'mc', 'Dos antenas iguales, omnidireccionales en el plano $z$-$y$ y alimentadas en fase, están separadas una distancia $L$ sobre el eje $y$. ¿Qué relación matemática da el ángulo de elevación $\\alpha$ de los máximos de radiación ($k=0,1,2,\\dots$)?',
+        ['$\\sin(\\alpha) = L / (k\\lambda)$', '$\\sin(\\alpha) = (k\\lambda) / L$', '$\\cos(\\alpha) = L / (k\\lambda)$', '$\\cos(\\alpha) = (k\\lambda) / L$'], 3,
+        'La diferencia de camino geométrico proyectado en la dirección de elevación $\\alpha$ sobre el eje $y$ es $\\Delta r = L\\cos(\\alpha)$. Habrá máximo constructivo cuando $\\Delta r = k\\lambda \\implies \\mathbf{\\cos(\\alpha) = k\\lambda / L}$.', 'q12'],
+
+      // === BLOQUE 2: RADAR (13–35) ===
+      [13, '2', 'mc', 'En un enlace se usan dipolos $\\lambda/2$ ($D_0=1{,}643$) alineados. Con solo pérdidas en espacio libre, $P_T = 1\\text{ W}$, sensibilidad $S_{\\min} = -90\\text{ dBm}$ ($10^{-12}\\text{ W}$) y $\\lambda = 1\\text{ m}$, ¿cuál es la separación máxima?',
+        ['0.53 km', '6.13 km', '130.7 km', '324 km'], 2,
+        'Por Friis: $r = \\dfrac{\\lambda}{4\\pi}\\sqrt{D_T D_R \\dfrac{P_T}{P_{R,\\min}}} = \\dfrac{1}{4\\pi}\\sqrt{1{,}643^2 \\cdot 10^{12}} = \\dfrac{1{,}643\\times 10^6}{4\\pi} = \\mathbf{130{,}7\\text{ km}}$.'],
+      [14, '2', 'mc', 'La potencia de eco recibida en un radar PRIMARIO es $-80\\text{ dBm}$. Si el mismo blanco se encuentra al doble de distancia, ¿cuál será la nueva potencia recibida?',
+        ['−68 dBm', '−92 dBm', '−103 dBm', '−60 dBm'], 1,
+        'En radar primario $P_r \\propto 1/R^4$. Al duplicar la distancia ($2\\times$): $\\Delta P = -40\\log_{10}(2) \\approx -12\\text{ dB} \\implies -80 - 12 = \\mathbf{-92\\text{ dBm}}$.'],
+      [15, '2', 'mc', 'La potencia de eco recibida en un radar PRIMARIO es $-60\\text{ dBm}$. Si el blanco se encontrara al triple de distancia, ¿cuál será el nuevo valor?',
+        ['−79 dBm', '−92 dBm', '−103 dBm', '−60 dBm'], 0,
+        '$\\Delta P = -40\\log_{10}(3) \\approx -19{,}08\\text{ dB} \\implies -60 - 19{,}08 \\approx \\mathbf{-79\\text{ dBm}}$.'],
+      [16, '2', 'mc', 'La potencia de eco recibida en un radar PRIMARIO es $-90\\text{ dBm}$. Si el blanco se encontrara tres veces más cerca, ¿cuál será la nueva potencia recibida?',
+        ['−71 dBm', '−43 dBm', '−115 dBm', '−84 dBm'], 0,
+        'Al acercarse $3\\times$: $\\Delta P = +40\\log_{10}(3) \\approx +19{,}08\\text{ dB} \\implies -90 + 19{,}08 \\approx \\mathbf{-71\\text{ dBm}}$.'],
+      [17, '2', 'mc', 'La potencia de eco recibida en un radar PRIMARIO es $-70\\text{ dBm}$. Si el blanco se encontrara al doble de distancia, ¿cuál será el nuevo valor?',
+        ['−82 dBm', '−71 dBm', '−92 dBm', '−63 dBm'], 0,
+        '$\\Delta P = -40\\log_{10}(2) \\approx -12\\text{ dB} \\implies -70 - 12 = \\mathbf{-82\\text{ dBm}}$.'],
+      [18, '2', 'mc', 'La potencia de eco recibida en un radar PRIMARIO es $-50\\text{ dBm}$. Si el blanco se encontrara dos veces más cerca, ¿cuál será la nueva potencia?',
+        ['−38 dBm', '−33 dBm', '−55 dBm', '−74 dBm'], 0,
+        '$\\Delta P = +40\\log_{10}(2) \\approx +12\\text{ dB} \\implies -50 + 12 = \\mathbf{-38\\text{ dBm}}$.'],
+      [19, '2', 'mc', 'La frecuencia de repetición de pulsos en un radar es $f_r = 500\\text{ Hz}$. ¿Cuál es el alcance máximo libre de ambigüedad?',
+        ['300 km', '600 km', '450 km', '150 km'], 0,
+        '$R_{\\max} = \\dfrac{c}{2 f_r} = \\dfrac{3\\times 10^8}{2\\times 500} = 300\\,000\\text{ m} = \\mathbf{300\\text{ km}}$.'],
+      [20, '2', 'mc', 'La frecuencia de repetición de pulsos en un radar es $f_r = 300\\text{ Hz}$. ¿Cuál es el alcance máximo libre de ambigüedad?',
+        ['300 km', '500 km', '450 km', '150 km'], 1,
+        '$R_{\\max} = \\dfrac{3\\times 10^8}{2\\times 300} = 500\\,000\\text{ m} = \\mathbf{500\\text{ km}}$.'],
+      [21, '2', 'mc', 'La frecuencia de repetición de pulsos en un radar es $f_r = 400\\text{ Hz}$. ¿Cuál es el alcance máximo libre de ambigüedad?',
+        ['375 km', '525 km', '225 km', '150 km'], 0,
+        'Verificación matemática (sin marca en el PDF): $R_{\\max} = \\dfrac{c}{2 f_r} = \\dfrac{3\\times 10^8}{2\\times 400} = 375\\,000\\text{ m} = \\mathbf{375\\text{ km}}$.'],
+      [22, '2', 'mc', 'La frecuencia de repetición de pulsos en un radar es $f_r = 600\\text{ Hz}$. ¿Cuál es el alcance máximo libre de ambigüedad?',
+        ['250 km', '175 km', '330 km', '420 km'], 0,
+        'Verificación matemática (sin marca en el PDF): $R_{\\max} = \\dfrac{c}{2 f_r} = \\dfrac{3\\times 10^8}{2\\times 600} = 250\\,000\\text{ m} = \\mathbf{250\\text{ km}}$.'],
+      [23, '2', 'mc', 'La frecuencia de repetición de pulsos en un radar es $f_r = 750\\text{ Hz}$. ¿Cuál es el alcance máximo libre de ambigüedad?',
+        ['200 km', '300 km', '100 km', '400 km'], 0,
+        '$R_{\\max} = \\dfrac{3\\times 10^8}{2\\times 750} = 200\\,000\\text{ m} = \\mathbf{200\\text{ km}}$.'],
+      [24, '2', 'mc', 'La potencia de eco recibida en un radar SECUNDARIO es $-80\\text{ dBm}$. Si el mismo blanco se encuentra al doble de distancia, ¿cuál será la nueva potencia?',
+        ['−68 dBm', '−92 dBm', '−86 dBm', '−60 dBm'], 2,
+        'En radar secundario (SSR), el transpondedor responde activamente: $P_r \\propto 1/R^2$. Al duplicar distancia: $\\Delta P = -20\\log_{10}(2) \\approx -6\\text{ dB} \\implies -80 - 6 = \\mathbf{-86\\text{ dBm}}$.'],
+      [25, '2', 'mc', 'Un radar primario tiene anchura de haz $\\Delta\\theta = 1{,}23^\circ$, velocidad angular $\\Omega = 4\\text{ rpm}$ y $f_r = 350\\text{ Hz}$. a) ¿Cuántos ecos ($n_I$) se reciben durante el tiempo de barrido del blanco? (Y repasa b y c en la solución).',
+        ['nI = 12', 'nI = 14', 'nI = 16', 'nI = 18'], 3,
+        'a) $\\Omega = 4\\text{ rpm} = 24^\circ/\\text{s} \\implies \\Delta t = \\dfrac{1{,}23}{24} = 0{,}05125\\text{ s} \\implies n_I = 0{,}05125\\times 350 \\approx \\mathbf{18}$.<br>b) Mejora de SNR: $\\Delta\\text{SNR} = n_I = 18 = \\mathbf{12{,}55\\text{ dB}}$.<br>c) Factor de aumento de alcance manteniendo SNR: $n_I^{1/4} = 18^{1/4} = \\mathbf{2{,}06}$.'],
+      [26, '2', 'mc', 'Un radar de tráfico en banda Ka opera a $35{,}36\\text{ GHz}$. Si la frecuencia del eco detectada es $35{,}36000884\\text{ GHz}$, ¿a qué velocidad circulaba el vehículo?',
+        ['135 km/h', '120 km/h', '110 km/h', '95 km/h'], 0,
+        '$\\Delta f = 8840\\text{ Hz}$. $v = \\dfrac{c\\,\\Delta f}{2 f_0} = \\dfrac{3\\times 10^8\\times 8840}{2\\times 35{,}36\\times 10^9} = 37{,}5\\text{ m/s} = \\mathbf{135\\text{ km/h}}$.'],
+      [27, '2', 'mc', 'Un sistema de navegación Doppler embarcado irradia a $f = 10\\text{ GHz}$ en un plano vertical formando $\\gamma = 65^\circ$ con la horizontal. Tras reflejarse en tierra, $f_d = 3{,}29\\text{ kHz}$. ¿Cuánto vale $v_A$?',
+        ['360 km/h', '310 km/h', '420 km/h', '730 km/h'], 2,
+        '$v_A = \\dfrac{c\\,f_d}{2 f \\cos(65^\circ)} = \\dfrac{3\\times 10^8\\times 3290}{2\\times 10^{10}\\times 0{,}4226} = 116{,}77\\text{ m/s} = \\mathbf{420\\text{ km/h}}$.'],
+      [28, '2', 'mc', 'En un altímetro radioeléctrico (radar CW-FM) con desviación $\\pm 50\\text{ MHz}$ y retardo entre la frecuencia transmitida y la recibida de $2\\ \\mu\\text{s}$ según la figura, ¿a qué altura vuela el avión?',
+        ['246.1 pies', '492.2 pies', '984.3 pies', '1969 pies'], 2,
+        '$H = \\dfrac{c\\,\\tau}{2} = \\dfrac{3\\times 10^8\\times 2\\times 10^{-6}}{2} = 300\\text{ m}$. En pies ($1\\text{ ft}=0{,}3048\\text{ m}$): $H = \\dfrac{300}{0{,}3048} = \\mathbf{984{,}3\\text{ pies}}$.', 'q28'],
+      [29, '2', 'mc', 'En un radar primario (marque la respuesta NO correcta):',
+        ['...la potencia recibida depende de la inversa de la cuarta potencia de la distancia.', '...en control de tráfico aéreo son de pulsos y no modulados.', '...la potencia media transmitida es $P_{tx} T_r / T_a$.', '...se puede detectar la distancia (slant range) y el azimut del blanco.'], 2,
+        'INCORRECTA la C: la potencia media transmitida es $P_m = P_{tx}\\dfrac{T_a}{T_r}$ (ancho del pulso dividido por período de repetición, nunca al revés).'],
+      [30, '2', 'mc', 'En un radar secundario (marque la respuesta NO correcta):',
+        ['...la potencia recibida depende de la inversa de la segunda potencia de la distancia.', '...en control de tráfico aéreo son de pulsos y codificados (permiten recibir ID y altura).', '...la estación de tierra interroga y responde el avión.', '...opera a la misma frecuencia que el radar primario al que da servicio.'], 3,
+        'INCORRECTA la D: el SSR opera en frecuencias normalizadas dedicadas de <strong>1030 MHz</strong> (interrogación) y <strong>1090 MHz</strong> (réplica), nunca en la del PSR (bandas S o L).'],
+      [31, '2', 'mc', 'Marque la respuesta NO correcta:',
+        ['El radioaltímetro es menos preciso que el altímetro aneroide.', 'Para navegación Doppler en 3D se necesita un mínimo de 3 antenas orientadas en diferentes direcciones.', 'El radioaltímetro utiliza un radar FM-CW.', 'El radar de onda continua no modulada permite estimar la velocidad del blanco.'], 0,
+        'INCORRECTA la A: el radioaltímetro FM-CW tiene precisión menor de 10 pies, muy superior al altímetro barométrico/aneroide.'],
+      [32, '2', 'mc', 'Marque la respuesta NO correcta en relación al radar primario:',
+        ['Mediante integración de impulsos se aumenta la cobertura sin aumentar la potencia transmitida.', 'Cuanto mayor sea el periodo de repetición $T_r$ menor será el alcance libre de ambigüedad.', 'Cuanto menor sea la anchura de los pulsos mayor será la resolución en distancia.', 'El sistema MTI distingue blancos móviles de fijos comparando fases de TX y RX.'], 1,
+        'INCORRECTA la B: como $R_{\\max} = c T_r / 2$, cuanto <strong>mayor</strong> es el período de repetición $T_r$, <strong>mayor</strong> es el alcance libre de ambigüedad.'],
+      [33, '2', 'mc', 'Un móvil describe una trayectoria circular de radio $R$ a velocidad angular $\\omega$ (rad/s) y emite $f_0$. Para un observador lejano sobre el radial Norte geográfico, con $\\alpha$ entre el Norte y el radial del móvil (sentido horario/este), marque la respuesta correcta:',
+        ['$f_R = f_0 + (\\omega R / c)\\sin(\\alpha)$', '$f_R = f_0 - (\\omega R / c)\\sin(\\alpha)$', '$f_R = f_0 + (\\omega R / c)\\cos(\\alpha)$', '$f_R = f_0 - (\\omega R / c)\\cos(\\alpha)$'], 1,
+        'Verificando para $\\alpha = \\pi/2$ (en el Este moviéndose hacia el Sur, alejándose del Norte): $f_R &lt; f_0$, luego $\\mathbf{f_R = f_0 - (\\omega R/c)\\sin(\\alpha)}$ (en rigor $(\\omega R f_0/c)\\sin\\alpha$ en términos de $f_0$).', 'q33'],
+      [34, '2', 'mc', 'Mismo enunciado anterior pero con el observador situado sobre el radial Noroeste ($\\text{NO}$, a $\\pi/4$ antihorario del Norte), marque la respuesta correcta:',
+        ['$f_R = f_0 + (\\omega R / c)\\sin(\\alpha + 5\\pi/4)$', '$f_R = f_0 - (\\omega R / c)\\sin(\\alpha + 5\\pi/4)$', '$f_R = f_0 + (\\omega R / c)\\cos(\\alpha)$', '$f_R = f_0 - (\\omega R / c)\\cos(\\alpha)$'], 0,
+        'El observador NO está en el radial $-\\pi/4$ respecto al N, equivalente a desplazar el origen angular en $+5\\pi/4$ con cambio de signo: $\\mathbf{f_R = f_0 + (\\omega R / c)\\sin(\\alpha + 5\\pi/4)}$.', 'q34'],
+      [35, '2', 'mc', 'En el sistema radar de la figura la desviación de frecuencia es $\\Delta f = f_R - f_0$. ¿Cuánto vale la componente $z$ de la velocidad?',
+        ['$v_z = +c\\Delta f / [f_0 \\cos(\\alpha)]$', '$v_z = -c\\Delta f / [2 f_0 \\cos(\\alpha)]$', '$v_z = -c\\Delta f / [2 f_0 \\sin(\\alpha)]$', '$v_z = +c\\Delta f / [f_0 \\sin(\\alpha)]$'], 1,
+        'El radar mide desplazamiento Doppler de ida y vuelta ($\\times 2$): $\\Delta f = -\\dfrac{2 f_0 v_z \\cos\\alpha}{c}$ (al alejarse hacia $+z$, $f_R &lt; f_0$), de donde $\\mathbf{v_z = -c\\Delta f / [2 f_0 \\cos(\\alpha)]}$.', 'q35'],
+
+      // === BLOQUE 3: AYUDAS A LA NAVEGACIÓN (36–59) ===
+      [36, '3', 'open', 'Un avión sigue la ruta por las estaciones VOR AAA y BBB pasando por X. Escriba para cada tramo T1, T2 y T3 la marcación del indicador siguiendo el formato <code>CCC-Gº-O</code> (TO o FR).',
+        null, null,
+        'Solución oficial del PDF:<br><strong>T1:</strong> <code>AAA−60º−FR</code> (radial $90^\circ - 30^\circ = 60^\circ$, alejándose de AAA).<br><strong>T2:</strong> <code>BBB−90º−TO</code> (acercándose hacia el Este a BBB, radial $270^\circ$, rumbo $90^\circ$ TO).<br><strong>T3:</strong> <code>BBB−90º−FR</code> (alejándose hacia el Este desde BBB por el radial $90^\circ$).', 'q36'],
+      [37, '3', 'mc', '¿En qué banda de frecuencias opera el VOR?',
+        ['LF', 'MF', 'VHF', 'UHF'], 2,
+        'El VOR opera en <strong>VHF</strong>, concretamente entre <code>108 y 117,95 MHz</code>.'],
+      [38, '3', 'mc', '¿En qué banda de frecuencias opera el localizador del ILS?',
+        ['VHF (108-112 MHz)', 'MF (620-860 kHz)', 'LF (120-200 kHz)', 'UHF (470-500 MHz)'], 0,
+        'El localizador (LOC) opera en <strong>VHF (108–112 MHz)</strong> (canales impares intercalados con el VOR en 108,1–111,95 MHz).'],
+      [39, '3', 'mc', '¿En qué banda de frecuencias opera la senda de descenso (glide path) del ILS?',
+        ['UHF (328.6-335.6 MHz)', 'MF (620-860 kHz)', 'LF (120-200 kHz)', 'VHF (470-500 MHz)'], 0,
+        'Verificación en apuntes/transparencias (sin marca en PDF): la senda de descenso (GP) opera en <strong>UHF (328,6–335,6 MHz)</strong>, apareada automáticamente con el localizador.'],
+      [40, '3', 'mc', '¿En qué banda de frecuencias opera el DME?',
+        ['UHF (960-1215 MHz)', 'MF (620-860 kHz)', 'LF (120-200 kHz)', 'SHF (4,25-5,20 GHz)'], 0,
+        'Verificación en apuntes/transparencias (sin marca en PDF): el DME opera en <strong>UHF (960–1215 MHz)</strong> con canales de 1 MHz.'],
+      [41, '3', 'mc', 'En el receptor del interrogador DME se recibe el eco de los pulsos con un retardo de $500\\ \\mu\\text{s}$. ¿A qué distancia (slant range) se encuentra el avión?',
+        ['36.45 NM', '40.50 NM', '45.32 NM', '51.94 NM'], 0,
+        '$d = 0{,}081\\,(t - 50) = 0{,}081\\,(500 - 50) = 0{,}081\\times 450 = \\mathbf{36{,}45\\text{ NM}}$.'],
+      [42, '3', 'mc', 'En el receptor del interrogador DME se recibe el eco de los pulsos con un retardo de $600\\ \\mu\\text{s}$. ¿A qué distancia (slant range) se encuentra el avión?',
+        ['36.45 NM', '40.50 NM', '44.54 NM', '51.94 NM'], 2,
+        '$d = 0{,}081\\,(600 - 50) = 44{,}55\\text{ NM} \\approx \\mathbf{44{,}54\\text{ NM}}$ (con $c = 2{,}9979\\times 10^8\\text{ m/s}$ y $1\\text{ NM}=1852\\text{ m}$).'],
+      [43, '3', 'mc', 'La distancia medida por el interrogador DME de a bordo es $36{,}45\\text{ NM}$ y la altura de vuelo sobre el suelo es $10\\,000\\text{ pies}$. ¿Cuál es la distancia horizontal a la estación terrestre?',
+        ['24.48 NM', '36.51 NM', '24.53 NM', '36.41 NM'], 3,
+        '$h = 10\\,000\\text{ ft} = 3048\\text{ m} = 1{,}646\\text{ NM}$. $d_h = \\sqrt{36{,}45^2 - 1{,}646^2} = \\mathbf{36{,}41\\text{ NM}}$.'],
+      [44, '3', 'mc', 'Una antena emite una portadora sin modular y rota describiendo una trayectoria circular horizontal en sentido horario (vista de pájaro). El observador en el Norte geográfico recibirá máxima frecuencia instantánea cuando la antena esté en el...',
+        ['...norte de su trayectoria.', '...este de su trayectoria.', '...sur de su trayectoria.', '...oeste de su trayectoria.'], 3,
+        'Girando en sentido horario (N→E→S→O→N), cuando la antena pasa por el <strong>Oeste</strong> su velocidad tangencial apunta directamente hacia el Norte (acercándose al observador), produciendo el máximo Doppler positivo.'],
+      [45, '3', 'mc', 'Calcule el radio ($a$) de la circunferencia de antenas de un VOR Doppler con desviación de subportadora $480\\text{ Hz}$, tono de referencia $30\\text{ Hz}$ y portadora $114\\text{ MHz}$ ($\\beta = 2\\pi a/\\lambda = 16$).',
+        ['a = 5.50 m', 'a = 6.70 m', 'a = 7.20 m', 'a = 7.80 m'], 1,
+        '$\\lambda = c/f = 3\\times 10^8 / 114\\times 10^6 = 2{,}6316\\text{ m}$. $a = \\dfrac{16\\lambda}{2\\pi} = \\dfrac{16\\times 2{,}6316}{2\\pi} = \\mathbf{6{,}70\\text{ m}}$.'],
+      [46, '3', 'mc', 'Marque la respuesta CORRECTA:',
+        ['En el VOR Doppler la señal de navegación variable modula en frecuencia a la subportadora.', 'El VOR Doppler se realiza con dos antenas móviles y una central fija.', 'La ventaja del VOR convencional respecto del Doppler es que el primero es más preciso.', 'Una estación VOR alineada con la pista puede usarse como senda de descenso.'], 0,
+        'En el D-VOR se intercambian las modulaciones: la referencia de 30 Hz va en AM directa y la señal variable modula en FM la subportadora de 9960 Hz.'],
+      [47, '3', 'mc', 'Marque la respuesta NO correcta:',
+        ['Con el VOR Doppler se consigue mayor precisión que con el VOR convencional.', 'Las frecuencias del localizador ILS están intercaladas en la misma banda que el VOR.', 'La mayor precisión del VOR frente al NDB-ADF se consigue por operar a menor frecuencia.', 'El VOR utiliza polarización horizontal.'], 2,
+        'INCORRECTA la C: el VOR opera en VHF (108–118 MHz), a mucha <strong>mayor</strong> frecuencia que el NDB-ADF (LF/MF), evitando así el efecto nocturno ionosférico y reduciendo errores.'],
+      [48, '3', 'mc', 'Marque la respuesta que NO es correcta:',
+        ['La señal VOR contiene identificador Morse y canal de voz.', 'La mayor precisión del VOR frente al NDB-ADF se debe a operar a mayor frecuencia.', 'El funcionamiento de un VOR se explica con antenas que rotan radiando una portadora sin modular.', 'Se necesitan dos receptores diferentes en el avión, uno para C-VOR y otro para D-VOR.'], 3,
+        'INCORRECTA la D: el <strong>mismo receptor VOR</strong> de a bordo es totalmente compatible con C-VOR y D-VOR.'],
+      [49, '3', 'mc', 'Respecto del sistema VOR, marque la respuesta CORRECTA:',
+        ['Es un sistema que no se puede considerar radioayuda.', 'Si el avión vuela por un radial alejándose de tierra, el indicador marca TO.', 'Comparte banda de frecuencia con el localizador del sistema ILS.', 'El rumbo tiene que seguir necesariamente el radial que conecta dos estaciones.'], 2,
+        'VOR y LOC ILS comparten la subbanda VHF <code>108–111,95 MHz</code> con canales intercalados.'],
+      [50, '3', 'mc', 'Marque cuál de las siguientes frases es INCORRECTA:',
+        ['El localizador permite alinear al avión con el eje de la pista.', 'La senda de descenso se basa en emisión modulada con tonos de 90 y 150 Hz.', 'Por la presencia de un plano conductor en el localizador el array está constituido por antenas físicas e imágenes.', 'Sobre el plano de la senda de descenso la profundidad de modulación de ambos tonos es igual.'], 2,
+        'INCORRECTA la C: el plano conductor con antenas imagen se usa en la <strong>senda de descenso (GP)</strong> en vertical; en el <strong>localizador</strong> horizontal todas las antenas del array son físicas/reales (aplicando ganancia $-1$).'],
+      [51, '3', 'open', 'Las radiobalizas interior (IM) y media (MM) de un ILS Cat II están a 1000 y 3000 pies de la pista, y un avión en senda las sobrevuela a 100 y 200 pies de altura respectivamente. ¿Qué ángulo forma la senda con la horizontal?',
+        null, null,
+        'Solución oficial del PDF: $\\theta = \\arctan\\left(\\dfrac{200 - 100}{3000 - 1000}\\right) = \\arctan\\left(\\dfrac{100}{2000}\\right) = \\mathbf{2{,}86^\circ}$.'],
+      [52, '3', 'mc', 'El conjunto de antenas del localizador en el sistema ILS se encuentran:',
+        ['En el punto de contacto sobre el eje de la pista.', 'En el lateral del punto de contacto fuera de pista.', 'Antes de que el avión toque la pista, sobre el centro.', 'Centradas en el eje de la pista en el extremo final de ésta.'], 3,
+        'El array del localizador se sitúa centrado en el eje de la pista, ~300 m más allá del extremo final (opuesto al umbral de aproximación).'],
+      [53, '3', 'open', 'Represente a vista de pájaro la pista y la posición relativa de las antenas de los tres subsistemas del ILS, indicando nombre y función.',
+        null, null,
+        'Solución oficial del PDF:<br>• <strong>Localizador:</strong> ~300 m tras el final de pista → <em>guiado horizontal</em>.<br>• <strong>Senda de descenso (Glide Path):</strong> ~30 m lateral al punto de contacto → <em>guiado vertical</em>.<br>• <strong>Marcadores (IM 300 m, MM 1000 m, OM 7000 m antes de pista):</strong> <em>distancia discreta al punto de contacto</em>.'],
+      [54, '3', 'mc', 'Marque la respuesta correcta: en el sistema...',
+        ['...radar secundario interroga el avión y responde la estación terrestre.', '...DME interroga el avión y responde la estación de tierra.', '...DME interroga la estación de tierra y responde el avión.', '...radar primario interroga la estación de tierra y responde el avión.'], 1,
+        'En el <strong>DME</strong> interroga el equipo de a bordo y responde la estación terrestre (con retardo fijo de 50 µs); en el SSR es al revés (interroga tierra, responde avión).'],
+      [55, '3', 'open', 'En el conjunto de antenas de la senda de descenso (GP) del ILS con altura $H = 11{,}3\\lambda$ sobre plano conductor, ¿cuál es el ángulo respecto a la horizontal en que desciende el avión?',
+        null, null,
+        'Solución oficial: el factor de array es $fa(\\varphi) = \\sin\\left(2\\pi\\frac{H}{\\lambda}\\sin\\varphi\\right)$. El primer nulo por encima del horizonte ocurre en $2\\pi\\frac{H}{\\lambda}\\sin\\varphi_0 = \\pi \\implies \\sin\\varphi_0 = \\dfrac{\\lambda}{2H} = \\dfrac{1}{2\\times 11{,}3} = 0{,}04425 \\implies \\varphi_0 = \\mathbf{2{,}536^\circ}$.', 'q55'],
+      [56, '3', 'mc', 'En el sistema de localización GPS (marque la respuesta INCORRECTA):',
+        ['El segmento espacial está constituido por 24 satélites en 6 órbitas.', 'Los satélites portan relojes atómicos perfectamente sincronizados.', 'Sintonizando solo con 3 satélites el equipo de usuario obtiene localización con precisiones menores de 5 m.', 'El GPS es un sistema universal de difusión de tiempo de gran precisión.'], 2,
+        'INCORRECTA la C: como el receptor no lleva reloj atómico, con solo 3 satélites no puede resolver el sesgo temporal $\\tau$ (1 µs = 300 m de error); necesita un mínimo de <strong>4 satélites</strong>.'],
+      [57, '3', 'mc', 'En GPS, para estimar la localización y sincronizar el reloj local con el tiempo GPS, ¿cuál es el mínimo de satélites necesarios?',
+        ['2', '3', '4', '5'], 2,
+        'Se necesitan <strong>4 satélites</strong> para plantear 4 ecuaciones y resolver las 4 incógnitas $(x, y, z, \\tau)$.'],
+      [58, '3', 'mc', 'En GPS, bajo el supuesto de que todos los relojes son ideales y están continuamente sincronizados ($\tau = 0$), ¿cuál es el mínimo de satélites necesario?',
+        ['2', '3', '4', '5'], 1,
+        'Si $\\tau = 0$ es conocido, solo quedan 3 incógnitas espaciales $(x, y, z)$, bastando <strong>3 satélites</strong> (descartando la solución matemática fuera de la Tierra).'],
+      [59, '3', 'open', '¿Con cuántos satélites tiene que sintonizar un receptor GPS para determinar la posición? Justifique su respuesta.',
+        null, null,
+        'Solución oficial del PDF: Como mínimo con <strong>4</strong>. Permite resolver el sistema:<br>$$c(t_i^r - t_i^e - \\tau) = \\sqrt{(x-x_i)^2 + (y-y_i)^2 + (z-z_i)^2}, \\qquad i = 1,2,3,4$$donde $\\tau$ es el desfase entre el reloj del satélite y el de usuario. Su cálculo es crítico porque un error de solo <strong>$1\\ \\mu\\text{s}$</strong> produce un error de <strong>$300\\text{ m}$</strong> en distancia.']
+    ];
+
+    let activeBlock = 'all';
+    let mode = 'study'; // 'study' | 'exam'
+    let onlyWrong = false;
+    let examGraded = false;
+    const answers = {}; // id -> selectedIdx or 'ok'/'bad' for open
+
+    const BLOCK_NAMES = { '1': '1. Antenas', '2': '2. Radar', '3': '3. Ayudas a la Navegación' };
+    const LETTERS = ['A', 'B', 'C', 'D'];
+
+    function setBlock(b, btn) {
+      activeBlock = b;
+      document.querySelectorAll('[data-cat]').forEach(el => el.classList.remove('is-active'));
+      if (btn) btn.classList.add('is-active');
+      renderQuestions();
+    }
+
+    function setMode(m) {
+      mode = m;
+      examGraded = false;
+      document.getElementById('mode-study').classList.toggle('is-active', m === 'study');
+      document.getElementById('mode-exam').classList.toggle('is-active', m === 'exam');
+      renderQuestions();
+    }
+
+    function toggleOnlyWrong() {
+      onlyWrong = !onlyWrong;
+      document.getElementById('btn-only-wrong').classList.toggle('is-active', onlyWrong);
+      renderQuestions();
+    }
+
+    function resetProgress() {
+      Object.keys(answers).forEach(k => delete answers[k]);
+      examGraded = false;
+      onlyWrong = false;
+      document.getElementById('btn-only-wrong').classList.remove('is-active');
+      renderQuestions();
+    }
+
+    function chooseMC(qid, idx) {
+      if (mode === 'exam' && examGraded) return;
+      answers[qid] = idx;
+      renderQuestions();
+    }
+
+    function toggleOpenSol(qid) {
+      const box = document.getElementById('exp-' + qid);
+      if (box) box.classList.toggle('is-visible');
+    }
+
+    function markOpen(qid, status) {
+      answers[qid] = status; // 'ok' | 'bad'
+      renderQuestions();
+    }
+
+    function gradeExam() {
+      examGraded = true;
+      renderQuestions();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateStats() {
+      let answered = 0, correct = 0, wrong = 0;
+      QUESTIONS.forEach(q => {
+        const [id, , type, , , cIdx] = q;
+        const ans = answers[id];
+        if (ans === undefined) return;
+        answered++;
+        if (type === 'mc') {
+          if (ans === cIdx) correct++; else wrong++;
+        } else {
+          if (ans === 'ok') correct++; else if (ans === 'bad') wrong++;
+        }
+      });
+      document.getElementById('st-answered').textContent = `${answered} / ${QUESTIONS.length}`;
+      document.getElementById('st-bar').style.width = `${(answered / QUESTIONS.length) * 100}%`;
+      const showScore = mode === 'study' || examGraded;
+      document.getElementById('st-correct').textContent = showScore ? String(correct) : '—';
+      document.getElementById('st-wrong').textContent = showScore ? String(wrong) : '—';
+      document.getElementById('st-score').textContent = (showScore && answered > 0) ? ((correct / QUESTIONS.length) * 10).toFixed(2) : '—';
+
+      const footer = document.getElementById('exam-footer');
+      if (mode === 'exam' && !examGraded) {
+        footer.classList.add('is-visible');
+        document.getElementById('exam-status-text').textContent = `Modo Examen · ${answered} de ${QUESTIONS.length} respondidas`;
+      } else {
+        footer.classList.remove('is-visible');
+      }
+    }
+
+    function renderQuestions() {
+      const qStr = (document.getElementById('q-search').value || '').toLowerCase().trim();
+      const filtered = QUESTIONS.filter(q => {
+        const [id, blk, type, text, opts, cIdx, exp] = q;
+        if (activeBlock !== 'all' && blk !== activeBlock) return false;
+        if (onlyWrong) {
+          const ans = answers[id];
+          if (ans === undefined) return false;
+          if (type === 'mc' && ans === cIdx) return false;
+          if (type === 'open' && ans !== 'bad') return false;
+        }
+        if (qStr) {
+          const blob = (text + ' ' + (opts ? opts.join(' ') : '') + ' ' + exp).toLowerCase();
+          if (!blob.includes(qStr)) return false;
+        }
+        return true;
+      });
+
+      document.getElementById('visible-count').textContent = `Mostrando ${filtered.length} de ${QUESTIONS.length}`;
+      const root = document.getElementById('questions-root');
+
+      if (!filtered.length) {
+        root.innerHTML = `<div class="empty-msg">No hay preguntas que coincidan con los filtros actuales.</div>`;
+        updateStats();
+        return;
+      }
+
+      root.innerHTML = filtered.map(q => {
+        const [id, blk, type, text, opts, cIdx, exp, figKey] = q;
+        const ans = answers[id];
+        const reveal = (mode === 'study' && ans !== undefined) || (mode === 'exam' && examGraded);
+
+        let bodyHtml = '';
+        if (type === 'mc') {
+          bodyHtml = `<div class="opts-list">` + opts.map((opt, idx) => {
+            let cls = 'opt-btn';
+            if (reveal) {
+              if (idx === cIdx) cls += ' is-correct';
+              else if (ans === idx) cls += ' is-wrong';
+            } else if (ans === idx) {
+              cls += ' is-selected';
+            }
+            const dis = (mode === 'exam' && examGraded) ? 'disabled' : '';
+            return `<button type="button" class="${cls}" ${dis} onclick="chooseMC(${id}, ${idx})"><span class="opt-ltr">${LETTERS[idx]}</span><span>${opt}</span></button>`;
+          }).join('') + `</div>`;
+        } else {
+          const okCls = ans === 'ok' ? 'is-active' : '';
+          const badCls = ans === 'bad' ? 'is-active' : '';
+          bodyHtml = `
+            <div class="open-actions">
+              <button type="button" class="btn" onclick="toggleOpenSol(${id})">👁️ Ver / ocultar solución oficial</button>
+              <button type="button" class="btn ${okCls}" onclick="markOpen(${id}, 'ok')">✓ La sé</button>
+              <button type="button" class="btn ${badCls}" onclick="markOpen(${id}, 'bad')">↺ Repasar</button>
+            </div>`;
+        }
+
+        const expVisible = (type === 'mc' && reveal) || (type === 'open' && (mode === 'exam' && examGraded));
+        return `
+          <article class="q-card" id="q-${id}">
+            <div class="q-head">
+              <span class="q-num">Pregunta ${id}</span>
+              <span class="q-block">${BLOCK_NAMES[blk]} ${type === 'open' ? '· Desarrollo' : ''}</span>
+            </div>
+            <p class="q-text">${text}</p>
+            ${figKey && FIGS[figKey] ? `<div class="q-fig">${FIGS[figKey]}</div>` : ''}
+            ${bodyHtml}
+            <div class="exp-box ${expVisible ? 'is-visible' : ''}" id="exp-${id}">
+              <span class="exp-title">Solución y justificación</span>
+              <div>${exp}</div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      updateStats();
+      renderMathSafe();
+    }
+
+    function applyTheme(t){document.documentElement.setAttribute('data-theme',t);const b=document.getElementById('theme-toggle');if(b)b.textContent=t==='light'?'🌙 Modo oscuro':'☀️ Modo claro';try{localStorage.setItem('avionica_theme',t);}catch(_){}}
+    function toggleTheme(){applyTheme(document.documentElement.getAttribute('data-theme')==='light'?'dark':'light');}
+    (function(){try{const s=localStorage.getItem('avionica_theme');if(s==='light'||s==='dark')applyTheme(s);}catch(_){}})();
+    function renderMathSafe(){if(typeof renderMathInElement==='function')renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});}
+    document.addEventListener('DOMContentLoaded',()=>{renderQuestions();renderMathSafe();});
+    window.addEventListener('load',renderMathSafe);
+  </script>
+</body>
+</html>

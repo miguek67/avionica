@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tema 3: Sistemas de Ayuda a la Navegación (VOR, DME, ILS y GNSS) — Teoría</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✈️</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b1116; --surface: #121b22; --surface-2: #17232c;
+      --border: #233340; --border-strong: #344c5e;
+      --text: #edf3f7; --text-muted: #93a7b5;
+      --accent: #58c4dc; --accent-soft: rgba(88, 196, 220, 0.14);
+      --amber: #e6b450; --amber-soft: rgba(230, 180, 80, 0.14);
+      --green: #68d391; --green-soft: rgba(104, 211, 145, 0.14);
+      --purple: #b794f4; --purple-soft: rgba(183, 148, 244, 0.14);
+      --red: #f56565; --red-soft: rgba(245, 101, 101, 0.14);
+      --font-head: 'Instrument Sans', system-ui, sans-serif;
+      --font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+    html[data-theme="light"] {
+      color-scheme: light;
+      --bg: #f6f8fa; --surface: #ffffff; --surface-2: #eef2f6;
+      --border: #d0d7de; --border-strong: #9fb0c0;
+      --text: #16202a; --text-muted: #52606d;
+      --accent: #0b7285; --accent-soft: rgba(11, 114, 133, 0.10);
+      --amber: #b26a00; --amber-soft: rgba(178, 106, 0, 0.10);
+      --green: #1b7f46; --green-soft: rgba(27, 127, 70, 0.10);
+      --purple: #6b46c1; --purple-soft: rgba(107, 70, 193, 0.10);
+      --red: #c53030; --red-soft: rgba(197, 48, 48, 0.10);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font-body); line-height: 1.65; -webkit-font-smoothing: antialiased; }
+    .topbar { position: sticky; top: 0; z-index: 40; background: var(--surface); border-bottom: 1px solid var(--border); }
+    .topbar-inner { max-width: 1220px; margin: 0 auto; padding: 0.75rem 1.25rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+    .back-link { font-family: var(--font-mono); font-size: 0.82rem; color: var(--accent); text-decoration: none; display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.35rem 0.65rem; border: 1px solid var(--border); border-radius: 0.45rem; background: var(--surface-2); }
+    .back-link:hover { border-color: var(--accent); }
+    .topbar-meta { display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap; }
+    .badge-block { font-family: var(--font-mono); font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.06em; padding: 0.25rem 0.6rem; border-radius: 999px; background: var(--accent-soft); color: var(--accent); border: 1px solid var(--border); }
+    .theme-btn { font-family: var(--font-mono); font-size: 0.78rem; background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 0.45rem; padding: 0.35rem 0.7rem; cursor: pointer; }
+    .theme-btn:hover { border-color: var(--accent); }
+    .layout { max-width: 1220px; margin: 0 auto; padding: 2rem 1.25rem 4rem; display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 2rem; align-items: start; }
+    .toc { position: sticky; top: 4.5rem; background: var(--surface); border: 1px solid var(--border); border-radius: 0.75rem; padding: 1rem; max-height: calc(100vh - 5.5rem); overflow-y: auto; }
+    .toc-title { font-family: var(--font-mono); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); margin: 0 0 0.75rem; padding-bottom: 0.5rem; border-bottom: 1px solid var(--border); }
+    .toc-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.25rem; }
+    .toc-link { display: block; text-decoration: none; color: var(--text-muted); font-size: 0.84rem; padding: 0.35rem 0.55rem; border-radius: 0.4rem; border-left: 2px solid transparent; transition: all 120ms ease; }
+    .toc-link:hover { color: var(--text); background: var(--surface-2); }
+    .toc-link.is-active { color: var(--accent); background: var(--accent-soft); border-left-color: var(--accent); font-weight: 600; }
+    main { max-width: 880px; min-width: 0; }
+    .hero { background: var(--surface); border: 1px solid var(--border); border-radius: 0.9rem; padding: 1.75rem; margin-bottom: 2rem; }
+    .eyebrow { font-family: var(--font-mono); font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); display: block; margin-bottom: 0.5rem; }
+    h1 { font-family: var(--font-head); font-size: clamp(1.65rem, 1.25rem + 1.6vw, 2.35rem); line-height: 1.18; margin: 0 0 0.75rem; letter-spacing: -0.02em; }
+    .hero-desc { color: var(--text-muted); margin: 0 0 1.15rem; font-size: 0.98rem; }
+    .meta-pills { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+    .pill { font-family: var(--font-mono); font-size: 0.74rem; padding: 0.25rem 0.6rem; border-radius: 0.4rem; background: var(--surface-2); border: 1px solid var(--border); color: var(--text-muted); }
+    section.topic-sec { background: var(--surface); border: 1px solid var(--border); border-radius: 0.85rem; padding: 1.5rem 1.6rem; margin-bottom: 1.5rem; scroll-margin-top: 4.8rem; }
+    h2 { font-family: var(--font-head); font-size: 1.38rem; margin: 0 0 0.9rem; padding-bottom: 0.55rem; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 0.6rem; }
+    .sec-num { font-family: var(--font-mono); font-size: 0.8rem; padding: 0.15rem 0.5rem; border-radius: 0.35rem; background: var(--accent-soft); color: var(--accent); }
+    h3 { font-family: var(--font-head); font-size: 1.08rem; margin: 1.25rem 0 0.5rem; }
+    p { margin: 0 0 0.85rem; }
+    ul, ol { margin: 0 0 0.95rem; padding-left: 1.3rem; }
+    li { margin-bottom: 0.35rem; }
+    code { font-family: var(--font-mono); font-size: 0.86em; background: var(--surface-2); padding: 0.1rem 0.38rem; border-radius: 0.3rem; border: 1px solid var(--border); }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 0.9rem; margin: 0.9rem 0; }
+    .mini-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 0.65rem; padding: 0.95rem 1rem; }
+    .mini-card h4 { margin: 0 0 0.4rem; font-family: var(--font-head); font-size: 0.96rem; color: var(--accent); }
+    .mini-card p:last-child, .mini-card ul:last-child { margin-bottom: 0; }
+    .table-wrap { overflow-x: auto; margin: 0.9rem 0 1rem; border: 1px solid var(--border); border-radius: 0.6rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; min-width: 540px; }
+    th, td { padding: 0.6rem 0.8rem; text-align: left; border-bottom: 1px solid var(--border); }
+    th { background: var(--surface-2); font-family: var(--font-mono); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); }
+    tr:last-child td { border-bottom: none; }
+    .formula-box { background: var(--surface-2); border: 1px solid var(--border-strong); border-left: 3px solid var(--accent); border-radius: 0.55rem; padding: 0.9rem 1.1rem; margin: 0.9rem 0; overflow-x: auto; }
+    .formula-label { font-family: var(--font-mono); font-size: 0.74rem; color: var(--accent); text-transform: uppercase; margin-bottom: 0.35rem; display: block; }
+    .callout { border-radius: 0.65rem; padding: 0.95rem 1.1rem; margin: 1rem 0; border: 1px solid var(--border); }
+    .callout-title { font-family: var(--font-mono); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; margin-bottom: 0.4rem; display: block; }
+    .callout--key { background: var(--amber-soft); border-color: var(--amber); }
+    .callout--key .callout-title { color: var(--amber); }
+    .callout--link { background: var(--accent-soft); border-color: var(--accent); }
+    .callout--link .callout-title { color: var(--accent); }
+    .link-chips { display: flex; flex-wrap: wrap; gap: 0.55rem; margin-top: 0.5rem; }
+    .chip-link { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.4rem 0.75rem; border-radius: 0.45rem; background: var(--surface); border: 1px solid var(--border-strong); color: var(--text); text-decoration: none; font-size: 0.84rem; font-weight: 500; }
+    .chip-link:hover { border-color: var(--accent); color: var(--accent); }
+    .svg-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 0.65rem; padding: 0.9rem; margin: 1rem 0; overflow-x: auto; }
+    .svg-box svg { width: 100%; height: auto; display: block; min-width: 580px; }
+    .svg-caption { font-size: 0.8rem; color: var(--text-muted); margin-top: 0.5rem; font-family: var(--font-mono); }
+    .bottom-nav { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap; margin-top: 2rem; padding-top: 1.25rem; border-top: 1px solid var(--border); }
+    .nav-btn { text-decoration: none; color: var(--text); background: var(--surface); border: 1px solid var(--border); padding: 0.6rem 0.95rem; border-radius: 0.55rem; font-size: 0.88rem; font-weight: 500; }
+    .nav-btn:hover { border-color: var(--accent); color: var(--accent); }
+    @media (max-width: 960px) { .layout { grid-template-columns: 1fr; } .toc { position: static; max-height: none; } }
+    @media print { .topbar, .toc, .bottom-nav, .theme-btn { display: none !important; } .layout { display: block; padding: 0; } section.topic-sec { break-inside: avoid; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="back-link" href="../../index.html">← Volver al Portal</a>
+      <div class="topbar-meta">
+        <span class="badge-block">Bloque II · Navegación · Tema 3</span>
+        <button class="theme-btn" id="theme-toggle" type="button" onclick="toggleTheme()">☀️ Modo claro</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="toc" aria-label="Índice del tema">
+      <h2 class="toc-title">Contenido del Tema 3</h2>
+      <ul class="toc-list">
+        <li><a class="toc-link" href="#sec-1">1. Introducción y frecuencias</a></li>
+        <li><a class="toc-link" href="#sec-2">2. Sistema VOR y D-VOR</a></li>
+        <li><a class="toc-link" href="#sec-3">3. DME y TACAN</a></li>
+        <li><a class="toc-link" href="#sec-4">4. Sistema ILS (LOC, GP, Markers)</a></li>
+        <li><a class="toc-link" href="#sec-5">5. GNSS, SBAS/GBAS y Galileo</a></li>
+        <li><a class="toc-link" href="#sec-resumen">Resumen clave de examen</a></li>
+      </ul>
+    </aside>
+
+    <main>
+      <div class="hero">
+        <span class="eyebrow">Bloque II · Comunicaciones y Ayudas a la Navegación (Prof. Francisco Colodro Ruiz)</span>
+        <h1>Tema 3: Sistemas de Ayuda a la Navegación (VOR, DME, ILS y GNSS)</h1>
+        <p class="hero-desc">
+          Desarrollo completo de radioayudas de ruta, distancia, aproximación y navegación satelital: espectro aeronáutico, C-VOR vs. D-VOR, navegación OBS/CDI, DME/TACAN (canales X/Y, retardo 50 µs, gestión de colisiones), ILS completo (CSB+SBO, GP sobre plano conductor, array del localizador) y GNSS (trilateración con 4 satélites, GBAS/SBAS, GPS vs. Galileo).
+        </p>
+        <div class="meta-pills">
+          <span class="pill">Fuentes: Tema3_AVI_apuntes.pdf (28 págs.) + Tema3_AVI_transparencias.pdf (49 diaps.)</span>
+          <span class="pill">4º GIA · US</span>
+        </div>
+      </div>
+
+      <div class="callout callout--link">
+        <span class="callout-title">Simuladores interactivos y banco de examen relacionados</span>
+        <div class="link-chips">
+          <a class="chip-link" href="./comparativa_vor_convencional_vs_doppler.html">🧭 Simulador Dual C-VOR vs. D-VOR →</a>
+          <a class="chip-link" href="./sistema_aterrizaje_instrumental_ils.html">🛬 Consola y CDI del Sistema ILS →</a>
+          <a class="chip-link" href="./banco_preguntas_examen_navegacion.html">📝 Banco de 59 Preguntas (24 de Ayudas) →</a>
+        </div>
+      </div>
+
+      <section class="topic-sec" id="sec-1">
+        <h2><span class="sec-num">01</span> Funciones, clases de navegación y mapa espectral</h2>
+        <p>
+          La navegación aérea comprende tres funciones (<strong>localización, navegación y circulación</strong>) y tres modalidades: estima (autónoma), <strong>ayudas a la navegación</strong> (VOR, DME, ILS, MLS) y radar (ATC).
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Sistema</th><th>Función</th><th>Frecuencia (MHz)</th></tr></thead>
+            <tbody>
+              <tr><td><strong>VOR / Localizador ILS</strong></td><td>Guiado horizontal</td><td><code>108–117,95</code> (LOC intercalado en <code>108,1–111,95</code>)</td></tr>
+              <tr><td><strong>Senda de descenso (GP)</strong></td><td>Guiado vertical</td><td><code>328,6–335,6</code> (UHF)</td></tr>
+              <tr><td><strong>Markers (Radiobalizas)</strong></td><td>Distancia discreta a pista</td><td><code>75</code> (VHF)</td></tr>
+              <tr><td><strong>DME / TACAN</strong></td><td>Distancia oblicua (<em>slant range</em>)</td><td><code>960–1215</code> (UHF)</td></tr>
+              <tr><td><strong>Voz HF-SSB / VHF-AM</strong></td><td>Comunicaciones</td><td><code>3–30</code> / <code>118–138</code></td></tr>
+              <tr><td><strong>TCAS / SSR</strong></td><td>Anticolisión / Vigilancia</td><td><code>1030</code> y <code>1090</code></td></tr>
+              <tr><td><strong>GPS / Galileo</strong></td><td>Navegación satelital</td><td>GPS L1 <code>1575,42</code>, L2 <code>1227,6</code> · Gal. E5a <code>1176,45</code>, E6 <code>1278,75</code></td></tr>
+              <tr><td><strong>ELT</strong></td><td>Localización de emergencia</td><td><code>121,5</code> / <code>406,025</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="topic-sec" id="sec-2">
+        <h2><span class="sec-num">02</span> El sistema VOR (Convencional y Doppler)</h2>
+        <p>
+          Creado en <strong>1949</strong> para superar los fallos del <strong>ADF/NDB</strong> en MF/HF (error cuadrantal $\pm 10\text{–}12^\circ$, efecto nocturno ionosférico/<em>skywave</em>, efecto costa y ruido atmosférico). Opera en <strong>VHF (108–117,95 MHz, pasos de 50 kHz, polarización horizontal)</strong> compartiendo <code>108–111,95 MHz</code> (décimas pares para VOR, impares para LOC ILS) y reservando <code>112–117,95 MHz</code> (120 canales) a VOR en ruta.
+        </p>
+        <div class="formula-box">
+          <span class="formula-label">Señal AM C-VOR (modulación máx. 90 %) y 4 componentes en banda base</span>
+          $$e(t) = E_0[1 + x(t)]\cos(\omega_c t), \qquad x(t) = \underbrace{0{,}3\cos(2\pi f_m t - \theta)}_{\text{Variable }30\text{ Hz}} + \underbrace{0{,}3\cos\!\bigl(2\pi f_{sp} t + 16\sin(2\pi f_m t)\bigr)}_{\text{Subportadora }9960\text{ Hz FM }(\Delta f = 480\text{ Hz})} + x_{au}(t) + \underbrace{0{,}1 p(t)\cos(2\pi f_{id} t)}_{\text{Morse }1020\text{ Hz}}$$
+        </div>
+        <ul>
+          <li><strong>C-VOR (Modulación espacial):</strong> cardioide $1+0{,}3\cos\alpha$ rotando a <strong>1800 rpm (30 rps)</strong> (implementado sin piezas móviles mediante 2 dipolos cruzados en cuadratura o 4 antenas Alford) + antena omnidireccional fija con DBL para referencia, voz (300–3400 Hz) e ID Morse.</li>
+          <li><strong>Navegación OBS/CDI y TO/FROM:</strong> en <strong>FROM</strong> el avión se aleja y el rumbo coincide con el radial; en <strong>TO</strong> se acerca y difiere en $180^\circ$. La aguja apunta hacia donde virar. Al cruzar la vertical de la estación (<em>cono de confusión</em>), el indicador cambia automáticamente de TO a FROM.</li>
+          <li><strong>Receptor único (FI = 29,05 MHz):</strong> demodulador AM → 3 filtros (voz/Morse, paso-alto 9960 Hz → discriminador FM + desplazador OBS, paso-bajo 30 Hz) → detector de fase $\varepsilon = \theta - \theta_{OBS}$.</li>
+          <li><strong>D-VOR (compatible con el mismo receptor):</strong> permuta las modulaciones (referencia 30 Hz en AM; variable en FM sobre 9960 Hz por efecto Doppler). Corona circular de <strong>56 antenas fijas</strong> conmutadas gradualmente a <strong>840 Hz</strong> sobre radio $a = \frac{16\lambda}{2\pi} \approx \mathbf{6{,}76\text{ m}}$ (velocidad virtual $1274\text{ m/s}$). Precisión: C-VOR $\pm 1\text{–}2^\circ$ frente a <strong>D-VOR $\pm 0{,}1^\circ$</strong>.</li>
+          <li><strong>Clasificación FAA:</strong> <code>T-VOR</code> (25 NM / 12.000'), <code>L-VOR</code> (40 NM / 18.000'), <code>M-VOR</code> (78 NM / 30.000'), <code>H-VOR</code> (hasta 156 NM / 75.000'). ICAO: <code>VOR-A</code> (100 NM / 40°) y <code>VOR-B</code> (25 NM / &gt;40°).</li>
+        </ul>
+      </section>
+
+      <section class="topic-sec" id="sec-3">
+        <h2><span class="sec-num">03</span> El sistema DME y TACAN</h2>
+        <p>
+          <strong>TACAN (1949, militar UHF 960–1215 MHz)</strong> proporciona marcación (15 Hz + 135 Hz) y distancia oblicua (DME). En 1960 la OACI adoptó la parte DME civil en 3 modalidades: <strong>VORTAC</strong>, <strong>VOR-DME</strong> y <strong>DME-only</strong> (apareado automáticamente con la sintonía VOR).
+        </p>
+        <div class="formula-box">
+          <span class="formula-label">Cálculo de distancia oblicua (slant range) con retardo de tierra $t_d = 50\ \mu\text{s}$</span>
+          $$d = \frac{c}{2}(t - t_d) = 0{,}081\,(t\,[\mu\text{s}] - 50)\;\;[\text{NM}], \qquad g(t) = V_p e^{-\pi(a t)^2}\;\;(\text{anchura } 3{,}5\ \mu\text{s})$$
+        </div>
+        <ul>
+          <li><strong>Espectro y canales X/Y (1 MHz/canal, FI = 63 MHz):</strong> Interrogaciones en <code>1025–1150 MHz</code>. <strong>Canal X:</strong> pares de pulsos separados <strong>12 µs</strong>, respuesta a <strong>−63 MHz</strong> (960–1025 MHz exclusivo X). <strong>Canal Y:</strong> pares separados <strong>36 µs</strong>, respuesta a <strong>+63 MHz</strong> (1150–1215 MHz exclusivo Y).</li>
+          <li><strong>Gestión de colisiones:</strong> estación terrestre limitada a <strong>2700 respuestas/s</strong>. Búsqueda (5% aviones, 150 int/s) + seguimiento (95%, 16 int/s) = media <strong>22,7 int/s</strong> → capacidad ~<strong>119 aviones</strong> (&gt;100). Evita saturación por <strong>AGC</strong>, usa intervalos aleatorios de interrogación y correlación temporal en el avión (eficiencia &gt; 70 %).</li>
+        </ul>
+      </section>
+
+      <section class="topic-sec" id="sec-4">
+        <h2><span class="sec-num">04</span> El sistema de aterrizaje instrumental (ILS)</h2>
+        <p>
+          Obligatorio bajo reglas IFR en condiciones IMC (visibilidad &lt; 2600 pies y techo &lt; 200 pies). Define la trayectoria mediante dos planos perpendiculares (eje horizontal + senda inclinada $\varphi_0 \approx 2{,}5\text{–}3^\circ$).
+        </p>
+        <ul>
+          <li><strong>Localizador (LOC, ~300 m tras fin de pista):</strong> <code>108,1–111,95 MHz</code> (40 canales), polarización horizontal. Modulación AM 40 % ($m_i = 0{,}4$, $m = 0{,}2$ en eje): <strong>150 Hz a la derecha</strong>, <strong>90 Hz a la izquierda</strong> ($m_{150} &gt; m_{90}$ a la derecha). Array sin plano reflector aplicando ganancia <strong>$-1$</strong> ($180^\circ$) en el semiarreglo SBO derecho.</li>
+          <li><strong>Senda de descenso (GP, ~30 m lateral al punto de contacto):</strong> <code>328,6–335,6 MHz</code> (UHF). <strong>90 Hz arriba</strong>, <strong>150 Hz abajo</strong>. Dos dipolos sobre <strong>plano conductor</strong> a alturas $h$ (CSB) y $H$ (SBO):</li>
+        </ul>
+        <div class="formula-box">
+          $$fa(\varphi) = \sin\!\left(2\pi\frac{a}{\lambda}\sin\varphi\right) \implies h_{\text{CSB}} = \frac{\lambda}{4\sin\varphi_0}, \qquad H_{\text{SBO}} = \frac{\lambda}{2\sin\varphi_0} = 2h_{\text{CSB}}$$
+          $$v_{CSB} = V_p[1 + m\cos\omega_{90}t + m\cos\omega_{150}t]\cos\omega_p t, \qquad v_{SBO} = fa_{SBO}(\varphi)V_p'[-\cos\omega_{90}t + \cos\omega_{150}t]\cos\omega_p t$$
+        </div>
+        <ul>
+          <li><strong>Radiobalizas (Markers, 75 MHz):</strong> <strong>OM</strong> (~7000 m, azul) · <strong>MM</strong> (~1000 m, 60 m alt., ámbar) · <strong>IM</strong> (~300 m, 30 m alt., blanca). Alternativas citadas: <strong>MLS</strong> (microondas, solo uso puntual en UK) y <strong>PAR</strong>.</li>
+        </ul>
+
+        <div class="svg-box">
+          <svg viewBox="0 0 760 155" role="img" aria-label="Geometría de pista ILS con LOC, GP y Markers">
+            <rect x="70" y="55" width="230" height="36" fill="var(--surface)" stroke="var(--text-muted)" stroke-width="1.5"/>
+            <text x="185" y="77" text-anchor="middle" fill="var(--text)" font-family="JetBrains Mono" font-size="11">PISTA (RUNWAY)</text>
+
+            <rect x="20" y="45" width="12" height="56" fill="var(--accent)"/>
+            <text x="26" y="34" text-anchor="middle" fill="var(--accent)" font-family="JetBrains Mono" font-size="10" font-weight="700">LOC</text>
+            <text x="48" y="114" text-anchor="middle" fill="var(--text-muted)" font-size="10">~300 m</text>
+
+            <rect x="255" y="25" width="16" height="16" fill="var(--green)"/>
+            <text x="263" y="18" text-anchor="middle" fill="var(--green)" font-family="JetBrains Mono" font-size="10" font-weight="700">GP (~30 m lat.)</text>
+
+            <line x1="300" y1="73" x2="725" y2="73" stroke="var(--border-strong)" stroke-dasharray="5 3"/>
+
+            <circle cx="365" cy="73" r="14" fill="var(--surface)" stroke="var(--text)" stroke-width="1.5"/>
+            <text x="365" y="77" text-anchor="middle" fill="var(--text)" font-family="JetBrains Mono" font-size="10" font-weight="700">IM</text>
+            <text x="365" y="108" text-anchor="middle" fill="var(--text-muted)" font-size="10">300 m (Blanca)</text>
+
+            <circle cx="495" cy="73" r="14" fill="var(--amber-soft)" stroke="var(--amber)" stroke-width="1.5"/>
+            <text x="495" y="77" text-anchor="middle" fill="var(--amber)" font-family="JetBrains Mono" font-size="10" font-weight="700">MM</text>
+            <text x="495" y="108" text-anchor="middle" fill="var(--amber)" font-size="10">1000 m (Ámbar)</text>
+
+            <circle cx="670" cy="73" r="14" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+            <text x="670" y="77" text-anchor="middle" fill="var(--accent)" font-family="JetBrains Mono" font-size="10" font-weight="700">OM</text>
+            <text x="670" y="108" text-anchor="middle" fill="var(--accent)" font-size="10">7000 m (Azul)</text>
+          </svg>
+          <div class="svg-caption">Fig. 3.1 · Disposición en planta del sistema ILS: Localizador, Senda de Descenso (GP) y Radiobalizas OM/MM/IM (75 MHz).</div>
+        </div>
+      </section>
+
+      <section class="topic-sec" id="sec-5">
+        <h2><span class="sec-num">05</span> Sistemas GNSS (GPS, Galileo, SBAS y GBAS)</h2>
+        <ul>
+          <li><strong>Constelaciones y 3 segmentos (Espacial, Terrestre, Usuario):</strong> <strong>GPS</strong> (EEUU militar: 24 satélites en 6 órbitas, 2 rev/día, 4–6 visibles); <strong>Galileo</strong> (UE civil: 24 + 6 reserva, 27 disponibles en 2025, 3 planos a 56°); además GLONASS y BeiDou.</li>
+          <li><strong>Trilateración y error de reloj $\tau$:</strong> el reloj no atómico del receptor introduce una 4ª incógnita $\tau$, exigiendo un <strong>mínimo de 4 satélites</strong> (3 solo bastarían con relojes ideales sincronizados). Un error de <strong>$1\ \mu\text{s}$ equivale a $300\text{ m}$</strong> de error en distancia:</li>
+        </ul>
+        <div class="formula-box">
+          $$c\bigl(t_i^r - t_i^e - \tau\bigr) = \sqrt{(x - x_i)^2 + (y - y_i)^2 + (z - z_i)^2}, \qquad i = 1, 2, 3, 4$$
+        </div>
+        <ul>
+          <li><strong>Sistemas de Aumentación (Exactitud, Integridad, Disponibilidad, Continuidad):</strong> <strong>GBAS/LAAS</strong> (estación local aeroportuaria vía VHF para aproximación); <strong>SBAS</strong> (correcciones regionales vía satélites geoestacionarios: <strong>EGNOS</strong> en Europa y <strong>WAAS</strong> en Norteamérica).</li>
+          <li><strong>Precisión (2025):</strong> GPS estándar 3–5 m (1–3 m DGPS, ~1 cm RTK); Galileo estándar 2–3 m (<strong>HAS</strong> gratuito: &lt;20 cm horizontal y &lt;40 cm vertical).</li>
+          <li><strong>Por qué NO sustituye totalmente a VOR/ILS:</strong> señal muy débil ($\approx -130\text{ dBm}$) vulnerable a <em>jamming</em>, <em>spoofing</em> y multitrayecto; perturbaciones ionosféricas/troposféricas; cobertura polar limitada; control militar/dependencia externa y latencia en alertas de integridad.</li>
+        </ul>
+      </section>
+
+      <section class="topic-sec" id="sec-resumen">
+        <h2><span class="sec-num">✓</span> Resumen rápido y puntos clave de examen</h2>
+        <ul>
+          <li><strong>VOR</strong> (108–117,95 MHz, pol. horizontal): D-VOR permuta AM/FM, 56 antenas a 840 Hz, radio $a = 16\lambda/(2\pi) \approx 6{,}7\text{ m}$, mismo receptor que C-VOR.</li>
+          <li><strong>DME</strong> (960–1215 MHz): $d = 0{,}081(t - 50)$ NM, pares X (12 µs, −63 MHz) e Y (36 µs, +63 MHz).</li>
+          <li><strong>ILS:</strong> LOC 108,1–111,95 MHz, GP 328,6–335,6 MHz ($H = \lambda/(2\sin\varphi_0)$), Markers 75 MHz; 150 Hz derecha/abajo, 90 Hz izquierda/arriba.</li>
+          <li><strong>GNSS:</strong> mínimo <strong>4 satélites</strong> para resolver $(x,y,z,\tau)$; $1\ \mu\text{s} \leftrightarrow 300\text{ m}$; SBAS (EGNOS/WAAS) vs. GBAS (VHF local).</li>
+        </ul>
+      </section>
+
+      <nav class="bottom-nav" aria-label="Navegación entre temas">
+        <a class="nav-btn" href="./tema_2_radar.html">← Tema 2: Sistemas Radar</a>
+        <a class="nav-btn" href="./banco_preguntas_examen_navegacion.html">Banco de 59 Preguntas de Examen →</a>
+      </nav>
+    </main>
+  </div>
+
+  <script>
+    function applyTheme(t){document.documentElement.setAttribute('data-theme',t);const b=document.getElementById('theme-toggle');if(b)b.textContent=t==='light'?'🌙 Modo oscuro':'☀️ Modo claro';try{localStorage.setItem('avionica_theme',t);}catch(_){}}
+    function toggleTheme(){applyTheme(document.documentElement.getAttribute('data-theme')==='light'?'dark':'light');}
+    (function(){try{const s=localStorage.getItem('avionica_theme');if(s==='light'||s==='dark')applyTheme(s);}catch(_){}})();
+    function initScrollSpy(){const ls=Array.from(document.querySelectorAll('.toc-link')),ss=ls.map(a=>document.querySelector(a.getAttribute('href'))).filter(Boolean);if(!ss.length)return;const o=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting)ls.forEach(l=>l.classList.toggle('is-active',l.getAttribute('href')==='#'+e.target.id));});},{rootMargin:'-20% 0px -65% 0px'});ss.forEach(s=>o.observe(s));}
+    function renderMathSafe(){if(typeof renderMathInElement==='function')renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});}
+    document.addEventListener('DOMContentLoaded',()=>{initScrollSpy();renderMathSafe();});
+    window.addEventListener('load',renderMathSafe);
+  </script>
+</body>
+</html>

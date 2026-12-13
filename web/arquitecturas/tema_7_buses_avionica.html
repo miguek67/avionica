@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tema 7: Buses de Datos de Aviónica (ARINC 429, 629, AFDX, MIL-STD-1553, STANAG 3910) — Teoría</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✈️</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b1116; --surface: #121b22; --surface-2: #17232c;
+      --border: #233340; --border-strong: #344c5e;
+      --text: #edf3f7; --text-muted: #93a7b5;
+      --accent: #58c4dc; --accent-soft: rgba(88, 196, 220, 0.14);
+      --amber: #e6b450; --amber-soft: rgba(230, 180, 80, 0.14);
+      --green: #68d391; --green-soft: rgba(104, 211, 145, 0.14);
+      --purple: #b794f4; --purple-soft: rgba(183, 148, 244, 0.14);
+      --red: #f56565; --red-soft: rgba(245, 101, 101, 0.14);
+      --font-head: 'Instrument Sans', system-ui, sans-serif;
+      --font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+    html[data-theme="light"] {
+      color-scheme: light;
+      --bg: #f6f8fa; --surface: #ffffff; --surface-2: #eef2f6;
+      --border: #d0d7de; --border-strong: #9fb0c0;
+      --text: #16202a; --text-muted: #52606d;
+      --accent: #0b7285; --accent-soft: rgba(11, 114, 133, 0.10);
+      --amber: #b26a00; --amber-soft: rgba(178, 106, 0, 0.10);
+      --green: #1b7f46; --green-soft: rgba(27, 127, 70, 0.10);
+      --purple: #6b46c1; --purple-soft: rgba(107, 70, 193, 0.10);
+      --red: #c53030; --red-soft: rgba(197, 48, 48, 0.10);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font-body); line-height: 1.65; -webkit-font-smoothing: antialiased; }
+    .topbar { position: sticky; top: 0; z-index: 40; background: var(--surface); border-bottom: 1px solid var(--border); }
+    .topbar-inner { max-width: 1220px; margin: 0 auto; padding: 0.75rem 1.25rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+    .back-link { font-family: var(--font-mono); font-size: 0.82rem; color: var(--accent); text-decoration: none; display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.35rem 0.65rem; border: 1px solid var(--border); border-radius: 0.45rem; background: var(--surface-2); }
+    .back-link:hover { border-color: var(--accent); }
+    .topbar-meta { display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap; }
+    .badge-block { font-family: var(--font-mono); font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.06em; padding: 0.25rem 0.6rem; border-radius: 999px; background: var(--green-soft); color: var(--green); border: 1px solid var(--border); }
+    .theme-btn { font-family: var(--font-mono); font-size: 0.78rem; background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 0.45rem; padding: 0.35rem 0.7rem; cursor: pointer; }
+    .theme-btn:hover { border-color: var(--accent); }
+    .layout { max-width: 1220px; margin: 0 auto; padding: 2rem 1.25rem 4rem; display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 2rem; align-items: start; }
+    .toc { position: sticky; top: 4.5rem; background: var(--surface); border: 1px solid var(--border); border-radius: 0.75rem; padding: 1rem; max-height: calc(100vh - 5.5rem); overflow-y: auto; }
+    .toc-title { font-family: var(--font-mono); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); margin: 0 0 0.75rem; padding-bottom: 0.5rem; border-bottom: 1px solid var(--border); }
+    .toc-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.25rem; }
+    .toc-link { display: block; text-decoration: none; color: var(--text-muted); font-size: 0.84rem; padding: 0.35rem 0.55rem; border-radius: 0.4rem; border-left: 2px solid transparent; transition: all 120ms ease; }
+    .toc-link:hover { color: var(--text); background: var(--surface-2); }
+    .toc-link.is-active { color: var(--accent); background: var(--accent-soft); border-left-color: var(--accent); font-weight: 600; }
+    main { max-width: 880px; min-width: 0; }
+    .hero { background: var(--surface); border: 1px solid var(--border); border-radius: 0.9rem; padding: 1.75rem; margin-bottom: 2rem; }
+    .eyebrow { font-family: var(--font-mono); font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--green); display: block; margin-bottom: 0.5rem; }
+    h1 { font-family: var(--font-head); font-size: clamp(1.65rem, 1.25rem + 1.6vw, 2.35rem); line-height: 1.18; margin: 0 0 0.75rem; letter-spacing: -0.02em; }
+    .hero-desc { color: var(--text-muted); margin: 0 0 1.15rem; font-size: 0.98rem; }
+    .meta-pills { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+    .pill { font-family: var(--font-mono); font-size: 0.74rem; padding: 0.25rem 0.6rem; border-radius: 0.4rem; background: var(--surface-2); border: 1px solid var(--border); color: var(--text-muted); }
+    section.topic-sec { background: var(--surface); border: 1px solid var(--border); border-radius: 0.85rem; padding: 1.5rem 1.6rem; margin-bottom: 1.5rem; scroll-margin-top: 4.8rem; }
+    h2 { font-family: var(--font-head); font-size: 1.38rem; margin: 0 0 0.9rem; padding-bottom: 0.55rem; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 0.6rem; }
+    .sec-num { font-family: var(--font-mono); font-size: 0.8rem; padding: 0.15rem 0.5rem; border-radius: 0.35rem; background: var(--accent-soft); color: var(--accent); }
+    h3 { font-family: var(--font-head); font-size: 1.08rem; margin: 1.25rem 0 0.5rem; }
+    p { margin: 0 0 0.85rem; }
+    ul, ol { margin: 0 0 0.95rem; padding-left: 1.3rem; }
+    li { margin-bottom: 0.35rem; }
+    code { font-family: var(--font-mono); font-size: 0.86em; background: var(--surface-2); padding: 0.1rem 0.38rem; border-radius: 0.3rem; border: 1px solid var(--border); }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 0.9rem; margin: 0.9rem 0; }
+    .mini-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 0.65rem; padding: 0.95rem 1rem; }
+    .mini-card h4 { margin: 0 0 0.4rem; font-family: var(--font-head); font-size: 0.96rem; color: var(--accent); }
+    .mini-card p:last-child, .mini-card ul:last-child { margin-bottom: 0; }
+    .table-wrap { overflow-x: auto; margin: 0.9rem 0 1rem; border: 1px solid var(--border); border-radius: 0.6rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; min-width: 560px; }
+    th, td { padding: 0.6rem 0.8rem; text-align: left; border-bottom: 1px solid var(--border); }
+    th { background: var(--surface-2); font-family: var(--font-mono); font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); }
+    tr:last-child td { border-bottom: none; }
+    .callout { border-radius: 0.65rem; padding: 0.95rem 1.1rem; margin: 1rem 0; border: 1px solid var(--border); }
+    .callout-title { font-family: var(--font-mono); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; margin-bottom: 0.4rem; display: block; }
+    .callout--key { background: var(--amber-soft); border-color: var(--amber); }
+    .callout--key .callout-title { color: var(--amber); }
+    .callout--warn { background: var(--red-soft); border-color: var(--red); }
+    .callout--warn .callout-title { color: var(--red); }
+    .callout--link { background: var(--accent-soft); border-color: var(--accent); }
+    .callout--link .callout-title { color: var(--accent); }
+    .link-chips { display: flex; flex-wrap: wrap; gap: 0.55rem; margin-top: 0.5rem; }
+    .chip-link { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.4rem 0.75rem; border-radius: 0.45rem; background: var(--surface); border: 1px solid var(--border-strong); color: var(--text); text-decoration: none; font-size: 0.84rem; font-weight: 500; }
+    .chip-link:hover { border-color: var(--accent); color: var(--accent); }
+    .svg-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 0.65rem; padding: 0.9rem; margin: 1rem 0; overflow-x: auto; }
+    .svg-box svg { width: 100%; height: auto; display: block; min-width: 580px; }
+    .svg-caption { font-size: 0.8rem; color: var(--text-muted); margin-top: 0.5rem; font-family: var(--font-mono); }
+    .bottom-nav { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap; margin-top: 2rem; padding-top: 1.25rem; border-top: 1px solid var(--border); }
+    .nav-btn { text-decoration: none; color: var(--text); background: var(--surface); border: 1px solid var(--border); padding: 0.6rem 0.95rem; border-radius: 0.55rem; font-size: 0.88rem; font-weight: 500; }
+    .nav-btn:hover { border-color: var(--accent); color: var(--accent); }
+    @media (max-width: 960px) { .layout { grid-template-columns: 1fr; } .toc { position: static; max-height: none; } }
+    @media print { .topbar, .toc, .bottom-nav, .theme-btn { display: none !important; } .layout { display: block; padding: 0; } section.topic-sec { break-inside: avoid; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="back-link" href="../../index.html">← Volver al Portal</a>
+      <div class="topbar-meta">
+        <span class="badge-block">Bloque I · Aviónica · Tema 7</span>
+        <button class="theme-btn" id="theme-toggle" type="button" onclick="toggleTheme()">☀️ Modo claro</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="toc" aria-label="Índice del tema">
+      <h2 class="toc-title">Contenido del Tema 7</h2>
+      <ul class="toc-list">
+        <li><a class="toc-link" href="#sec-1">1. Fundamentos de buses</a></li>
+        <li><a class="toc-link" href="#sec-2">2. Bus ARINC 429 (DITS)</a></li>
+        <li><a class="toc-link" href="#sec-3">3. Bus ARINC 629 (CSMA/CA)</a></li>
+        <li><a class="toc-link" href="#sec-4">4. Red AFDX (ARINC 664)</a></li>
+        <li><a class="toc-link" href="#sec-5">5. Bus MIL-STD-1553B</a></li>
+        <li><a class="toc-link" href="#sec-6">6. STANAG 3910 y comparativa</a></li>
+        <li><a class="toc-link" href="#sec-resumen">Resumen clave de examen</a></li>
+      </ul>
+    </aside>
+
+    <main>
+      <div class="hero">
+        <span class="eyebrow">Bloque I · Aviónica (Dra. Mª Ángeles Martín Prats)</span>
+        <h1>Tema 7: Buses de Datos de Aviónica (ARINC 429, 629, AFDX, MIL-STD-1553 y STANAG 3910)</h1>
+        <p class="hero-desc">
+          Teoría completa de buses digitales aeronáuticos civiles y militares: multiplexación y arbitraje, codificación BPRZ y palabra de 32 bits en ARINC 429, protocolo autónomo CSMA/CA y <em>doublets</em> en ARINC 629, conmutación determinista AFDX (Virtual Links y BAG), protocolo Command/Response en MIL-STD-1553B y canal óptico híbrido de 20 Mbps en STANAG 3910.
+        </p>
+        <div class="meta-pills">
+          <span class="pill">Fuente: Tema 7_ASN_Coll.pdf (98 diaps.)</span>
+          <span class="pill">4º GIA · ETSI Sevilla</span>
+          <span class="pill">Estándares: ARINC, IEEE 802.3, STANAG</span>
+        </div>
+      </div>
+
+      <div class="callout callout--link">
+        <span class="callout-title">Módulos interactivos y comparativas relacionadas</span>
+        <div class="link-chips">
+          <a class="chip-link" href="./buses_arinc_629_y_afdx.html">🔌 Comparativa Interactiva ARINC 629 y AFDX →</a>
+          <a class="chip-link" href="./analisis_esquema_fcs_fbw.html">🛫 Ficha ARINC 629 en B777 y Eurofighter →</a>
+        </div>
+      </div>
+
+      <section class="topic-sec" id="sec-1">
+        <h2><span class="sec-num">01</span> Fundamentos de los buses de aviónica</h2>
+        <p>
+          Un <strong>bus</strong> es un medio compartido que permite el intercambio multiplexado de información entre múltiples subsistemas sobre un mismo cableado, priorizando <strong>fiabilidad</strong>, determinismo temporal y peso reducido. Desde los años 70 la normalización de buses impulsa el salto hacia la Aviónica Modular Integrada (IMA).
+        </p>
+        <div class="grid-2">
+          <div class="mini-card">
+            <h4>Control de tráfico y sentido</h4>
+            <ul>
+              <li><strong>Centralizado:</strong> un Bus Controller (BC) gobierna todos los accesos (MIL-STD-1553).</li>
+              <li><strong>Distributivo:</strong> cada terminal arbitra su acceso autónomamente (ARINC 629).</li>
+              <li><strong>Unidireccional (Simplex):</strong> 1 TX → N RX; simple y aislable pero cableado pesado.</li>
+              <li><strong>Bidireccional (Half/Full-Duplex):</strong> reduce peso/verificación, exige mayor integración.</li>
+            </ul>
+          </div>
+          <div class="mini-card">
+            <h4>Transmisión y Bus IEEE 488</h4>
+            <ul>
+              <li><strong>Asíncrona (Start/Stop):</strong> baja velocidad, sincronismo carácter a carácter.</li>
+              <li><strong>Síncrona:</strong> emisor y receptor en fase durante todo el bloque (sincronismo, ID, datos, fin, error).</li>
+              <li><strong>IEEE 488 (GPIB):</strong> bus paralelo de <strong>24 conductores</strong> para bancos de pruebas e instrumentación.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="topic-sec" id="sec-2">
+        <h2><span class="sec-num">02</span> Bus unidireccional ARINC 429 (DITS)</h2>
+        <p>
+          Adoptado universalmente desde <strong>1977</strong> (B727–B767, Bell, A310/A320/A330/A340) y administrado por ARINC/AEEC (<em>Digital Information Transfer System</em>). Topología punto a multipunto: <strong>1 único transmisor</strong> y <strong>hasta 20 receptores</strong> sobre <strong>par trenzado apantallado de 78 Ω</strong> con puesta a tierra en ambos extremos.
+        </p>
+        <ul>
+          <li><strong>Velocidades:</strong> baja velocidad <code>12,5 kbps</code> (10–14,5 kbps ±1 %) y alta velocidad <code>100 kbps ±1 %</code> (1 bit = <code>10 µs</code>).</li>
+          <li><strong>Codificación Bipolar Return-to-Zero (BPRZ):</strong> auto-sincronizada al retornar siempre a NULL a mitad de bit. Niveles TX: <strong>HI</strong> <code>+10 V ± 1 V</code>, <strong>NULL</strong> <code>0 V ± 0,5 V</code>, <strong>LO</strong> <code>-10 V ± 1 V</code>. Niveles RX: HI <code>+6,5..+13 V</code>, NULL <code>-2,5..+2,5 V</code>, LO <code>-6,5..-13 V</code>. Impedancia salida TX <code>75 ± 5 Ω</code>, carga máx. <code>400 Ω</code>; entrada RX <code>≥ 8 kΩ</code>.</li>
+          <li><strong>Separación entre palabras:</strong> pausa mínima de <strong>4 bit-times en NULL</strong>.</li>
+        </ul>
+
+        <div class="callout callout--warn">
+          <span class="callout-title">Nota sobre errata en diapositiva original (p. 23)</span>
+          <p style="margin-bottom: 0;">En la especificación del receptor ARINC 429, la capacidad diferencial de entrada es <code>≤ 50 pF</code> (la diapositiva p. 23 escribe por errata tipográfica «50 Ω»).</p>
+        </div>
+
+        <div class="svg-box">
+          <svg viewBox="0 0 760 110" role="img" aria-label="Formato de palabra de 32 bits ARINC 429">
+            <rect x="10" y="24" width="140" height="58" fill="var(--amber-soft)" stroke="var(--amber)" stroke-width="1.5"/>
+            <text x="80" y="48" text-anchor="middle" fill="var(--amber)" font-family="JetBrains Mono" font-size="11" font-weight="700">LABEL (8 bits)</text>
+            <text x="80" y="68" text-anchor="middle" fill="var(--text)" font-size="10">Bits 1–8 · Octal</text>
+
+            <rect x="150" y="24" width="75" height="58" fill="var(--purple-soft)" stroke="var(--purple)" stroke-width="1.5"/>
+            <text x="187" y="48" text-anchor="middle" fill="var(--purple)" font-family="JetBrains Mono" font-size="11" font-weight="700">SDI (2)</text>
+            <text x="187" y="68" text-anchor="middle" fill="var(--text)" font-size="10">Bits 9–10</text>
+
+            <rect x="225" y="24" width="335" height="58" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+            <text x="392" y="48" text-anchor="middle" fill="var(--accent)" font-family="JetBrains Mono" font-size="12" font-weight="700">DATA FIELD (19 bits · Bits 11–29)</text>
+            <text x="392" y="68" text-anchor="middle" fill="var(--text)" font-size="10">BNR (binario) · BCD · Discretos · Mixto</text>
+
+            <rect x="560" y="24" width="110" height="58" fill="var(--green-soft)" stroke="var(--green)" stroke-width="1.5"/>
+            <text x="615" y="48" text-anchor="middle" fill="var(--green)" font-family="JetBrains Mono" font-size="11" font-weight="700">SSM (2 bits)</text>
+            <text x="615" y="68" text-anchor="middle" fill="var(--text)" font-size="10">Bits 30–31</text>
+
+            <rect x="670" y="24" width="80" height="58" fill="var(--red-soft)" stroke="var(--red)" stroke-width="1.5"/>
+            <text x="710" y="48" text-anchor="middle" fill="var(--red)" font-family="JetBrains Mono" font-size="11" font-weight="700">P (1)</text>
+            <text x="710" y="68" text-anchor="middle" fill="var(--text)" font-size="10">Bit 32 Impar</text>
+          </svg>
+          <div class="svg-caption">Fig. 7.1 · Estructura de palabra ARINC 429 (32 bits). SSM: 00 Failure Warning, 01 Functional Test, 10 No Computed Data, 11 Normal.</div>
+        </div>
+        <p><strong>Equipment IDs y tarjetas analizadoras:</strong> <code>001</code> FCC, <code>002</code> FMC, <code>004</code> IRS, <code>005</code> AHRS, <code>006</code> Air Data, <code>007</code> Radio Altimeter, <code>009</code> DME. Tarjetas Condor comerciales: PCI <code>CEI-830-88WX</code> (8 TX/8 RX) y PCMCIA <code>CEI-715-44</code> (4 TX/4 RX).</p>
+      </section>
+
+      <section class="topic-sec" id="sec-3">
+        <h2><span class="sec-num">03</span> Bus bidireccional ARINC 629 (Boeing 777)</h2>
+        <ul>
+          <li><strong>Arquitectura distribuida:</strong> bus serie multiacceso sin controlador central, hasta <strong>120 terminales</strong> conectados mediante cables <em>stub</em>. Velocidad <strong>2 Mbps</strong> (1 bit = <code>0,5 µs</code>) en codificación <strong>Manchester II bifásico</strong> (par trenzado inductivo o fibra óptica).</li>
+          <li><strong>Protocolo CSMA/CA:</strong> acceso autónomo libre de colisiones mediante temporizadores (<em>Terminal Gap</em> <code>TG</code>), con Protocolo Básico (BP) y Combinado (CP) para tráfico periódico y aperiódico.</li>
+          <li><strong>Estructura de mensajes:</strong> múltiples cadenas de palabras separadas por holgura de 4 bits; hasta <strong>256 palabras de datos de 16 bits</strong> por mensaje. Palabras de <strong>20 bits</strong>: <em>Label Word</em> (Sync A-B 3b + CID/EXT 4b + Label 12b + Paridad 1b) y <em>Data Word</em> (Sync B-A 3b + Datos 16b + Paridad 1b).</li>
+          <li><strong>Hardware del terminal:</strong> (1) <em>Terminal Controller</em>; (2) <strong>SIM</strong> (<em>Serial Interface Module</em>: convierte Manchester II ↔ pulsos analógicos <strong>doublet</strong> de <code>62,5 ns</code> y <code>±4,5 V</code> en <code>TSA/TSB</code>, lógica RX <code>&lt;30 ns</code>, BITE y detección de fin de mensaje tras 4 ciclos); (3) <strong>CMC</strong> (<em>Current Mode Coupler</em>, acoplamiento inductivo sin contacto galvánico).</li>
+        </ul>
+      </section>
+
+      <section class="topic-sec" id="sec-4">
+        <h2><span class="sec-num">04</span> Red conmutada determinista AFDX (ARINC 664)</h2>
+        <p>
+          Basada en <strong>Ethernet IEEE 802.3</strong> (Fast Ethernet 10/100 Mbps sobre UTP Cat 5 con codificación 4B/5B a 125 Mbps) pero eliminando el acceso probabilista CSMA/CD clásico: <strong>AFDX</strong> emplea conmutación <strong>Full-Duplex</strong> (<em>store and forward</em> con colas FIFO en switches) y <strong>redundancia física dual</strong> (Red A y Red B), logrando velocidades ~1000× ARINC 429 (Airbus A380).
+        </p>
+        <ul>
+          <li><strong>Virtual Links (VL):</strong> enlaces lógicos unidireccionales (1 emisor → 1 o varios receptores) con encaminamiento estático configurado en los switches. Los últimos <strong>2 bytes (16 bits)</strong> de la MAC destino codifican el <code>VLID</code>.</li>
+          <li><strong>BAG (<em>Bandwidth Allocation Gap</em>):</strong> intervalo mínimo reservado entre tramas de un mismo VL, acotando latencia y ancho de banda: valores permitidos <strong>1, 2, 4, 8, 16, 32, 64 y 128 ms</strong>.</li>
+          <li><strong>Puertos ARINC 653 / ARINC 664:</strong> <em>Sampling Ports</em> (buffer de 1 mensaje, lectura no destructiva con bit de frescura), <em>Queuing Ports</em> (cola FIFO, lectura extrae el mensaje) y puertos <em>SAP</em>.</li>
+        </ul>
+
+        <div class="svg-box">
+          <svg viewBox="0 0 760 105" role="img" aria-label="Estructura global de trama AFDX">
+            <rect x="8" y="24" width="76" height="54" fill="var(--surface)" stroke="var(--text-muted)"/>
+            <text x="46" y="48" text-anchor="middle" fill="var(--text)" font-family="JetBrains Mono" font-size="10">Pre+SFD</text>
+            <text x="46" y="64" text-anchor="middle" fill="var(--text-muted)" font-size="10">7 + 1 B</text>
+
+            <rect x="84" y="24" width="128" height="54" fill="var(--accent-soft)" stroke="var(--accent)"/>
+            <text x="148" y="48" text-anchor="middle" fill="var(--accent)" font-family="JetBrains Mono" font-size="10" font-weight="700">Cab. MAC (14 B)</text>
+            <text x="148" y="64" text-anchor="middle" fill="var(--text)" font-size="10">Dest(VLID) + Src + Type</text>
+
+            <rect x="212" y="24" width="84" height="54" fill="var(--green-soft)" stroke="var(--green)"/>
+            <text x="254" y="48" text-anchor="middle" fill="var(--green)" font-family="JetBrains Mono" font-size="10" font-weight="700">IP (20 B)</text>
+            <text x="254" y="64" text-anchor="middle" fill="var(--text)" font-size="10">IPv4</text>
+
+            <rect x="296" y="24" width="78" height="54" fill="var(--purple-soft)" stroke="var(--purple)"/>
+            <text x="335" y="48" text-anchor="middle" fill="var(--purple)" font-family="JetBrains Mono" font-size="10" font-weight="700">UDP (8 B)</text>
+            <text x="335" y="64" text-anchor="middle" fill="var(--text)" font-size="10">Puertos</text>
+
+            <rect x="374" y="24" width="166" height="54" fill="var(--amber-soft)" stroke="var(--amber)"/>
+            <text x="457" y="48" text-anchor="middle" fill="var(--amber)" font-family="JetBrains Mono" font-size="10" font-weight="700">AFDX Payload</text>
+            <text x="457" y="64" text-anchor="middle" fill="var(--text)" font-size="10">1–1471 B (+Pad)</text>
+
+            <rect x="540" y="24" width="72" height="54" fill="var(--surface)" stroke="var(--accent)"/>
+            <text x="576" y="48" text-anchor="middle" fill="var(--accent)" font-family="JetBrains Mono" font-size="10">Seq (1 B)</text>
+            <text x="576" y="64" text-anchor="middle" fill="var(--text-muted)" font-size="10">Redund.</text>
+
+            <rect x="612" y="24" width="70" height="54" fill="var(--red-soft)" stroke="var(--red)"/>
+            <text x="647" y="48" text-anchor="middle" fill="var(--red)" font-family="JetBrains Mono" font-size="10">FCS (4 B)</text>
+            <text x="647" y="64" text-anchor="middle" fill="var(--text)" font-size="10">CRC-32</text>
+
+            <rect x="682" y="24" width="68" height="54" fill="var(--surface)" stroke="var(--text-muted)"/>
+            <text x="716" y="48" text-anchor="middle" fill="var(--text)" font-family="JetBrains Mono" font-size="10">IFG</text>
+            <text x="716" y="64" text-anchor="middle" fill="var(--text-muted)" font-size="10">12 B</text>
+          </svg>
+          <div class="svg-caption">Fig. 7.2 · Encapsulación completa de trama AFDX (marco Ethernet de 64 a 1518 bytes + 1 byte Sequence Number de redundancia).</div>
+        </div>
+      </section>
+
+      <section class="topic-sec" id="sec-5">
+        <h2><span class="sec-num">05</span> Bus militar MIL-STD-1553B (STANAG 3838)</h2>
+        <p>
+          Estándar DoD (1973, 1553A en 1975, <strong>1553B</strong> en 1978, primer uso en F-16). Bus <strong>half-duplex, dual redundante (Bus A/B)</strong>, asíncrono bajo protocolo estricto <strong>Command/Response</strong> a <strong>1 Mbps (1 MHz)</strong>, palabras de <strong>20 bits (= 20 µs)</strong> en <strong>Manchester II</strong>, hasta <strong>31 Terminales Remotos (RT)</strong> (30 subdirecciones cada uno).
+        </p>
+        <ul>
+          <li><strong>Elementos HW:</strong> Medios (par trenzado con acoplamiento directo o por transformador), <strong>BC</strong> (<em>Bus Controller</em>, único iniciador de transferencias), <strong>RT</strong> (<em>Remote Terminal</em>) y <strong>BM</strong> (<em>Bus Monitor</em>, escucha pasiva).</li>
+          <li><strong>3 tipos de palabra (20 bits = Sync 3b + 16b útiles + Paridad 1b):</strong> <em>Data Word</em>; <em>Command Word</em> (RT Address 5b + T/R 1b + Subaddress/Mode 5b + Word Count 5b); <em>Status Word</em> (RT Address 5b + flags ME, Inst, SR, BR, Busy, SS, DBC, TF).</li>
+          <li><strong>Tiempos típicos:</strong> RT→BC ≈ <strong>70 µs</strong>; RT→RT ≈ <strong>120 µs</strong>. Ejemplo: demostrador <strong>EAP</strong> (buses duales de Aviónica y Utilidades).</li>
+        </ul>
+      </section>
+
+      <section class="topic-sec" id="sec-6">
+        <h2><span class="sec-num">06</span> STANAG 3910 y Comparativa Global de Buses</h2>
+        <p>
+          <strong>STANAG 3910</strong> (Eurofighter Typhoon, Rafale) es un bus híbrido que combina un canal de control de baja velocidad <strong>MIL-STD-1553B (1 Mbps)</strong> —donde el BC envía <em>Command Word + HS Action Word</em>— con un canal de datos de alta velocidad a <strong>20 Mbps</strong> (Manchester bifásico, normalmente fibra óptica con <strong>Star Coupler</strong>, tramas de hasta <strong>4096 palabras de 16 bits</strong> = 65.612 bits totales). Implementaciones: <strong>Type A</strong> (1553B eléctrico + fibra), <strong>Type B</strong> (dos buses fibra), <strong>Type C</strong> (fibra única WDM) y <strong>Type D</strong> (dos buses eléctricos).
+        </p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Bus / Estándar</th><th>Velocidad</th><th>Sentido y Control</th><th>Codificación</th><th>Capacidad y uso</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>ARINC 429</strong></td><td>12,5 / 100 kbps</td><td>Unidireccional (1 TX)</td><td>BPRZ (3 niveles)</td><td>Hasta 20 RX · A320, B757/767</td></tr>
+              <tr><td><strong>MIL-STD-1553B</strong></td><td>1 Mbps</td><td>Half-Duplex · BC central</td><td>Manchester II (20b)</td><td>Hasta 31 RT · F-16, EAP</td></tr>
+              <tr><td><strong>ARINC 629</strong></td><td>2 Mbps</td><td>Bidireccional · CSMA/CA</td><td>Manchester II (20b)</td><td>Hasta 120 terminales · Boeing 777</td></tr>
+              <tr><td><strong>STANAG 3910</strong></td><td>1 + 20 Mbps</td><td>Híbrido (1553B + HS fibra)</td><td>Manchester II</td><td>Hasta 31 RT · Eurofighter, Rafale</td></tr>
+              <tr><td><strong>AFDX (ARINC 664)</strong></td><td>10 / 100 Mbps</td><td>Full-Duplex conmutado</td><td>4B/5B (125 MHz)</td><td>Red A+B · Virtual Links · A380, A350</td></tr>
+              <tr><td><strong>Otros militares</strong></td><td>80 Mbps – 2 Gbps</td><td>HSDB (80M), IEEE 1394b (800M), FC-AE (1–2G)</td><td>Óptica / Serie HS</td><td>F-22 (HSDB), F-35 (1394b / FC-AE)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="topic-sec" id="sec-resumen">
+        <h2><span class="sec-num">✓</span> Resumen rápido y puntos clave de examen</h2>
+        <ul>
+          <li><strong>ARINC 429:</strong> 1 TX / ≤20 RX, 32 bits (Label octal 8b + SDI 2b + Data 19b + SSM 2b + Paridad impar), BPRZ (±10 V / 0 V), pausa 4 bit-times NULL.</li>
+          <li><strong>ARINC 629:</strong> 2 Mbps, CSMA/CA sin BC, <em>doublets</em> de <code>62,5 ns / ±4,5 V</code> en el SIM + acoplador inductivo CMC.</li>
+          <li><strong>AFDX:</strong> Ethernet determinista sin colisiones gracias a switches <em>store-and-forward</em>, <strong>Virtual Links (VLID)</strong>, <strong>BAG</strong> (1–128 ms) y redundancia dual A/B.</li>
+          <li><strong>MIL-STD-1553B vs. STANAG 3910:</strong> 1 Mbps Command/Response (31 RT) vs. híbrido 1553B + canal óptico 20 Mbps en estrella.</li>
+        </ul>
+      </section>
+
+      <nav class="bottom-nav" aria-label="Navegación entre temas">
+        <a class="nav-btn" href="./tema_6_control_motor_sistemas.html">← Tema 6: Control de Motor (FADEC)</a>
+        <a class="nav-btn" href="./tema_8_sistemas_electricos_aeronave.html">Tema 8: Sistemas Eléctricos y Pilas →</a>
+      </nav>
+    </main>
+  </div>
+
+  <script>
+    function applyTheme(t){document.documentElement.setAttribute('data-theme',t);const b=document.getElementById('theme-toggle');if(b)b.textContent=t==='light'?'🌙 Modo oscuro':'☀️ Modo claro';try{localStorage.setItem('avionica_theme',t);}catch(_){}}
+    function toggleTheme(){applyTheme(document.documentElement.getAttribute('data-theme')==='light'?'dark':'light');}
+    (function(){try{const s=localStorage.getItem('avionica_theme');if(s==='light'||s==='dark')applyTheme(s);}catch(_){}})();
+    function initScrollSpy(){const ls=Array.from(document.querySelectorAll('.toc-link')),ss=ls.map(a=>document.querySelector(a.getAttribute('href'))).filter(Boolean);if(!ss.length)return;const o=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting)ls.forEach(l=>l.classList.toggle('is-active',l.getAttribute('href')==='#'+e.target.id));});},{rootMargin:'-20% 0px -65% 0px'});ss.forEach(s=>o.observe(s));}
+    function renderMathSafe(){if(typeof renderMathInElement==='function')renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});}
+    document.addEventListener('DOMContentLoaded',()=>{initScrollSpy();renderMathSafe();});
+    window.addEventListener('load',renderMathSafe);
+  </script>
+</body>
+</html>

@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tema 3: Sistemas Críticos de Sensores y Navegación (ADU, AHRS, AOA, IMU) — Teoría</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✈️</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b1116; --surface: #121b22; --surface-2: #17232c;
+      --border: #233340; --border-strong: #344c5e;
+      --text: #edf3f7; --text-muted: #93a7b5;
+      --accent: #58c4dc; --accent-soft: rgba(88, 196, 220, 0.14);
+      --amber: #e6b450; --amber-soft: rgba(230, 180, 80, 0.14);
+      --green: #68d391; --green-soft: rgba(104, 211, 145, 0.14);
+      --purple: #b794f4; --purple-soft: rgba(183, 148, 244, 0.14);
+      --red: #f56565; --red-soft: rgba(245, 101, 101, 0.14);
+      --font-head: 'Instrument Sans', system-ui, sans-serif;
+      --font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+    html[data-theme="light"] {
+      color-scheme: light;
+      --bg: #f6f8fa; --surface: #ffffff; --surface-2: #eef2f6;
+      --border: #d0d7de; --border-strong: #9fb0c0;
+      --text: #16202a; --text-muted: #52606d;
+      --accent: #0b7285; --accent-soft: rgba(11, 114, 133, 0.10);
+      --amber: #b26a00; --amber-soft: rgba(178, 106, 0, 0.10);
+      --green: #1b7f46; --green-soft: rgba(27, 127, 70, 0.10);
+      --purple: #6b46c1; --purple-soft: rgba(107, 70, 193, 0.10);
+      --red: #c53030; --red-soft: rgba(197, 48, 48, 0.10);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font-body); line-height: 1.65; -webkit-font-smoothing: antialiased; }
+    .topbar { position: sticky; top: 0; z-index: 40; background: var(--surface); border-bottom: 1px solid var(--border); }
+    .topbar-inner { max-width: 1220px; margin: 0 auto; padding: 0.75rem 1.25rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+    .back-link { font-family: var(--font-mono); font-size: 0.82rem; color: var(--accent); text-decoration: none; display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.35rem 0.65rem; border: 1px solid var(--border); border-radius: 0.45rem; background: var(--surface-2); }
+    .back-link:hover { border-color: var(--accent); }
+    .topbar-meta { display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap; }
+    .badge-block { font-family: var(--font-mono); font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.06em; padding: 0.25rem 0.6rem; border-radius: 999px; background: var(--green-soft); color: var(--green); border: 1px solid var(--border); }
+    .theme-btn { font-family: var(--font-mono); font-size: 0.78rem; background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 0.45rem; padding: 0.35rem 0.7rem; cursor: pointer; }
+    .theme-btn:hover { border-color: var(--accent); }
+    .layout { max-width: 1220px; margin: 0 auto; padding: 2rem 1.25rem 4rem; display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 2rem; align-items: start; }
+    .toc { position: sticky; top: 4.5rem; background: var(--surface); border: 1px solid var(--border); border-radius: 0.75rem; padding: 1rem; max-height: calc(100vh - 5.5rem); overflow-y: auto; }
+    .toc-title { font-family: var(--font-mono); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); margin: 0 0 0.75rem; padding-bottom: 0.5rem; border-bottom: 1px solid var(--border); }
+    .toc-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.25rem; }
+    .toc-link { display: block; text-decoration: none; color: var(--text-muted); font-size: 0.84rem; padding: 0.35rem 0.55rem; border-radius: 0.4rem; border-left: 2px solid transparent; transition: all 120ms ease; }
+    .toc-link:hover { color: var(--text); background: var(--surface-2); }
+    .toc-link.is-active { color: var(--accent); background: var(--accent-soft); border-left-color: var(--accent); font-weight: 600; }
+    main { max-width: 880px; min-width: 0; }
+    .hero { background: var(--surface); border: 1px solid var(--border); border-radius: 0.9rem; padding: 1.75rem; margin-bottom: 2rem; }
+    .eyebrow { font-family: var(--font-mono); font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--green); display: block; margin-bottom: 0.5rem; }
+    h1 { font-family: var(--font-head); font-size: clamp(1.65rem, 1.25rem + 1.6vw, 2.35rem); line-height: 1.18; margin: 0 0 0.75rem; letter-spacing: -0.02em; }
+    .hero-desc { color: var(--text-muted); margin: 0 0 1.15rem; font-size: 0.98rem; }
+    .meta-pills { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+    .pill { font-family: var(--font-mono); font-size: 0.74rem; padding: 0.25rem 0.6rem; border-radius: 0.4rem; background: var(--surface-2); border: 1px solid var(--border); color: var(--text-muted); }
+    section.topic-sec { background: var(--surface); border: 1px solid var(--border); border-radius: 0.85rem; padding: 1.5rem 1.6rem; margin-bottom: 1.5rem; scroll-margin-top: 4.8rem; }
+    h2 { font-family: var(--font-head); font-size: 1.38rem; margin: 0 0 0.9rem; padding-bottom: 0.55rem; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 0.6rem; }
+    .sec-num { font-family: var(--font-mono); font-size: 0.8rem; padding: 0.15rem 0.5rem; border-radius: 0.35rem; background: var(--accent-soft); color: var(--accent); }
+    h3 { font-family: var(--font-head); font-size: 1.08rem; margin: 1.25rem 0 0.5rem; }
+    p { margin: 0 0 0.85rem; }
+    ul, ol { margin: 0 0 0.95rem; padding-left: 1.3rem; }
+    li { margin-bottom: 0.35rem; }
+    code { font-family: var(--font-mono); font-size: 0.86em; background: var(--surface-2); padding: 0.1rem 0.38rem; border-radius: 0.3rem; border: 1px solid var(--border); }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 0.9rem; margin: 0.9rem 0; }
+    .mini-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 0.65rem; padding: 0.95rem 1rem; }
+    .mini-card h4 { margin: 0 0 0.4rem; font-family: var(--font-head); font-size: 0.96rem; color: var(--accent); }
+    .mini-card p:last-child, .mini-card ul:last-child { margin-bottom: 0; }
+    .table-wrap { overflow-x: auto; margin: 0.9rem 0 1rem; border: 1px solid var(--border); border-radius: 0.6rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; min-width: 520px; }
+    th, td { padding: 0.6rem 0.8rem; text-align: left; border-bottom: 1px solid var(--border); }
+    th { background: var(--surface-2); font-family: var(--font-mono); font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); }
+    tr:last-child td { border-bottom: none; }
+    .callout { border-radius: 0.65rem; padding: 0.95rem 1.1rem; margin: 1rem 0; border: 1px solid var(--border); }
+    .callout-title { font-family: var(--font-mono); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; margin-bottom: 0.4rem; display: block; }
+    .callout--key { background: var(--amber-soft); border-color: var(--amber); }
+    .callout--key .callout-title { color: var(--amber); }
+    .callout--link { background: var(--accent-soft); border-color: var(--accent); }
+    .callout--link .callout-title { color: var(--accent); }
+    .link-chips { display: flex; flex-wrap: wrap; gap: 0.55rem; margin-top: 0.5rem; }
+    .chip-link { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.4rem 0.75rem; border-radius: 0.45rem; background: var(--surface); border: 1px solid var(--border-strong); color: var(--text); text-decoration: none; font-size: 0.84rem; font-weight: 500; }
+    .chip-link:hover { border-color: var(--accent); color: var(--accent); }
+    .svg-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 0.65rem; padding: 0.9rem; margin: 1rem 0; overflow-x: auto; }
+    .svg-box svg { width: 100%; height: auto; display: block; min-width: 560px; }
+    .svg-caption { font-size: 0.8rem; color: var(--text-muted); margin-top: 0.5rem; font-family: var(--font-mono); }
+    .bottom-nav { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap; margin-top: 2rem; padding-top: 1.25rem; border-top: 1px solid var(--border); }
+    .nav-btn { text-decoration: none; color: var(--text); background: var(--surface); border: 1px solid var(--border); padding: 0.6rem 0.95rem; border-radius: 0.55rem; font-size: 0.88rem; font-weight: 500; }
+    .nav-btn:hover { border-color: var(--accent); color: var(--accent); }
+    @media (max-width: 960px) { .layout { grid-template-columns: 1fr; } .toc { position: static; max-height: none; } }
+    @media print { .topbar, .toc, .bottom-nav, .theme-btn { display: none !important; } .layout { display: block; padding: 0; } section.topic-sec { break-inside: avoid; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="back-link" href="../../index.html">← Volver al Portal</a>
+      <div class="topbar-meta">
+        <span class="badge-block">Bloque I · Aviónica · Tema 3</span>
+        <button class="theme-btn" id="theme-toggle" type="button" onclick="toggleTheme()">☀️ Modo claro</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="toc" aria-label="Índice del tema">
+      <h2 class="toc-title">Contenido del Tema 3</h2>
+      <ul class="toc-list">
+        <li><a class="toc-link" href="#sec-1">1. Unidad de Datos del Aire (ADU)</a></li>
+        <li><a class="toc-link" href="#sec-2">2. Sistema AHRS y AHRU</a></li>
+        <li><a class="toc-link" href="#sec-3">3. Sistema de Ángulo de Ataque (AOA)</a></li>
+        <li><a class="toc-link" href="#sec-4">4. IMU crítica (Brick Wall)</a></li>
+        <li><a class="toc-link" href="#sec-resumen">Resumen clave de examen</a></li>
+      </ul>
+    </aside>
+
+    <main>
+      <div class="hero">
+        <span class="eyebrow">Bloque I · Aviónica (Dra. Mª Ángeles Martín Prats)</span>
+        <h1>Tema 3: Sistemas Críticos de Sensores y Navegación (ADU, AHRS, AOA e IMU)</h1>
+        <p class="hero-desc">
+          Ingeniería de detalle de las unidades críticas de referencia aérea, magnética, aerodinámica e inercial: buses ARINC 429 con redundancia cruzada, etiquetas ARINC 705, bus RS-485 para AoA, arquitectura <em>Brick Wall</em> de 4 canales en la IMU del Eurofighter y modos BIT.
+        </p>
+        <div class="meta-pills">
+          <span class="pill">Fuente: Tema 3_ASN_EV.pdf (45 diaps.)</span>
+          <span class="pill">4º GIA · ETSI Sevilla</span>
+          <span class="pill">Casos reales: C-295, Goodrich, Eurofighter</span>
+        </div>
+      </div>
+
+      <div class="callout callout--link">
+        <span class="callout-title">Módulos interactivos y simuladores relacionados</span>
+        <div class="link-chips">
+          <a class="chip-link" href="./analisis_esquema_fcs_fbw.html">🛫 Esquema FCS/FBW Eurofighter (IMU → 4×FCC) →</a>
+          <a class="chip-link" href="./buses_arinc_629_y_afdx.html">🔌 Buses de Datos Avanzados →</a>
+          <a class="chip-link" href="../fta/de_esquemas_a_arboles_de_fallos.html">🌳 Esquemas Funcionales a Árboles de Fallos →</a>
+        </div>
+      </div>
+
+      <section class="topic-sec" id="sec-1">
+        <h2><span class="sec-num">01</span> Unidad de Datos del Aire (ADU)</h2>
+        <p>
+          La <strong>ADU</strong> es un sensor <strong>crítico</strong> que mide $P_s$, $P_t$ y temperatura estática $T$, aplicando el reglaje barométrico procedente del ICP. El sistema Pitot-estática alimenta tres sistemas: (1) ADS, (2) instrumento de reserva <code>IESI</code> y (3) control de presurización. Dispone de calefactor antihielo y autodiagnóstico <strong>PBIT</strong> (al encendido) y <strong>CBIT</strong> (continuo).
+        </p>
+        <div class="grid-2">
+          <div class="mini-card">
+            <h4>9 Parámetros calculados</h4>
+            <p>Altitud estándar, altitud corregida, ratio de altitud, velocidad calibrada (<strong>CAS</strong>), velocidad verdadera (<strong>TAS</strong>), temperatura total (<strong>TAT</strong>), número de Mach (<strong>M</strong>), límite <strong>VMO</strong> y datos de mantenimiento.</p>
+          </div>
+          <div class="mini-card">
+            <h4>Especificaciones eléctricas y HW</h4>
+            <p>PCB electrónica (CPU, ARINC 429, discretas, protecciones) + 2 transductores neumáticos ($P_s, P_t$). Alimentación <strong>28 VCC</strong> (rango 14–32 VCC, Breaker 2A), consumo <code>&lt; 7,5 W</code> (10 W máx. encendido).</p>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Magnitud</th><th>Rango de entrada</th><th>Rango de medición</th><th>Rango no destructivo</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Presión estática ($P_s$)</td><td>116 – 1100 hPa</td><td>274 – 1100 hPa</td><td>50 – 1400 hPa</td></tr>
+              <tr><td>Presión total ($P_t$)</td><td>116 – 1600 hPa</td><td>274 – 1416 hPa</td><td>50 – 1700 hPa</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p><strong>Redundancia cruzada de salida (ADU Side 1):</strong> Entradas neumáticas <code>Pt/Ps</code>, temperatura analógica, <code>ICP#1</code> (ARINC 429) y discretas <code>IOM1</code>; emite por <strong>4 buses ARINC 429</strong>:</p>
+        <ul>
+          <li><code>ADU#1_1</code> → PFD1, ND1 &nbsp;|&nbsp; <code>ADU#1_2</code> → AHRU1, FGM1, IOP1</li>
+          <li><code>ADU#1_3</code> → PFD2, ND2, FGM2 &nbsp;|&nbsp; <code>ADU#1_4</code> → AHRU2, IOP2</li>
+        </ul>
+      </section>
+
+      <section class="topic-sec" id="sec-2">
+        <h2><span class="sec-num">02</span> Sistema AHRS y Unidad AHRU (Caso Airbus C-295)</h2>
+        <p>
+          El sistema dual <strong>AHRS</strong> integra la unidad <strong>AHRU</strong> + sensor magnético externo <strong>FDU</strong> + panel de control <strong>AHCP</strong>, requiriendo datos del ADS y, en arquitecturas híbridas, GPS mediante un <strong>Filtro de Kalman</strong> (estimador dinámico óptimo de propagación de errores en sistemas no estacionarios).
+        </p>
+        <ul>
+          <li><strong>Tres hibridaciones de la AHRU:</strong> actitud con velocidad (ADS), rumbo inercial/magnético (FDU) y altitud/VSI inercial/barométrica.</li>
+          <li><strong>Instalación real en C-295:</strong> 2 AHRUs en fuselaje central (<code>STA 6660</code>), 2 AHCPs en consola central y FDU en el ala (<code>STA 7500</code>) lejos de masas ferromagnéticas.</li>
+          <li><strong>Módulos internos AHRU:</strong> carcasa de aluminio aleteada; (1) Unidad sensor (3 giróscopos + temp., 3 acelerómetros, MUX/codificación, CPU); (2) Módulo E/S (discretas + ARINC 429); (3) Fuente de alimentación redundante <strong>2× 28 VDC</strong> (Breakers 10A; AHCP con 2× 28 VDC Breakers 2,5A).</li>
+        </ul>
+
+        <div class="svg-box">
+          <svg viewBox="0 0 760 190" role="img" aria-label="Interconexión cruzada ADU y AHRU por ARINC 429">
+            <rect x="20" y="20" width="145" height="62" rx="6" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.5"/>
+            <text x="92" y="46" text-anchor="middle" fill="var(--accent)" font-family="JetBrains Mono" font-size="12" font-weight="700">ADU 1</text>
+            <text x="92" y="66" text-anchor="middle" fill="var(--text-muted)" font-size="11">28 VDC (2A) · Pt, Ps</text>
+
+            <rect x="20" y="108" width="145" height="62" rx="6" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.5"/>
+            <text x="92" y="134" text-anchor="middle" fill="var(--accent)" font-family="JetBrains Mono" font-size="12" font-weight="700">ADU 2</text>
+            <text x="92" y="154" text-anchor="middle" fill="var(--text-muted)" font-size="11">28 VDC (2A) · Pt, Ps</text>
+
+            <rect x="275" y="20" width="180" height="62" rx="6" fill="var(--surface)" stroke="var(--green)" stroke-width="1.5"/>
+            <text x="365" y="46" text-anchor="middle" fill="var(--green)" font-family="JetBrains Mono" font-size="12" font-weight="700">AHRU 1</text>
+            <text x="365" y="66" text-anchor="middle" fill="var(--text-muted)" font-size="11">2×28VDC (10A) + FDU1 + AHCP1</text>
+
+            <rect x="275" y="108" width="180" height="62" rx="6" fill="var(--surface)" stroke="var(--green)" stroke-width="1.5"/>
+            <text x="365" y="134" text-anchor="middle" fill="var(--green)" font-family="JetBrains Mono" font-size="12" font-weight="700">AHRU 2</text>
+            <text x="365" y="154" text-anchor="middle" fill="var(--text-muted)" font-size="11">2×28VDC (10A) + FDU2 + AHCP2</text>
+
+            <rect x="550" y="20" width="190" height="150" rx="6" fill="var(--surface)" stroke="var(--amber)" stroke-width="1.5"/>
+            <text x="645" y="48" text-anchor="middle" fill="var(--amber)" font-family="JetBrains Mono" font-size="12" font-weight="700">SALIDAS ARINC 429</text>
+            <text x="645" y="76" text-anchor="middle" fill="var(--text)" font-size="11">AHRU#1_1 → PFD1, ND1, WXR, ETCAS</text>
+            <text x="645" y="98" text-anchor="middle" fill="var(--text)" font-size="11">AHRU#1_2 → PFD2, ND2</text>
+            <text x="645" y="120" text-anchor="middle" fill="var(--text)" font-size="11">AHRU#1_3 → FGM1, IOP1</text>
+            <text x="645" y="142" text-anchor="middle" fill="var(--text)" font-size="11">AHRU#1_4 → FGM2, IOP2</text>
+
+            <path d="M165 44 L275 44" stroke="var(--accent)" stroke-width="1.8"/>
+            <path d="M165 62 L275 128" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="4 3"/>
+            <path d="M165 130 L275 62" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="4 3"/>
+            <path d="M165 148 L275 148" stroke="var(--accent)" stroke-width="1.8"/>
+            <path d="M455 51 L550 51" stroke="var(--green)" stroke-width="2"/>
+            <path d="M455 139 L550 139" stroke="var(--green)" stroke-width="2"/>
+          </svg>
+          <div class="svg-caption">Fig. 3.1 · Alimentación cruzada ARINC 429 entre ADU1/2 y AHRU1/2 y distribución redundante hacia EFIS, FGM e IOP.</div>
+        </div>
+
+        <h3>Etiquetas ARINC 429 del AHRS (ARINC 705 / ID 005) y rangos</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Formato</th><th>Etiquetas principales (octal)</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>BCD</strong></td><td><code>L12</code> Ground Speed (7000 kt), <code>L14</code> Mag Heading (359,8°), <code>L15</code> Wind Speed (799 kt), <code>L53</code> Track Angle-Mag, <code>L56</code> Wind Dir-Mag, <code>L232</code> Altitude Rate (20.000 ft/min)</td></tr>
+              <tr><td><strong>Scaled (BNR)</strong></td><td><code>L212</code> Alt Rate, <code>L312</code> Ground Speed, <code>L315</code> Wind Speed, <code>L317</code> Track-Mag, <code>L320</code> Mag Heading, <code>L321</code> Drift Angle, <code>L322</code> FPA, <code>L323</code> FP Accel, <code>L324</code> Pitch, <code>L325</code> Roll, <code>L326–L330</code> Body Pitch/Roll/Yaw Rate (128 °/s), <code>L331–L333</code> Body Accel (4 g), <code>L334</code> Platform Heading</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          <strong>Rangos reales vs. estándar ARINC 429 (Rockwell Collins):</strong> Cabeceo $\pm 90^\circ$ vs. $360^\circ$; Balanceo/Guiñada $\pm 180^\circ$ vs. $360^\circ$; Velocidades angulares $\pm 410^\circ/\text{s}$ vs. $\pm 128^\circ/\text{s}$; Aceleraciones $\pm 15\,g$ vs. $\pm 4\,g$.
+        </p>
+      </section>
+
+      <section class="topic-sec" id="sec-3">
+        <h2><span class="sec-num">03</span> Sistema de Ángulo de Ataque (AOA)</h2>
+        <ul>
+          <li><strong>Principio y bus RS-485:</strong> Dos sensores cónicos con computadores integrados que calculan el <strong>Ángulo de Ataque Normalizado (AOAN)</strong> en $[0, 1]$ (<code>AOAN = 1</code> indica pérdida) adaptado a la posición de flaps. Se comunican por bus bidireccional <strong>RS-485 maestro/esclavo</strong> (solo un sensor activo como maestro simultáneamente).</li>
+          <li><strong>Protección contra falsos avisos:</strong> Filtro de persistencia que exige mantener una condición anómala durante <strong>0,5 segundos</strong> para declararla fallo real. Dispone de señal analógica <code>AOAL</code> al FDR y desactivación del <em>stick pusher</em> ante fallo.</li>
+          <li><strong>Equipos industriales Goodrich:</strong> <code>Model 0012</code> (veleta en borde de ataque alar, calefactor 28 V / 425 W termostático, 1,25 lb), <code>Model 0861</code> (veleta cónica en flecha en fuselaje, TSO-C54, salida synchro/resolver/RVDT/potenciómetro, calefactor autorregulado 115 V / 400 Hz sin termostato, 3 lb), acondicionador <code>0020</code> (28 VDC, &lt;10 W), indicadores <code>0030/0032</code> e indexador de aproximación <code>0031</code> en el <em>glare shield</em> (normas MS25317 / MIL-L-6723).</li>
+        </ul>
+      </section>
+
+      <section class="topic-sec" id="sec-4">
+        <h2><span class="sec-num">04</span> IMU crítica de 4 canales — Arquitectura <em>Brick Wall</em></h2>
+        <p>
+          Diseñada para control de vuelo FBW en cazas de estabilidad relajada (tipo <strong>Eurofighter Typhoon</strong>). Suministra la referencia principal de estabilización a los 4 <strong>FCCs</strong>, montada en la bodega de aviónica cerca del <strong>centro de gravedad (CG)</strong> con alimentación de <strong>28 VDC</strong> y refrigeración dedicada.
+        </p>
+
+        <div class="callout callout--key">
+          <span class="callout-title">Arquitectura "Brick Wall" (Muro de Ladrillo)</span>
+          <p style="margin-bottom: 0;">Los <strong>4 canales</strong> de la IMU están <strong>aislados física, eléctrica y mecánicamente</strong> entre sí. Esto impide la propagación de averías, cortocircuitos o fallos de modo común de un canal al resto de la cuadruplexación.</p>
+        </div>
+
+        <div class="svg-box">
+          <svg viewBox="0 0 760 155" role="img" aria-label="Arquitectura Brick Wall de 4 canales IMU">
+            <rect x="18" y="20" width="155" height="115" rx="6" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.5"/>
+            <text x="95" y="48" text-anchor="middle" fill="var(--accent)" font-family="JetBrains Mono" font-size="12" font-weight="700">CANAL 1</text>
+            <text x="95" y="72" text-anchor="middle" fill="var(--text)" font-size="11">3 Gyros + 3 Accel</text>
+            <text x="95" y="92" text-anchor="middle" fill="var(--text-muted)" font-size="11">28 VDC Aislada</text>
+            <text x="95" y="116" text-anchor="middle" fill="var(--green)" font-family="JetBrains Mono" font-size="11">→ FCC 1</text>
+
+            <line x1="186" y1="14" x2="186" y2="142" stroke="var(--red)" stroke-width="3" stroke-dasharray="6 3"/>
+
+            <rect x="200" y="20" width="155" height="115" rx="6" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.5"/>
+            <text x="277" y="48" text-anchor="middle" fill="var(--accent)" font-family="JetBrains Mono" font-size="12" font-weight="700">CANAL 2</text>
+            <text x="277" y="72" text-anchor="middle" fill="var(--text)" font-size="11">3 Gyros + 3 Accel</text>
+            <text x="277" y="92" text-anchor="middle" fill="var(--text-muted)" font-size="11">28 VDC Aislada</text>
+            <text x="277" y="116" text-anchor="middle" fill="var(--green)" font-family="JetBrains Mono" font-size="11">→ FCC 2</text>
+
+            <line x1="368" y1="14" x2="368" y2="142" stroke="var(--red)" stroke-width="3" stroke-dasharray="6 3"/>
+
+            <rect x="382" y="20" width="155" height="115" rx="6" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.5"/>
+            <text x="459" y="48" text-anchor="middle" fill="var(--accent)" font-family="JetBrains Mono" font-size="12" font-weight="700">CANAL 3</text>
+            <text x="459" y="72" text-anchor="middle" fill="var(--text)" font-size="11">3 Gyros + 3 Accel</text>
+            <text x="459" y="92" text-anchor="middle" fill="var(--text-muted)" font-size="11">28 VDC Aislada</text>
+            <text x="459" y="116" text-anchor="middle" fill="var(--green)" font-family="JetBrains Mono" font-size="11">→ FCC 3</text>
+
+            <line x1="550" y1="14" x2="550" y2="142" stroke="var(--red)" stroke-width="3" stroke-dasharray="6 3"/>
+
+            <rect x="564" y="20" width="155" height="115" rx="6" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.5"/>
+            <text x="641" y="48" text-anchor="middle" fill="var(--accent)" font-family="JetBrains Mono" font-size="12" font-weight="700">CANAL 4</text>
+            <text x="641" y="72" text-anchor="middle" fill="var(--text)" font-size="11">3 Gyros + 3 Accel</text>
+            <text x="641" y="92" text-anchor="middle" fill="var(--text-muted)" font-size="11">28 VDC Aislada</text>
+            <text x="641" y="116" text-anchor="middle" fill="var(--green)" font-family="JetBrains Mono" font-size="11">→ FCC 4</text>
+          </svg>
+          <div class="svg-caption">Fig. 3.2 · Arquitectura Brick Wall: 4 canales física y eléctricamente independientes alimentando a los 4 FCC.</div>
+        </div>
+
+        <div class="grid-2">
+          <div class="mini-card">
+            <h4>9 Señales suministradas a los FCC</h4>
+            <ul>
+              <li>Tasas angulares: <em>Roll, Pitch, Yaw Rate</em></li>
+              <li>Aceleraciones: Longitudinal (X), Lateral (Y), Normal (Z)</li>
+              <li>Actitud: <em>Pitch Attitude</em>, <em>Bank Angle</em> y <strong>Cosenos directores</strong></li>
+            </ul>
+          </div>
+          <div class="mini-card">
+            <h4>Alineación y 4 Modos BIT</h4>
+            <ul>
+              <li><strong>Alineamiento Basto:</strong> <code>&lt; 60 s</code> (ya entrega cabeceo, alabeo y rumbo).</li>
+              <li><strong>Alineamiento de Precisión:</strong> <code>90 s</code>.</li>
+              <li><strong>Tolerancia:</strong> ignora movimientos <code>&lt; 2 cm</code> en <code>0,5 s</code> + lateral <code>0,05 g</code> a <code>1 Hz</code>.</li>
+              <li><strong>Modos BIT:</strong> <code>PBIT</code>, <code>PFC</code>, <code>FLC</code> y <code>CBIT</code> (iniciado tras pulsar TOT/RESET).</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="topic-sec" id="sec-resumen">
+        <h2><span class="sec-num">✓</span> Resumen rápido y puntos clave de examen</h2>
+        <ul>
+          <li>La <strong>ADU</strong> calcula 9 parámetros de datos del aire y los distribuye por 4 salidas ARINC 429 con redundancia cruzada hacia EFIS, AHRU, FGM e IOP.</li>
+          <li>La <strong>AHRU</strong> realiza 3 hibridaciones (ADS, FDU, baro) mediante <strong>Filtro de Kalman</strong> y publica etiquetas octales ARINC 705 (BCD y Scaled BNR).</li>
+          <li>El sistema <strong>AOA</strong> normaliza en $[0,1]$, comunica por <strong>RS-485 maestro/esclavo</strong> y aplica un filtro de persistencia de <strong>0,5 s</strong>.</li>
+          <li>La <strong>IMU cuádruple <em>Brick Wall</em></strong> garantiza aislamiento físico/eléctrico total entre canales, alineamiento basto &lt;60 s / fino 90 s y 4 modos BIT.</li>
+        </ul>
+      </section>
+
+      <nav class="bottom-nav" aria-label="Navegación entre temas">
+        <a class="nav-btn" href="./tema_2_sensores_avionica.html">← Tema 2: Sensores de Aviónica</a>
+        <a class="nav-btn" href="./tema_4_computadores_control_vuelo.html">Tema 4: Control de Vuelo (FCS/FBW) →</a>
+      </nav>
+    </main>
+  </div>
+
+  <script>
+    function applyTheme(t){document.documentElement.setAttribute('data-theme',t);const b=document.getElementById('theme-toggle');if(b)b.textContent=t==='light'?'🌙 Modo oscuro':'☀️ Modo claro';try{localStorage.setItem('avionica_theme',t);}catch(_){}}
+    function toggleTheme(){applyTheme(document.documentElement.getAttribute('data-theme')==='light'?'dark':'light');}
+    (function(){try{const s=localStorage.getItem('avionica_theme');if(s==='light'||s==='dark')applyTheme(s);}catch(_){}})();
+    function initScrollSpy(){const ls=Array.from(document.querySelectorAll('.toc-link')),ss=ls.map(a=>document.querySelector(a.getAttribute('href'))).filter(Boolean);if(!ss.length)return;const o=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting)ls.forEach(l=>l.classList.toggle('is-active',l.getAttribute('href')==='#'+e.target.id));});},{rootMargin:'-20% 0px -65% 0px'});ss.forEach(s=>o.observe(s));}
+    function renderMathSafe(){if(typeof renderMathInElement==='function')renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});}
+    document.addEventListener('DOMContentLoaded',()=>{initScrollSpy();renderMathSafe();});
+    window.addEventListener('load',renderMathSafe);
+  </script>
+</body>
+</html>

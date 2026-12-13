@@ -13,6 +13,7 @@
       color-scheme: dark;
       --bg: #0b1116;
       --surface: #121b22;
+      --surface-2: #16222b;
       --surface-hover: #18252f;
       --border: #233340;
       --border-strong: #344c5e;
@@ -24,6 +25,8 @@
       --amber-soft: rgba(230, 180, 80, 0.14);
       --green: #68d391;
       --green-soft: rgba(104, 211, 145, 0.14);
+      --purple: #b794f4;
+      --purple-soft: rgba(183, 148, 244, 0.14);
       --font-head: 'Instrument Sans', system-ui, sans-serif;
       --font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
       --font-mono: 'JetBrains Mono', monospace;
@@ -40,15 +43,15 @@
     }
 
     .container {
-      max-width: 1120px;
+      max-width: 1140px;
       margin: 0 auto;
-      padding: 2.5rem 1.25rem 4rem;
+      padding: 2.25rem 1.25rem 4rem;
     }
 
     header {
       border-bottom: 1px solid var(--border);
-      padding-bottom: 1.75rem;
-      margin-bottom: 2rem;
+      padding-bottom: 1.65rem;
+      margin-bottom: 1.75rem;
     }
 
     .eyebrow {
@@ -72,9 +75,61 @@
 
     .subtitle {
       color: var(--text-muted);
-      max-width: 65ch;
+      max-width: 72ch;
       margin: 0;
       font-size: 1rem;
+    }
+
+    /* Selector principal de vista (Ejercicios vs Teoría) */
+    .view-tabs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+    .view-tab {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 0.85rem 1rem;
+      text-align: left;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 140ms ease;
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+    .view-tab:hover { border-color: var(--border-strong); background: var(--surface-hover); }
+    .view-tab.is-active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .view-tab-title {
+      font-family: var(--font-head);
+      font-weight: 600;
+      font-size: 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .view-tab-count {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      padding: 0.15rem 0.5rem;
+      border-radius: 999px;
+      background: var(--surface-2);
+      color: var(--text-muted);
+    }
+    .view-tab.is-active .view-tab-count {
+      background: var(--accent);
+      color: #081214;
+      font-weight: 700;
+    }
+    .view-tab-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
     }
 
     .toolbar {
@@ -124,8 +179,8 @@
       padding: 0.55rem 0.9rem;
       font-family: var(--font-body);
       font-size: 0.9rem;
-      min-width: 240px;
-      flex: 0 1 300px;
+      min-width: 250px;
+      flex: 0 1 320px;
     }
 
     .search-input:focus {
@@ -133,8 +188,61 @@
       outline-offset: 1px;
     }
 
+    /* Grandes divisiones */
+    .major-section {
+      border: 1px solid var(--border);
+      background: rgba(18, 27, 34, 0.45);
+      border-radius: 1rem;
+      padding: 1.5rem 1.35rem 0.6rem;
+      margin-bottom: 2.25rem;
+    }
+    .major-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.75rem;
+      padding-bottom: 1rem;
+      margin-bottom: 1.4rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .major-title-wrap {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+    }
+    .major-icon {
+      font-size: 1.5rem;
+      line-height: 1;
+      padding: 0.55rem;
+      border-radius: 0.65rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .major-title {
+      font-family: var(--font-head);
+      font-size: 1.35rem;
+      font-weight: 600;
+      margin: 0 0 0.25rem;
+    }
+    .major-desc {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      max-width: 66ch;
+    }
+    .major-badge {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      padding: 0.3rem 0.7rem;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--accent);
+    }
+
     .section-group {
-      margin-bottom: 2.5rem;
+      margin-bottom: 2rem;
     }
 
     .group-title {
@@ -195,6 +303,7 @@
     .tag--fta { background: var(--amber-soft); color: var(--amber); }
     .tag--arch { background: var(--green-soft); color: var(--green); }
     .tag--radio { background: var(--accent-soft); color: var(--accent); }
+    .tag--tema { background: var(--purple-soft); color: var(--purple); }
 
     .arrow {
       color: var(--text-muted);
@@ -208,9 +317,9 @@
       color: var(--accent);
     }
 
-    .card h2 {
+    .card h3 {
       font-family: var(--font-head);
-      font-size: 1.15rem;
+      font-size: 1.12rem;
       font-weight: 600;
       margin: 0;
       line-height: 1.3;
@@ -218,14 +327,14 @@
 
     .card p {
       margin: 0;
-      font-size: 0.88rem;
+      font-size: 0.87rem;
       color: var(--text-muted);
       flex: 1;
     }
 
     .card-meta {
       font-family: var(--font-mono);
-      font-size: 0.74rem;
+      font-size: 0.73rem;
       color: var(--text-muted);
       padding-top: 0.65rem;
       border-top: 1px solid var(--border);
@@ -258,24 +367,39 @@
       <span class="eyebrow">4º Grado en Ingeniería Aeroespacial · ETSI Sevilla</span>
       <h1>Aviónica y Sistemas de Ayuda a la Navegación</h1>
       <p class="subtitle">
-        Índice centralizado de simuladores, guías interactivas y ejercicios resueltos de examen. Todos los módulos se abren directamente en el navegador.
+        Portal estructurado en dos bloques complementarios: por un lado, <strong>simuladores interactivos, ejercicios resueltos y conceptos críticos de examen</strong>; por otro, el <strong>temario completo de teoría</strong> desarrollado tema a tema a partir de los apuntes y transparencias de la asignatura.
       </p>
     </header>
 
+    <div class="view-tabs" role="tablist" aria-label="Seleccionar sección del portal">
+      <button class="view-tab is-active" data-view="all" onclick="setView('all', this)">
+        <span class="view-tab-title"><span>Vista Completa</span><span class="view-tab-count" id="cnt-all">25</span></span>
+        <span class="view-tab-sub">Ejercicios/Simuladores + Temario completo de Teoría</span>
+      </button>
+      <button class="view-tab" data-view="practica" onclick="setView('practica', this)">
+        <span class="view-tab-title"><span>🛠️ Ejercicios y Simuladores</span><span class="view-tab-count" id="cnt-practica">12</span></span>
+        <span class="view-tab-sub">FTA, visualizadores complejos y banco de 59 preguntas</span>
+      </button>
+      <button class="view-tab" data-view="teoria" onclick="setView('teoria', this)">
+        <span class="view-tab-title"><span>📚 Temario de Teoría</span><span class="view-tab-count" id="cnt-teoria">13</span></span>
+        <span class="view-tab-sub">Bloque I Aviónica (T1–T9) y Bloque II Navegación (T0–T3)</span>
+      </button>
+    </div>
+
     <div class="toolbar">
-      <div class="filters" role="group" aria-label="Filtrar por bloque">
+      <div class="filters" role="group" aria-label="Filtrar por materia">
         <button class="filter-btn is-active" data-cat="all" onclick="setFilter('all', this)">Todos</button>
         <button class="filter-btn" data-cat="fta" onclick="setFilter('fta', this)">Árboles de Fallos (FTA)</button>
-        <button class="filter-btn" data-cat="arch" onclick="setFilter('arch', this)">Arquitecturas Aviónica</button>
-        <button class="filter-btn" data-cat="radio" onclick="setFilter('radio', this)">Radionavegación y Antenas</button>
+        <button class="filter-btn" data-cat="arch" onclick="setFilter('arch', this)">Aviónica (Bloque I)</button>
+        <button class="filter-btn" data-cat="radio" onclick="setFilter('radio', this)">Comms y Radionavegación (Bloque II)</button>
       </div>
-      <input type="search" id="search-box" class="search-input" placeholder="Buscar tema (ej. ILS, VOR, FBW, RAT...)" oninput="renderCatalog()">
+      <input type="search" id="search-box" class="search-input" placeholder="Buscar tema o ejercicio (ej. FADEC, AFDX, ILS, VOR, MTI...)" oninput="renderCatalog()">
     </div>
 
     <main id="catalog-root"></main>
 
     <footer>
-      <span>Portal estático autocontenido · Actualizado automáticamente al añadir nuevos HTML</span>
+      <span>Portal estático autocontenido · Separado en Ejercicios/Simuladores y Temario de Teoría</span>
       <span id="total-count" style="font-family: var(--font-mono);"></span>
     </footer>
   </div>
@@ -286,8 +410,12 @@
     // relativa exacta del archivo .html en "file" (ej. 'web/fta/mi_modulo.html').
     // =========================================================================
     const PAGES = [
-      // --- BLOQUE 1: ÁRBOLES DE FALLOS (FTA) ---
+      // =====================================================================
+      // SECCIÓN 1: EJERCICIOS, SIMULADORES Y CONCEPTOS AVANZADOS (12 módulos)
+      // =====================================================================
+      // --- FTA ---
       {
+        section: 'practica',
         category: 'fta',
         categoryName: 'Árboles de Fallos (FTA) y Fiabilidad',
         tag: 'Boletín Resuelto',
@@ -298,6 +426,7 @@
         file: 'web/fta/resolucion_paso_a_paso_boletin_fta.html'
       },
       {
+        section: 'practica',
         category: 'fta',
         categoryName: 'Árboles de Fallos (FTA) y Fiabilidad',
         tag: 'Guía + Taller',
@@ -308,6 +437,7 @@
         file: 'web/fta/de_esquemas_a_arboles_de_fallos.html'
       },
       {
+        section: 'practica',
         category: 'fta',
         categoryName: 'Árboles de Fallos (FTA) y Fiabilidad',
         tag: 'Ejemplos Examen',
@@ -318,6 +448,7 @@
         file: 'web/fta/problemas_arbol_de_fallos_examen.html'
       },
       {
+        section: 'practica',
         category: 'fta',
         categoryName: 'Árboles de Fallos (FTA) y Fiabilidad',
         tag: 'Visor + Calculadora',
@@ -328,8 +459,9 @@
         file: 'web/fta/visor_y_calculadora_fta.html'
       },
 
-      // --- BLOQUE 2: ARQUITECTURAS FUNCIONALES ---
+      // --- ARQUITECTURAS ---
       {
+        section: 'practica',
         category: 'arch',
         categoryName: 'Arquitecturas Funcionales de Aviónica',
         tag: 'Guía Examen',
@@ -340,6 +472,7 @@
         file: 'web/arquitecturas/analisis_esquema_fcs_fbw.html'
       },
       {
+        section: 'practica',
         category: 'arch',
         categoryName: 'Arquitecturas Funcionales de Aviónica',
         tag: 'Buses de Datos',
@@ -350,6 +483,7 @@
         file: 'web/arquitecturas/buses_arinc_629_y_afdx.html'
       },
       {
+        section: 'practica',
         category: 'arch',
         categoryName: 'Arquitecturas Funcionales de Aviónica',
         tag: 'Simulador Eléctrico',
@@ -360,8 +494,20 @@
         file: 'web/arquitecturas/simulador_srg_y_bus_270vdc.html'
       },
 
-      // --- BLOQUE 3: RADIONAVEGACIÓN Y ANTENAS ---
+      // --- RADIONAVEGACIÓN ---
       {
+        section: 'practica',
+        category: 'radio',
+        categoryName: 'Radionavegación y Antenas',
+        tag: 'Banco Examen',
+        tagClass: 'tag--radio',
+        title: 'Banco Interactivo de Examen: 59 Preguntas Oficiales (Antenas, Radar y Ayudas)',
+        desc: 'Las 59 preguntas reales de examen resueltas paso a paso con esquemas SVG, Modo Estudio, Modo Examen con nota y filtro de preguntas falladas.',
+        meta: '59 Preguntas · Antenas · Radar · VOR/DME/ILS/GPS',
+        file: 'web/radionavegacion/banco_preguntas_examen_navegacion.html'
+      },
+      {
+        section: 'practica',
         category: 'radio',
         categoryName: 'Radionavegación y Antenas',
         tag: 'Consola + CDI',
@@ -372,6 +518,7 @@
         file: 'web/radionavegacion/sistema_aterrizaje_instrumental_ils.html'
       },
       {
+        section: 'practica',
         category: 'radio',
         categoryName: 'Radionavegación y Antenas',
         tag: 'Simulador Dual',
@@ -382,6 +529,7 @@
         file: 'web/radionavegacion/comparativa_vor_convencional_vs_doppler.html'
       },
       {
+        section: 'practica',
         category: 'radio',
         categoryName: 'Radionavegación y Antenas',
         tag: 'Atlas 2D / 3D',
@@ -392,6 +540,7 @@
         file: 'web/radionavegacion/visualizador_antenas_imagenes_y_arrays.html'
       },
       {
+        section: 'practica',
         category: 'radio',
         categoryName: 'Radionavegación y Antenas',
         tag: 'Lab + Friis',
@@ -400,10 +549,194 @@
         desc: 'Simulador de circuito equivalente TX/RX (adaptación conjugada), diagramas polares y cardioide, ecuación de Friis con polarización, arrays y plano de tierra.',
         meta: 'TX/RX · Friis · Polarización · Arrays · Tierra σ=∞',
         file: 'web/radionavegacion/orientacion_acoplamiento_antenas.html'
+      },
+
+      // =====================================================================
+      // SECCIÓN 2: TEMARIO COMPLETO DE TEORÍA (13 temas)
+      // =====================================================================
+      // --- BLOQUE I: AVIÓNICA (Temas 1–9) ---
+      {
+        section: 'teoria',
+        tema: 'Tema 1',
+        blockName: 'Bloque I · Aviónica (Temas 1–9) — Dra. Mª Ángeles Martín Prats',
+        category: 'arch',
+        categoryName: 'Arquitecturas Funcionales de Aviónica',
+        tag: 'Tema 1 · Teoría',
+        tagClass: 'tag--arch',
+        title: 'Tema 1: Introducción a los Sistemas de Aviónica y MEA',
+        desc: 'Balance energético del A330 (1,7 MW no propulsivos), transición MEA/IATA 2050, taxonomía IMA, cabinas Su-27/F-15C/Glass Cockpit y glosario interactivo.',
+        meta: 'MEA · IATA 2050 · IMA · Potencias · Glosario',
+        file: 'web/arquitecturas/tema_1_introduccion_avionica.html'
+      },
+      {
+        section: 'teoria',
+        tema: 'Tema 2',
+        blockName: 'Bloque I · Aviónica (Temas 1–9) — Dra. Mª Ángeles Martín Prats',
+        category: 'arch',
+        categoryName: 'Arquitecturas Funcionales de Aviónica',
+        tag: 'Tema 2 · Teoría',
+        tagClass: 'tag--arch',
+        title: 'Tema 2: Sensores de Aviónica, Acondicionamiento y Referencias',
+        desc: 'Metrología, Pitot-estática, FDU, giróscopos (Sagnac, RLG, FOG, MEMS), ejercicio ADXL311+ADC 9 bits, triple ADIRU, MMR y sensores del tren de aterrizaje.',
+        meta: 'Sagnac · RLG/FOG · ADXL311+ADC · ADIRU · MMR · NWS',
+        file: 'web/arquitecturas/tema_2_sensores_avionica.html'
+      },
+      {
+        section: 'teoria',
+        tema: 'Tema 3',
+        blockName: 'Bloque I · Aviónica (Temas 1–9) — Dra. Mª Ángeles Martín Prats',
+        category: 'arch',
+        categoryName: 'Arquitecturas Funcionales de Aviónica',
+        tag: 'Tema 3 · Teoría',
+        tagClass: 'tag--arch',
+        title: 'Tema 3: Sistemas Críticos (ADU, AHRS, AOA e IMU Brick Wall)',
+        desc: 'Buses ARINC 429 cruzados en ADU/AHRU (C-295), etiquetas ARINC 705, AoA Goodrich sobre RS-485 e IMU cuádruple Brick Wall para los 4 FCC.',
+        meta: 'ADU · AHRU · ARINC 705 · RS-485 AOA · IMU Brick Wall',
+        file: 'web/arquitecturas/tema_3_sensores_criticos_navegacion.html'
+      },
+      {
+        section: 'teoria',
+        tema: 'Tema 4',
+        blockName: 'Bloque I · Aviónica (Temas 1–9) — Dra. Mª Ángeles Martín Prats',
+        category: 'arch',
+        categoryName: 'Arquitecturas Funcionales de Aviónica',
+        tag: 'Tema 4 · Teoría',
+        tagClass: 'tag--arch',
+        title: 'Tema 4: Computadores de Control de Vuelo (FCS, FBW, AP/FD)',
+        desc: 'Leyes de pilotaje, SW multirrate 8X/4X/2X/X, Eurofighter, evolución Airbus A320–A380 (2H/2E), B777 PFCS, FMGS/Autoland, Modelo en V y AFCS helicópteros (EH101).',
+        meta: 'FBW · FCC · A380 EHA · B777 PFCS · Autoland · EH101',
+        file: 'web/arquitecturas/tema_4_computadores_control_vuelo.html'
+      },
+      {
+        section: 'teoria',
+        tema: 'Tema 5',
+        blockName: 'Bloque I · Aviónica (Temas 1–9) — Dra. Mª Ángeles Martín Prats',
+        category: 'arch',
+        categoryName: 'Arquitecturas Funcionales de Aviónica',
+        tag: 'Tema 5 · Teoría',
+        tagClass: 'tag--arch',
+        title: 'Tema 5: Equipos de Aviso y Grabación (FDR, CVR y VAD)',
+        desc: 'Cajas negras: evolución, CSMU blindada, comparativa FDR vs. CVR (3400 G, 1100 °C, 6100 m, ULB 37,5 kHz), encaminamiento FDAU y registrador VAD de 36 canales.',
+        meta: 'FDR · CVR · CSMU · ULB 37,5 kHz · VAD Wavelet',
+        file: 'web/arquitecturas/tema_5_equipos_aviso_grabacion.html'
+      },
+      {
+        section: 'teoria',
+        tema: 'Tema 6',
+        blockName: 'Bloque I · Aviónica (Temas 1–9) — Dra. Mª Ángeles Martín Prats',
+        category: 'arch',
+        categoryName: 'Arquitecturas Funcionales de Aviónica',
+        tag: 'Tema 6 · Teoría',
+        tagClass: 'tag--arch',
+        title: 'Tema 6: Control del Grupo Motor (FADEC, EJ200, DSP, APU ECB)',
+        desc: 'FADEC 3 (DO-254), lazo N1 Airbus, DECU/EMU del EJ200, lógica complementaria De Morgan + XOR, cuatrirrotor DSP TMS320F2812 y lógica EGT del APU PW980A (126/128/129).',
+        meta: 'FADEC 3 · EJ200 · Lógica Inversa · DSP · APU 126/128/129',
+        file: 'web/arquitecturas/tema_6_control_motor_sistemas.html'
+      },
+      {
+        section: 'teoria',
+        tema: 'Tema 7',
+        blockName: 'Bloque I · Aviónica (Temas 1–9) — Dra. Mª Ángeles Martín Prats',
+        category: 'arch',
+        categoryName: 'Arquitecturas Funcionales de Aviónica',
+        tag: 'Tema 7 · Teoría',
+        tagClass: 'tag--arch',
+        title: 'Tema 7: Buses de Aviónica (ARINC 429, 629, AFDX, 1553B, 3910)',
+        desc: 'Codificación BPRZ y palabra 32b (ARINC 429), CSMA/CA y doublets (ARINC 629), conmutación determinista (AFDX/VL/BAG), MIL-STD-1553B y canal óptico STANAG 3910.',
+        meta: 'ARINC 429 · ARINC 629 · AFDX · MIL-STD-1553B · STANAG 3910',
+        file: 'web/arquitecturas/tema_7_buses_avionica.html'
+      },
+      {
+        section: 'teoria',
+        tema: 'Tema 8',
+        blockName: 'Bloque I · Aviónica (Temas 1–9) — Dra. Mª Ángeles Martín Prats',
+        category: 'arch',
+        categoryName: 'Arquitecturas Funcionales de Aviónica',
+        tag: 'Tema 8 · Teoría',
+        tagClass: 'tag--arch',
+        title: 'Tema 8: Sistemas Eléctricos de Aeronave, MEA y Pilas de Combustible',
+        desc: 'Tensiones 115 VAC/230 VAC/270 VDC, Boeing 787, distribución C-295, APU/ECB, convertidor matricial, supercondensadores y teoría completa de pilas de combustible (Nernst).',
+        meta: 'B787 MEA · C-295 · EHA · Supercondensadores · Fuel Cells',
+        file: 'web/arquitecturas/tema_8_sistemas_electricos_aeronave.html'
+      },
+      {
+        section: 'teoria',
+        tema: 'Tema 9',
+        blockName: 'Bloque I · Aviónica (Temas 1–9) — Dra. Mª Ángeles Martín Prats',
+        category: 'arch',
+        categoryName: 'Arquitecturas Funcionales de Aviónica',
+        tag: 'Tema 9 · Teoría',
+        tagClass: 'tag--arch',
+        title: 'Tema 9: Comunicaciones en el Avión e Integración RF',
+        desc: 'Espectro CNI, voz VHF/HF, enlace de datos ACARS (OOOI), HFDL, VDL 2/3/4, SATCOM INMARSAT, transceptor V/UHF, REU, evolución 4 generaciones (F-22 JIAWG) y ATN.',
+        meta: 'VHF/HF · ACARS · VDL · SATCOM · F-22 JIAWG · ATN',
+        file: 'web/arquitecturas/tema_9_comunicaciones_avion.html'
+      },
+
+      // --- BLOQUE II: COMUNICACIONES Y AYUDAS A LA NAVEGACIÓN (Temas 0–3) ---
+      {
+        section: 'teoria',
+        tema: 'Tema 0',
+        blockName: 'Bloque II · Comunicaciones y Ayudas a la Navegación (Temas 0–3) — Prof. Francisco Colodro Ruiz',
+        category: 'radio',
+        categoryName: 'Radionavegación y Antenas',
+        tag: 'Tema 0 · Teoría',
+        tagClass: 'tag--radio',
+        title: 'Tema 0: Radiación Electromagnética y Campo Lejano',
+        desc: 'Fuentes dinámicas, ondas planas monocromáticas, representación fasorial, polarización lineal/elíptica/circular, campo lejano, Poynting, intensidad de radiación y ejercicios resueltos.',
+        meta: 'Ondas Planas · Polarización · Campo Lejano · Poynting',
+        file: 'web/radionavegacion/tema_0_radiacion_electromagnetica.html'
+      },
+      {
+        section: 'teoria',
+        tema: 'Tema 1',
+        blockName: 'Bloque II · Comunicaciones y Ayudas a la Navegación (Temas 0–3) — Prof. Francisco Colodro Ruiz',
+        category: 'radio',
+        categoryName: 'Radionavegación y Antenas',
+        tag: 'Tema 1 · Teoría',
+        tagClass: 'tag--radio',
+        title: 'Tema 1: Fundamentos de Antenas, ADF-NDB y Propagación',
+        desc: 'Modelo TX/RX adaptado, dipolo λ/2, ruido térmico, Friis, ecuación radar, cuadro magnético/cardioide ADF, parabólicas, arrays, imágenes, propagación (LOS/ionosfera) y 5 problemas resueltos.',
+        meta: 'TX/RX · Friis · ADF · Parabólicas · Propagación · 5 Problemas',
+        file: 'web/radionavegacion/tema_1_antenas_propagacion.html'
+      },
+      {
+        section: 'teoria',
+        tema: 'Tema 2',
+        blockName: 'Bloque II · Comunicaciones y Ayudas a la Navegación (Temas 0–3) — Prof. Francisco Colodro Ruiz',
+        category: 'radio',
+        categoryName: 'Radionavegación y Antenas',
+        tag: 'Tema 2 · Teoría',
+        tagClass: 'tag--radio',
+        title: 'Tema 2: Sistemas Radar (PSR, SSR, CW-FM, Doppler, ESA y ATC)',
+        desc: 'Bandas radar, ecuación radar, pulsos (integración, ambigüedad, resolución, MTI), SSR 1030/1090 MHz, radioaltímetro FM-CW, duplicador TR/ATR, PFN, ESA/AESA, AWACS y soporte ATC.',
+        meta: 'PSR · SSR · MTI · FM-CW · TR/ATR · AESA · ATC',
+        file: 'web/radionavegacion/tema_2_radar.html'
+      },
+      {
+        section: 'teoria',
+        tema: 'Tema 3',
+        blockName: 'Bloque II · Comunicaciones y Ayudas a la Navegación (Temas 0–3) — Prof. Francisco Colodro Ruiz',
+        category: 'radio',
+        categoryName: 'Radionavegación y Antenas',
+        tag: 'Tema 3 · Teoría',
+        tagClass: 'tag--radio',
+        title: 'Tema 3: Ayudas a la Navegación (VOR, DME, ILS y GNSS)',
+        desc: 'Tabla de frecuencias aeronáuticas, C-VOR vs. D-VOR (56 antenas), OBS/CDI, DME/TACAN (canales X/Y, 50 µs, colisiones), ILS completo (CSB+SBO) y GNSS (4 satélites, SBAS/GBAS, Galileo).',
+        meta: 'VOR/D-VOR · DME/TACAN · ILS CSB/SBO · GNSS/EGNOS',
+        file: 'web/radionavegacion/tema_3_ayudas_navegacion.html'
       }
     ];
 
+    let activeView = 'all'; // 'all' | 'practica' | 'teoria'
     let activeCategory = 'all';
+
+    function setView(view, btn) {
+      activeView = view;
+      document.querySelectorAll('.view-tab').forEach(b => b.classList.remove('is-active'));
+      if (btn) btn.classList.add('is-active');
+      renderCatalog();
+    }
 
     function setFilter(cat, btn) {
       activeCategory = cat;
@@ -412,18 +745,72 @@
       renderCatalog();
     }
 
+    function renderCard(item) {
+      return `
+        <a class="card" href="${encodeURI(item.file)}">
+          <div class="card-top">
+            <span class="tag ${item.tagClass}">${item.tag}</span>
+            <span class="arrow">→</span>
+          </div>
+          <h3>${item.title}</h3>
+          <p>${item.desc}</p>
+          <div class="card-meta">${item.meta}</div>
+        </a>
+      `;
+    }
+
+    function renderGroups(items, groupByKey) {
+      const groups = {};
+      items.forEach(p => {
+        const key = p[groupByKey] || p.categoryName;
+        if (!groups[key]) groups[key] = [];
+        groups[key].push(p);
+      });
+      return Object.entries(groups).map(([groupName, list]) => `
+        <section class="section-group">
+          <h3 class="group-title">
+            <span>${groupName}</span>
+            <span>${list.length} ${list.length === 1 ? 'módulo' : 'módulos'}</span>
+          </h3>
+          <div class="cards-grid">
+            ${list.map(renderCard).join('')}
+          </div>
+        </section>
+      `).join('');
+    }
+
+    function updateTabCounts(query) {
+      const matchQueryAndCat = (p) => {
+        const matchCat = activeCategory === 'all' || p.category === activeCategory;
+        const matchText = !query ||
+          p.title.toLowerCase().includes(query) ||
+          p.desc.toLowerCase().includes(query) ||
+          p.meta.toLowerCase().includes(query) ||
+          (p.tema && p.tema.toLowerCase().includes(query));
+        return matchCat && matchText;
+      };
+      const base = PAGES.filter(matchQueryAndCat);
+      document.getElementById('cnt-all').textContent = base.length;
+      document.getElementById('cnt-practica').textContent = base.filter(p => p.section === 'practica').length;
+      document.getElementById('cnt-teoria').textContent = base.filter(p => p.section === 'teoria').length;
+    }
+
     function renderCatalog() {
       const root = document.getElementById('catalog-root');
       const countEl = document.getElementById('total-count');
       const query = (document.getElementById('search-box').value || '').toLowerCase().trim();
 
+      updateTabCounts(query);
+
       const filtered = PAGES.filter(p => {
+        const matchView = activeView === 'all' || p.section === activeView;
         const matchCat = activeCategory === 'all' || p.category === activeCategory;
         const matchText = !query ||
           p.title.toLowerCase().includes(query) ||
           p.desc.toLowerCase().includes(query) ||
-          p.meta.toLowerCase().includes(query);
-        return matchCat && matchText;
+          p.meta.toLowerCase().includes(query) ||
+          (p.tema && p.tema.toLowerCase().includes(query));
+        return matchView && matchCat && matchText;
       });
 
       if (countEl) {
@@ -431,38 +818,52 @@
       }
 
       if (filtered.length === 0) {
-        root.innerHTML = `<div class="empty-state">No hay módulos que coincidan con «${query}».</div>`;
+        root.innerHTML = `<div class="empty-state">No hay módulos que coincidan con «${query}» en el filtro seleccionado.</div>`;
         return;
       }
 
-      // Group by categoryName preserving order
-      const groups = {};
-      filtered.forEach(p => {
-        if (!groups[p.categoryName]) groups[p.categoryName] = [];
-        groups[p.categoryName].push(p);
-      });
+      const practicaItems = filtered.filter(p => p.section === 'practica');
+      const teoriaItems = filtered.filter(p => p.section === 'teoria');
 
-      root.innerHTML = Object.entries(groups).map(([groupName, items]) => `
-        <section class="section-group">
-          <h2 class="group-title">
-            <span>${groupName}</span>
-            <span>${items.length} ${items.length === 1 ? 'módulo' : 'módulos'}</span>
-          </h2>
-          <div class="cards-grid">
-            ${items.map(item => `
-              <a class="card" href="${encodeURI(item.file)}">
-                <div class="card-top">
-                  <span class="tag ${item.tagClass}">${item.tag}</span>
-                  <span class="arrow">→</span>
+      let html = '';
+
+      if (practicaItems.length > 0) {
+        html += `
+          <div class="major-section">
+            <div class="major-header">
+              <div class="major-title-wrap">
+                <span class="major-icon">🛠️</span>
+                <div>
+                  <h2 class="major-title">Ejercicios, Simuladores y Conceptos Avanzados</h2>
+                  <p class="major-desc">Representaciones interactivas de problemas complejos, árboles de fallos, buses, simuladores físicos y el banco oficial de 59 preguntas de examen.</p>
                 </div>
-                <h2>${item.title}</h2>
-                <p>${item.desc}</p>
-                <div class="card-meta">${item.meta}</div>
-              </a>
-            `).join('')}
+              </div>
+              <span class="major-badge">${practicaItems.length} módulos interactivos</span>
+            </div>
+            ${renderGroups(practicaItems, 'categoryName')}
           </div>
-        </section>
-      `).join('');
+        `;
+      }
+
+      if (teoriaItems.length > 0) {
+        html += `
+          <div class="major-section">
+            <div class="major-header">
+              <div class="major-title-wrap">
+                <span class="major-icon">📚</span>
+                <div>
+                  <h2 class="major-title">Temario Completo de Teoría (Por Bloques y Temas)</h2>
+                  <p class="major-desc">Desarrollo teórico íntegro de los dos bloques de la asignatura: Bloque I de Aviónica (Temas 1–9) y Bloque II de Comunicaciones y Ayudas a la Navegación (Temas 0–3).</p>
+                </div>
+              </div>
+              <span class="major-badge">${teoriaItems.length} temas</span>
+            </div>
+            ${renderGroups(teoriaItems, 'blockName')}
+          </div>
+        `;
+      }
+
+      root.innerHTML = html;
     }
 
     renderCatalog();

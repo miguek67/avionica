@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tema 4: Computadores de Control de Vuelo (FCS, FBW, AP/FD y AFCS) — Teoría</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✈️</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b1116; --surface: #121b22; --surface-2: #17232c;
+      --border: #233340; --border-strong: #344c5e;
+      --text: #edf3f7; --text-muted: #93a7b5;
+      --accent: #58c4dc; --accent-soft: rgba(88, 196, 220, 0.14);
+      --amber: #e6b450; --amber-soft: rgba(230, 180, 80, 0.14);
+      --green: #68d391; --green-soft: rgba(104, 211, 145, 0.14);
+      --purple: #b794f4; --purple-soft: rgba(183, 148, 244, 0.14);
+      --red: #f56565; --red-soft: rgba(245, 101, 101, 0.14);
+      --font-head: 'Instrument Sans', system-ui, sans-serif;
+      --font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+    html[data-theme="light"] {
+      color-scheme: light;
+      --bg: #f6f8fa; --surface: #ffffff; --surface-2: #eef2f6;
+      --border: #d0d7de; --border-strong: #9fb0c0;
+      --text: #16202a; --text-muted: #52606d;
+      --accent: #0b7285; --accent-soft: rgba(11, 114, 133, 0.10);
+      --amber: #b26a00; --amber-soft: rgba(178, 106, 0, 0.10);
+      --green: #1b7f46; --green-soft: rgba(27, 127, 70, 0.10);
+      --purple: #6b46c1; --purple-soft: rgba(107, 70, 193, 0.10);
+      --red: #c53030; --red-soft: rgba(197, 48, 48, 0.10);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font-body); line-height: 1.65; -webkit-font-smoothing: antialiased; }
+    .topbar { position: sticky; top: 0; z-index: 40; background: var(--surface); border-bottom: 1px solid var(--border); }
+    .topbar-inner { max-width: 1220px; margin: 0 auto; padding: 0.75rem 1.25rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+    .back-link { font-family: var(--font-mono); font-size: 0.82rem; color: var(--accent); text-decoration: none; display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.35rem 0.65rem; border: 1px solid var(--border); border-radius: 0.45rem; background: var(--surface-2); }
+    .back-link:hover { border-color: var(--accent); }
+    .topbar-meta { display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap; }
+    .badge-block { font-family: var(--font-mono); font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.06em; padding: 0.25rem 0.6rem; border-radius: 999px; background: var(--green-soft); color: var(--green); border: 1px solid var(--border); }
+    .theme-btn { font-family: var(--font-mono); font-size: 0.78rem; background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 0.45rem; padding: 0.35rem 0.7rem; cursor: pointer; }
+    .theme-btn:hover { border-color: var(--accent); }
+    .layout { max-width: 1220px; margin: 0 auto; padding: 2rem 1.25rem 4rem; display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 2rem; align-items: start; }
+    .toc { position: sticky; top: 4.5rem; background: var(--surface); border: 1px solid var(--border); border-radius: 0.75rem; padding: 1rem; max-height: calc(100vh - 5.5rem); overflow-y: auto; }
+    .toc-title { font-family: var(--font-mono); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); margin: 0 0 0.75rem; padding-bottom: 0.5rem; border-bottom: 1px solid var(--border); }
+    .toc-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.25rem; }
+    .toc-link { display: block; text-decoration: none; color: var(--text-muted); font-size: 0.84rem; padding: 0.35rem 0.55rem; border-radius: 0.4rem; border-left: 2px solid transparent; transition: all 120ms ease; }
+    .toc-link:hover { color: var(--text); background: var(--surface-2); }
+    .toc-link.is-active { color: var(--accent); background: var(--accent-soft); border-left-color: var(--accent); font-weight: 600; }
+    main { max-width: 880px; min-width: 0; }
+    .hero { background: var(--surface); border: 1px solid var(--border); border-radius: 0.9rem; padding: 1.75rem; margin-bottom: 2rem; }
+    .eyebrow { font-family: var(--font-mono); font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--green); display: block; margin-bottom: 0.5rem; }
+    h1 { font-family: var(--font-head); font-size: clamp(1.65rem, 1.25rem + 1.6vw, 2.35rem); line-height: 1.18; margin: 0 0 0.75rem; letter-spacing: -0.02em; }
+    .hero-desc { color: var(--text-muted); margin: 0 0 1.15rem; font-size: 0.98rem; }
+    .meta-pills { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+    .pill { font-family: var(--font-mono); font-size: 0.74rem; padding: 0.25rem 0.6rem; border-radius: 0.4rem; background: var(--surface-2); border: 1px solid var(--border); color: var(--text-muted); }
+    section.topic-sec { background: var(--surface); border: 1px solid var(--border); border-radius: 0.85rem; padding: 1.5rem 1.6rem; margin-bottom: 1.5rem; scroll-margin-top: 4.8rem; }
+    h2 { font-family: var(--font-head); font-size: 1.38rem; margin: 0 0 0.9rem; padding-bottom: 0.55rem; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 0.6rem; }
+    .sec-num { font-family: var(--font-mono); font-size: 0.8rem; padding: 0.15rem 0.5rem; border-radius: 0.35rem; background: var(--accent-soft); color: var(--accent); }
+    h3 { font-family: var(--font-head); font-size: 1.08rem; margin: 1.25rem 0 0.5rem; }
+    p { margin: 0 0 0.85rem; }
+    ul, ol { margin: 0 0 0.95rem; padding-left: 1.3rem; }
+    li { margin-bottom: 0.35rem; }
+    code { font-family: var(--font-mono); font-size: 0.86em; background: var(--surface-2); padding: 0.1rem 0.38rem; border-radius: 0.3rem; border: 1px solid var(--border); }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 0.9rem; margin: 0.9rem 0; }
+    .mini-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 0.65rem; padding: 0.95rem 1rem; }
+    .mini-card h4 { margin: 0 0 0.4rem; font-family: var(--font-head); font-size: 0.96rem; color: var(--accent); }
+    .mini-card p:last-child, .mini-card ul:last-child { margin-bottom: 0; }
+    .table-wrap { overflow-x: auto; margin: 0.9rem 0 1rem; border: 1px solid var(--border); border-radius: 0.6rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; min-width: 540px; }
+    th, td { padding: 0.6rem 0.8rem; text-align: left; border-bottom: 1px solid var(--border); }
+    th { background: var(--surface-2); font-family: var(--font-mono); font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); }
+    tr:last-child td { border-bottom: none; }
+    .callout { border-radius: 0.65rem; padding: 0.95rem 1.1rem; margin: 1rem 0; border: 1px solid var(--border); }
+    .callout-title { font-family: var(--font-mono); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; margin-bottom: 0.4rem; display: block; }
+    .callout--key { background: var(--amber-soft); border-color: var(--amber); }
+    .callout--key .callout-title { color: var(--amber); }
+    .callout--link { background: var(--accent-soft); border-color: var(--accent); }
+    .callout--link .callout-title { color: var(--accent); }
+    .link-chips { display: flex; flex-wrap: wrap; gap: 0.55rem; margin-top: 0.5rem; }
+    .chip-link { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.4rem 0.75rem; border-radius: 0.45rem; background: var(--surface); border: 1px solid var(--border-strong); color: var(--text); text-decoration: none; font-size: 0.84rem; font-weight: 500; }
+    .chip-link:hover { border-color: var(--accent); color: var(--accent); }
+    .svg-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 0.65rem; padding: 0.9rem; margin: 1rem 0; overflow-x: auto; }
+    .svg-box svg { width: 100%; height: auto; display: block; min-width: 560px; }
+    .svg-caption { font-size: 0.8rem; color: var(--text-muted); margin-top: 0.5rem; font-family: var(--font-mono); }
+    .bottom-nav { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap; margin-top: 2rem; padding-top: 1.25rem; border-top: 1px solid var(--border); }
+    .nav-btn { text-decoration: none; color: var(--text); background: var(--surface); border: 1px solid var(--border); padding: 0.6rem 0.95rem; border-radius: 0.55rem; font-size: 0.88rem; font-weight: 500; }
+    .nav-btn:hover { border-color: var(--accent); color: var(--accent); }
+    @media (max-width: 960px) { .layout { grid-template-columns: 1fr; } .toc { position: static; max-height: none; } }
+    @media print { .topbar, .toc, .bottom-nav, .theme-btn { display: none !important; } .layout { display: block; padding: 0; } section.topic-sec { break-inside: avoid; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="back-link" href="../../index.html">← Volver al Portal</a>
+      <div class="topbar-meta">
+        <span class="badge-block">Bloque I · Aviónica · Tema 4</span>
+        <button class="theme-btn" id="theme-toggle" type="button" onclick="toggleTheme()">☀️ Modo claro</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="toc" aria-label="Índice del tema">
+      <h2 class="toc-title">Contenido del Tema 4</h2>
+      <ul class="toc-list">
+        <li><a class="toc-link" href="#sec-1">1. FBW, envolvente y leyes</a></li>
+        <li><a class="toc-link" href="#sec-2">2. FCCs: software y hardware</a></li>
+        <li><a class="toc-link" href="#sec-3">3. Eurofighter Typhoon FCS</a></li>
+        <li><a class="toc-link" href="#sec-4">4. Airbus (A320–A380) y B777 PFCS</a></li>
+        <li><a class="toc-link" href="#sec-5">5. AP/FD, FMGS y Autoland ILS</a></li>
+        <li><a class="toc-link" href="#sec-6">6. 6 GDL y Modelo en V</a></li>
+        <li><a class="toc-link" href="#sec-7">7. AFCS en helicópteros (EH101)</a></li>
+        <li><a class="toc-link" href="#sec-resumen">Resumen clave de examen</a></li>
+      </ul>
+    </aside>
+
+    <main>
+      <div class="hero">
+        <span class="eyebrow">Bloque I · Aviónica (Dra. Mª Ángeles Martín Prats)</span>
+        <h1>Tema 4: Computadores de Control de Vuelo (FCS, Fly-by-Wire, AP/FD y AFCS)</h1>
+        <p class="hero-desc">
+          Arquitectura de mando eléctrico <em>Fly-by-Wire</em>, envolvente de vuelo, degradación de leyes de pilotaje, diseño hardware/software multirrate de los FCC, comparativa Eurofighter vs. Airbus A320/A330/A380 y Boeing 777, Piloto Automático, FMGS, Autoland ILS, metodología en V y AFCS en helicópteros.
+        </p>
+        <div class="meta-pills">
+          <span class="pill">Fuente: Tema 4_ASN_red.pdf (68 diaps.)</span>
+          <span class="pill">4º GIA · ETSI Sevilla</span>
+          <span class="pill">Bibliografía: Pratt (2000), Moir &amp; Seabridge</span>
+        </div>
+      </div>
+
+      <div class="callout callout--link">
+        <span class="callout-title">Módulos interactivos y ejercicios relacionados</span>
+        <div class="link-chips">
+          <a class="chip-link" href="./analisis_esquema_fcs_fbw.html">🛫 Lámina Interactiva FCS / FBW (B777 y Eurofighter) →</a>
+          <a class="chip-link" href="./buses_arinc_629_y_afdx.html">🔌 Buses ARINC 629 y AFDX →</a>
+          <a class="chip-link" href="../fta/problemas_arbol_de_fallos_examen.html">🌳 Árboles de Fallos (4×FCC y ADIRU) →</a>
+        </div>
+      </div>
+
+      <section class="topic-sec" id="sec-1">
+        <h2><span class="sec-num">01</span> Pilotaje Fly-by-Wire (FBW), envolvente y leyes de control</h2>
+        <p>
+          En un sistema <strong>Fly-by-Wire</strong>, las órdenes del piloto (<em>sidesticks</em> o volantes) pasan por transductores de desplazamiento eléctrico hacia los <strong>FCCs</strong> (*Flight Control Computers*). El control de las señales es eléctrico/digital, mientras que la ejecución suele ser <strong>hidráulica</strong> (o electrohidrostática <code>EHA/EBHA</code> en diseños modernos como el A380). Al interceptar digitalmente el mando, los FCC implementan <strong>protecciones de la envolvente de vuelo</strong> y cualidades de manejo uniformes; en aviación comercial se mantiene además un <strong>respaldo mecánico</strong> (rueda de trim THS y pedales al timón).
+        </p>
+        <ul>
+          <li><strong>Envolvente de vuelo supersónica (0–50.000 ft, Mach 0–2,2, 100–800 KCAS):</strong> delimitada por 4 fronteras: <em>Stall Limit</em> (baja velocidad), <em>Performance Limit</em> (techo ~50.000 ft), <em>Temperature Limit</em> (calentamiento cinético ~Mach 2,0) y <em>Loading Limit</em> (carga estructural máxima a alta KCAS).</li>
+          <li><strong>Funciones del FCS:</strong> <em>Primarias</em> (cabeceo, alabeo, guiñada y sustentación/resistencia: flaps, slats, spoilers) y <em>Secundarias</em> (ACT: alivio de cargas LAF, amortiguamiento de guiñada/estructural, compensación automática y estabilidad artificial; hitos en 1986 con Jaguar FBW/EAP y demostradores ACT).</li>
+        </ul>
+
+        <div class="svg-box">
+          <svg viewBox="0 0 760 120" role="img" aria-label="Degradación de leyes de pilotaje Airbus">
+            <rect x="12" y="25" width="165" height="68" rx="6" fill="var(--green-soft)" stroke="var(--green)" stroke-width="1.5"/>
+            <text x="94" y="50" text-anchor="middle" fill="var(--green)" font-family="JetBrains Mono" font-size="12" font-weight="700">NORMAL LAW</text>
+            <text x="94" y="70" text-anchor="middle" fill="var(--text)" font-size="11">Todas las protecciones</text>
+
+            <path d="M177 59 L204 59" stroke="var(--text-muted)" stroke-width="2"/>
+            <rect x="206" y="25" width="165" height="68" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+            <text x="288" y="50" text-anchor="middle" fill="var(--accent)" font-family="JetBrains Mono" font-size="12" font-weight="700">ALTERNATE LAW</text>
+            <text x="288" y="70" text-anchor="middle" fill="var(--text)" font-size="11">Fallos dobles · Prot. reduc.</text>
+
+            <path d="M371 59 L398 59" stroke="var(--text-muted)" stroke-width="2"/>
+            <rect x="400" y="25" width="165" height="68" rx="6" fill="var(--amber-soft)" stroke="var(--amber)" stroke-width="1.5"/>
+            <text x="482" y="50" text-anchor="middle" fill="var(--amber)" font-family="JetBrains Mono" font-size="12" font-weight="700">DIRECT LAW</text>
+            <text x="482" y="70" text-anchor="middle" fill="var(--text)" font-size="11">Relación directa sin prot.</text>
+
+            <path d="M565 59 L592 59" stroke="var(--text-muted)" stroke-width="2"/>
+            <rect x="594" y="25" width="154" height="68" rx="6" fill="var(--red-soft)" stroke="var(--red)" stroke-width="1.5"/>
+            <text x="671" y="50" text-anchor="middle" fill="var(--red)" font-family="JetBrains Mono" font-size="11" font-weight="700">MECH. REVERSION</text>
+            <text x="671" y="70" text-anchor="middle" fill="var(--text)" font-size="11">THS + Pedales timón</text>
+          </svg>
+          <div class="svg-caption">Fig. 4.1 · Degradación progresiva de leyes básicas de pilotaje ante fallos múltiples (además de leyes especiales: tierra, despegue, flare).</div>
+        </div>
+      </section>
+
+      <section class="topic-sec" id="sec-2">
+        <h2><span class="sec-num">02</span> Ordenadores de Control de Vuelo (FCCs): Software y Hardware</h2>
+        <p>
+          Se distinguen <strong>FCCs Primarios</strong> (ejecutan todas las leyes: Normal, Alternativa y Directa; criticidad <strong>Nivel A</strong> según DO-178) y <strong>FCCs Secundarios</strong> (ley directa o respaldo). El software se clasifica en <strong>5 niveles de impacto (A–E)</strong>.
+        </p>
+        <div class="grid-2">
+          <div class="mini-card">
+            <h4>Software del FCC (3 tareas y 9 grupos)</h4>
+            <ul>
+              <li><strong>1. Arranque (<em>Startup</em>):</strong> inicialización y modo tierra/vuelo.</li>
+              <li><strong>2. Alta prioridad (<em>Foreground</em>):</strong> planificación <strong>multirrate</strong> por interrupción cíclica a frecuencias <code>8X</code>, <code>4X</code>, <code>2X</code> y <code>X</code> (los lazos rápidos a <code>8X</code>).</li>
+              <li><strong>3. Baja prioridad (<em>Background 1 y 2</em>):</strong> diagnósticos y mantenimiento en tiempo libre.</li>
+              <li><strong>9 grupos funcionales:</strong> ejecutivo, configuración, modos, redundancias, detección de fallos, leyes de control, E/S, mantenimiento y varios.</li>
+            </ul>
+          </div>
+          <div class="mini-card">
+            <h4>Hardware interno del FCC</h4>
+            <ul>
+              <li>Doble procesador <strong>CPU Control + CPU Monitor</strong> (arquitectura <em>Command/Monitor</em>).</li>
+              <li>Memorias <strong>RAM</strong>, <strong>ROM 1/2</strong> (PROM/UVEPROM) y controlador <strong>DMA</strong>.</li>
+              <li>Registros de desplazamiento de 32 bits para <strong>ARINC 429</strong> (TX/RX), E/S analógicas (A/D), E/S discretas, BITE y enlaces cruzados entre FCCs.</li>
+              <li><strong>Alimentación:</strong> barras CC independientes garantizando al menos <strong>2 FCCs activos</strong> tras avería eléctrica mayor.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="topic-sec" id="sec-3">
+        <h2><span class="sec-num">03</span> Estabilidad vs. Control y Caso Eurofighter Typhoon</h2>
+        <p>
+          Un avión comercial (<strong>Airbus A320</strong>) es aerodinámicamente <strong>estable</strong>: usa los FCC por seguridad y protección (7 computadores de 3 tipos duplicados). Un caza moderno (<strong>Eurofighter Typhoon</strong>) posee <strong>inestabilidad estática relajada</strong>: requiere leyes complejas y <strong>4 FCCs idénticos e intercambiables</strong> (cuádruplex) unidos por enlaces cruzados <strong>CCDL</strong> y 4 buses FCS.
+        </p>
+        <ul>
+          <li><strong>10 funciones del FCC del Eurofighter:</strong> (1) cálculo de FCL, (2) BIT, (3) datos de aire, (4) palanca de gases, (5) AP y autothrottle, (6) <em>Bus Controller</em> para ADTs, SSICA, IMU y DECUs, (7) <em>Remote Terminal</em> para buses Aviónica y UCS, (8) preacondicionamiento eléctrico para SSICA/ADTs, (9) gestión de redundancias y (10) mantenimiento.</li>
+          <li><strong>Sensores de morro:</strong> 4 transductores de presión (a, b, c, d) + 1 de temperatura (e) alimentan a los 4 FCCs junto a la IMU.</li>
+          <li><strong>Buses y actuadores:</strong> Fibra óptica para FTI y actuadores; buses dúplex Aviónica, Cockpit (MHDD, HUD, DWP, CIU) y UCS. <strong>Actuadores Cuádruplex (Q):</strong> flaperones int./ext., canards, timón y slats; <strong>Dúplex (D):</strong> aerofreno (2/4), rueda de morro NWS (1/3) y tomas de aire variables (1/3 izq., 2/4 der.).</li>
+        </ul>
+      </section>
+
+      <section class="topic-sec" id="sec-4">
+        <h2><span class="sec-num">04</span> Evolución Airbus (A320 → A380) y Boeing 777 PFCS</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Aeronave</th><th>Computadores Primarios / Secundarios</th><th>Otros computadores</th><th>Actuación y respaldo</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Airbus A320</strong></td>
+                <td><code>2×ELAC</code> (Elev/Ail, COM/MON) + <code>3×SEC</code> (Spoiler/Elev, COM/MON)</td>
+                <td><code>2×FAC</code> (Yaw/Trim/Envelope/Windshear), 2×AP, 2×FMGC</td>
+                <td><strong>3H</strong> (Green, Yellow, Blue) + respaldo mecánico THS/timón</td>
+              </tr>
+              <tr>
+                <td><strong>Airbus A330 / A340</strong></td>
+                <td><code>3×FCPC</code> (Primary, COM/MON) + <code>2×FCSC</code> (Secondary, COM/MON)</td>
+                <td><code>2×FCDC</code> (Concentradores), <code>2×SFCC</code> (Slat/Flap), FMGC</td>
+                <td><strong>3H</strong> (G, Y, B) + respaldo mecánico THS/timón</td>
+              </tr>
+              <tr>
+                <td><strong>Airbus A380</strong></td>
+                <td><code>3×PRIM</code> (FC G&amp;C, COM/MON) + <code>3×SEC</code> (COM/MON)</td>
+                <td><code>2×FCDC</code>, <code>2×SFCC</code>, <code>3×FMC</code></td>
+                <td><strong>2H/2E</strong> (G, Y + redes eléctricas E1, E2 y E3 RAT)</td>
+              </tr>
+              <tr>
+                <td><strong>Boeing 777 PFCS</strong></td>
+                <td><code>3×PFC</code> (L, C, R; cada uno con <strong>3 carriles disimilares</strong>: Command, Standby, Monitor)</td>
+                <td><code>4×ACE</code> (L1, L2, C, R: frontera Digital/Analógica), 3×AFDC, AIMS, ADIRU, SAHRU</td>
+                <td><strong>3+3 buses ARINC 629</strong> (FC + Systems) + respaldo mecánico cableado</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          <strong>Distribución de actuadores 2H/2E del Airbus A380:</strong> 16 spoilers (6 H + 2 EBHA por ala); 6 alerones (ext. 2×H; medio/int. H + EHA); 4 elevadores (H + EHA c/u); timón de 2 paneles (<strong>4×EBHA</strong>); THS (2×H + 1×Motor eléctrico); slats/flaps (H + Motor eléctrico).
+        </p>
+      </section>
+
+      <section class="topic-sec" id="sec-5">
+        <h2><span class="sec-num">05</span> Piloto Automático (AP/FD), FMGS y Autoland ILS</h2>
+        <div class="svg-box">
+          <svg viewBox="0 0 760 155" role="img" aria-label="Jerarquía de 4 bucles FG&C">
+            <rect x="20" y="15" width="720" height="30" rx="5" fill="var(--purple-soft)" stroke="var(--purple)" stroke-width="1.2"/>
+            <text x="35" y="34" fill="var(--purple)" font-family="JetBrains Mono" font-size="11" font-weight="700">BUCLE A · MANAGED (&gt;60 s)</text>
+            <text x="290" y="34" fill="var(--text)" font-size="12">MCDU → FMS / FM (misión, LNAV/VNAV, optimización)</text>
+
+            <rect x="20" y="51" width="720" height="30" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.2"/>
+            <text x="35" y="70" fill="var(--accent)" font-family="JetBrains Mono" font-size="11" font-weight="700">BUCLE B · AUTOMATIC (5–60 s)</text>
+            <text x="290" y="70" fill="var(--text)" font-size="12">FCU → AFDS / FG (Piloto Automático AP, Director FD, A/THR)</text>
+
+            <rect x="20" y="87" width="720" height="30" rx="5" fill="var(--green-soft)" stroke="var(--green)" stroke-width="1.2"/>
+            <text x="35" y="106" fill="var(--green)" font-family="JetBrains Mono" font-size="11" font-weight="700">BUCLE C · MANUAL (1–5 s)</text>
+            <text x="290" y="106" fill="var(--text)" font-size="12">Sidestick / Pedales → FBW / FC + amortiguadores (actitud y tasas)</text>
+
+            <rect x="20" y="123" width="720" height="24" rx="5" fill="var(--red-soft)" stroke="var(--red)" stroke-width="1.2"/>
+            <text x="35" y="139" fill="var(--red)" font-family="JetBrains Mono" font-size="11" font-weight="700">BUCLE D · BACK-UP</text>
+            <text x="290" y="139" fill="var(--text)" font-size="11">Respaldo ante fallos múltiples</text>
+          </svg>
+          <div class="svg-caption">Fig. 4.2 · Jerarquía de los 4 bucles temporales de guía y control de vuelo (FG&amp;C) en transporte civil moderno.</div>
+        </div>
+
+        <ul>
+          <li><strong>AP acoplado vs. no acoplado:</strong> acoplado comanda los servos (alerones, profundidad, dirección); desacoplado en modo <strong>FD</strong> guía al piloto mediante las barras de mando en el <strong>EADI/PFD</strong>. En el A320 el <strong>FMGS</strong> (<code>2×FMGC</code>) combina parte FM + FG, anunciando estados en las 5 columnas del <strong>FMA</strong> y recibiendo etiquetas ARINC 429 (Lateral, Vertical, Speed) cada <strong>100 ms</strong>.</li>
+          <li><strong>Modos del A320:</strong> Laterales (<code>RWY</code>, <code>NAV</code>, <code>HDG</code>, <code>TRK</code>, <code>LOC*</code>, <code>LOC</code>, <code>ROLL OUT</code>, <code>LAND</code>); Verticales (<code>SRS</code>, <code>CLB</code>, <code>DES</code>, <code>OP CLB/DES</code>, <code>V/S</code>, <code>FPA</code>, <code>ALT*</code>, <code>ALT</code>, <code>G/S*</code>, <code>G/S</code>, <code>FLARE</code>).</li>
+          <li><strong>Secuencia Autoland ILS típica:</strong> <code>ARM LOC/APPR</code> (+ 2º AP) → <code>LOC*</code> → <code>LOC</code> → <code>G/S*</code> → <code>G/S</code> → <strong>400 ft RA: <code>LAND</code></strong> → <strong>50/40 ft RA: <code>FLARE</code></strong> → <strong>30 ft RA: <code>ALIGN</code></strong> → <strong>10 ft RA: aviso <code>"RETARD"</code></strong> → <code>TOUCHDOWN / ROLL OUT / REVERSE</code>.</li>
+        </ul>
+      </section>
+
+      <section class="topic-sec" id="sec-6">
+        <h2><span class="sec-num">06</span> Dinámica 6 GDL y Metodología de Diseño en Modelo en V</h2>
+        <p>
+          El modelo de 6 grados de libertad (origen en CoG) define velocidades traslacionales $(U_0+u, V_0+v, W_0+w)$ según $(X,Y,Z)$ y momentos $(L, M, N)$ con tasas $(P_0+p, Q_0+q, R_0+r)$, comandados por canard ($\eta$), timón ($\zeta$) y flaperones ($\delta_{ib}, \delta_{ob}$).
+        </p>
+        <p>
+          El desarrollo industrial sigue un <strong>Modelo en V doble</strong>: una <em>Mini-V</em> de leyes de control (<code>A/C Def → FCL Def → Coding → FCL Sim → A/C Sim</code>) embebida dentro de la V completa del FCS (definición aeronave/sistema/equipo/componente → codificación/fabricación → verificación y validación en cascada), validando la FCL en <strong>4 bucles iterativos</strong>: (1) análisis y síntesis → (2) simulador de vuelo → (3) banco real <strong>Iron Bird</strong> → (4) ensayos en vuelo → <strong>Certificación</strong>.
+        </p>
+      </section>
+
+      <section class="topic-sec" id="sec-7">
+        <h2><span class="sec-num">07</span> Sistema Automático de Control de Vuelo en Helicópteros (EH101)</h2>
+        <p>
+          Los helicópteros operan en 4 ejes: <strong>P / R / Y / C</strong> (<em>Pitch, Roll, Yaw, Collective</em>). En la interfaz mecánica del AFCS coexisten dos familias de actuadores antes del mezclador secundario/primario y los servomandos de potencia:
+        </p>
+        <ul>
+          <li><strong>Actuadores en serie:</strong> alta dinámica y recorrido/autoridad limitada (estabilización de lazo interno, <em>inner loop</em>); actúan sin mover los mandos del piloto.</li>
+          <li><strong>Actuadores en paralelo:</strong> baja dinámica y largo plazo (<em>trim</em>); sí mueven las palancas del piloto.</li>
+          <li><strong>Configuración dúplex EH101:</strong> <code>FCC #1</code> y <code>FCC #2</code> enlazados por bus inter-FCC junto a <code>DSU</code> y panel piloto. Cada FCC controla un carril completo de actuadores serie en los 4 ejes (Lane 1 y Lane 2), mientras que los actuadores paralelos se reparten (<strong>P/R en FCC #1</strong> y <strong>Y/C en FCC #2</strong>) con reversión cruzada ante fallo.</li>
+        </ul>
+      </section>
+
+      <section class="topic-sec" id="sec-resumen">
+        <h2><span class="sec-num">✓</span> Resumen rápido y puntos clave de examen</h2>
+        <ul>
+          <li>Degradación FBW: <strong>Normal → Alternate → Direct → Mechanical Reversion</strong> (THS + timón).</li>
+          <li><strong>Eurofighter</strong> (inestable, 4×FCC idénticos + CCDL + actuadores Q/D) vs. <strong>A320</strong> (estable, 2×ELAC + 3×SEC + 2×FAC, 3H) vs. <strong>A380</strong> (3×PRIM + 3×SEC, <strong>2H/2E</strong> con EHA/EBHA) vs. <strong>B777</strong> (3×PFC con 3 carriles disimilares + 4×ACE + ARINC 629).</li>
+          <li>Software FCC: tareas <em>Foreground</em> multirrate (<code>8X/4X/2X/X</code>), arquitectura HW <em>Command/Monitor</em> y criticidad <strong>Nivel A</strong>.</li>
+          <li>Secuencia Autoland Airbus: <code>LAND (400 ft) → FLARE (50 ft) → ALIGN (30 ft) → "RETARD" (10 ft)</code>.</li>
+        </ul>
+      </section>
+
+      <nav class="bottom-nav" aria-label="Navegación entre temas">
+        <a class="nav-btn" href="./tema_3_sensores_criticos_navegacion.html">← Tema 3: Sensores Críticos</a>
+        <a class="nav-btn" href="./tema_5_equipos_aviso_grabacion.html">Tema 5: Cajas Negras (FDR/CVR) →</a>
+      </nav>
+    </main>
+  </div>
+
+  <script>
+    function applyTheme(t){document.documentElement.setAttribute('data-theme',t);const b=document.getElementById('theme-toggle');if(b)b.textContent=t==='light'?'🌙 Modo oscuro':'☀️ Modo claro';try{localStorage.setItem('avionica_theme',t);}catch(_){}}
+    function toggleTheme(){applyTheme(document.documentElement.getAttribute('data-theme')==='light'?'dark':'light');}
+    (function(){try{const s=localStorage.getItem('avionica_theme');if(s==='light'||s==='dark')applyTheme(s);}catch(_){}})();
+    function initScrollSpy(){const ls=Array.from(document.querySelectorAll('.toc-link')),ss=ls.map(a=>document.querySelector(a.getAttribute('href'))).filter(Boolean);if(!ss.length)return;const o=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting)ls.forEach(l=>l.classList.toggle('is-active',l.getAttribute('href')==='#'+e.target.id));});},{rootMargin:'-20% 0px -65% 0px'});ss.forEach(s=>o.observe(s));}
+    function renderMathSafe(){if(typeof renderMathInElement==='function')renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});}
+    document.addEventListener('DOMContentLoaded',()=>{initScrollSpy();renderMathSafe();});
+    window.addEventListener('load',renderMathSafe);
+  </script>
+</body>
+</html>

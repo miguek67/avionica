@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tema 6: Instrumentos de Control del Grupo Motor y Sistemas (FADEC, EJ200, DSP, APU ECB) — Teoría</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✈️</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b1116; --surface: #121b22; --surface-2: #17232c;
+      --border: #233340; --border-strong: #344c5e;
+      --text: #edf3f7; --text-muted: #93a7b5;
+      --accent: #58c4dc; --accent-soft: rgba(88, 196, 220, 0.14);
+      --amber: #e6b450; --amber-soft: rgba(230, 180, 80, 0.14);
+      --green: #68d391; --green-soft: rgba(104, 211, 145, 0.14);
+      --purple: #b794f4; --purple-soft: rgba(183, 148, 244, 0.14);
+      --red: #f56565; --red-soft: rgba(245, 101, 101, 0.14);
+      --font-head: 'Instrument Sans', system-ui, sans-serif;
+      --font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+    html[data-theme="light"] {
+      color-scheme: light;
+      --bg: #f6f8fa; --surface: #ffffff; --surface-2: #eef2f6;
+      --border: #d0d7de; --border-strong: #9fb0c0;
+      --text: #16202a; --text-muted: #52606d;
+      --accent: #0b7285; --accent-soft: rgba(11, 114, 133, 0.10);
+      --amber: #b26a00; --amber-soft: rgba(178, 106, 0, 0.10);
+      --green: #1b7f46; --green-soft: rgba(27, 127, 70, 0.10);
+      --purple: #6b46c1; --purple-soft: rgba(107, 70, 193, 0.10);
+      --red: #c53030; --red-soft: rgba(197, 48, 48, 0.10);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font-body); line-height: 1.65; -webkit-font-smoothing: antialiased; }
+    .topbar { position: sticky; top: 0; z-index: 40; background: var(--surface); border-bottom: 1px solid var(--border); }
+    .topbar-inner { max-width: 1220px; margin: 0 auto; padding: 0.75rem 1.25rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+    .back-link { font-family: var(--font-mono); font-size: 0.82rem; color: var(--accent); text-decoration: none; display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.35rem 0.65rem; border: 1px solid var(--border); border-radius: 0.45rem; background: var(--surface-2); }
+    .back-link:hover { border-color: var(--accent); }
+    .topbar-meta { display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap; }
+    .badge-block { font-family: var(--font-mono); font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.06em; padding: 0.25rem 0.6rem; border-radius: 999px; background: var(--green-soft); color: var(--green); border: 1px solid var(--border); }
+    .theme-btn { font-family: var(--font-mono); font-size: 0.78rem; background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 0.45rem; padding: 0.35rem 0.7rem; cursor: pointer; }
+    .theme-btn:hover { border-color: var(--accent); }
+    .layout { max-width: 1220px; margin: 0 auto; padding: 2rem 1.25rem 4rem; display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 2rem; align-items: start; }
+    .toc { position: sticky; top: 4.5rem; background: var(--surface); border: 1px solid var(--border); border-radius: 0.75rem; padding: 1rem; max-height: calc(100vh - 5.5rem); overflow-y: auto; }
+    .toc-title { font-family: var(--font-mono); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); margin: 0 0 0.75rem; padding-bottom: 0.5rem; border-bottom: 1px solid var(--border); }
+    .toc-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.25rem; }
+    .toc-link { display: block; text-decoration: none; color: var(--text-muted); font-size: 0.84rem; padding: 0.35rem 0.55rem; border-radius: 0.4rem; border-left: 2px solid transparent; transition: all 120ms ease; }
+    .toc-link:hover { color: var(--text); background: var(--surface-2); }
+    .toc-link.is-active { color: var(--accent); background: var(--accent-soft); border-left-color: var(--accent); font-weight: 600; }
+    main { max-width: 880px; min-width: 0; }
+    .hero { background: var(--surface); border: 1px solid var(--border); border-radius: 0.9rem; padding: 1.75rem; margin-bottom: 2rem; }
+    .eyebrow { font-family: var(--font-mono); font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--green); display: block; margin-bottom: 0.5rem; }
+    h1 { font-family: var(--font-head); font-size: clamp(1.65rem, 1.25rem + 1.6vw, 2.35rem); line-height: 1.18; margin: 0 0 0.75rem; letter-spacing: -0.02em; }
+    .hero-desc { color: var(--text-muted); margin: 0 0 1.15rem; font-size: 0.98rem; }
+    .meta-pills { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+    .pill { font-family: var(--font-mono); font-size: 0.74rem; padding: 0.25rem 0.6rem; border-radius: 0.4rem; background: var(--surface-2); border: 1px solid var(--border); color: var(--text-muted); }
+    section.topic-sec { background: var(--surface); border: 1px solid var(--border); border-radius: 0.85rem; padding: 1.5rem 1.6rem; margin-bottom: 1.5rem; scroll-margin-top: 4.8rem; }
+    h2 { font-family: var(--font-head); font-size: 1.38rem; margin: 0 0 0.9rem; padding-bottom: 0.55rem; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 0.6rem; }
+    .sec-num { font-family: var(--font-mono); font-size: 0.8rem; padding: 0.15rem 0.5rem; border-radius: 0.35rem; background: var(--accent-soft); color: var(--accent); }
+    h3 { font-family: var(--font-head); font-size: 1.08rem; margin: 1.25rem 0 0.5rem; }
+    p { margin: 0 0 0.85rem; }
+    ul, ol { margin: 0 0 0.95rem; padding-left: 1.3rem; }
+    li { margin-bottom: 0.35rem; }
+    code { font-family: var(--font-mono); font-size: 0.86em; background: var(--surface-2); padding: 0.1rem 0.38rem; border-radius: 0.3rem; border: 1px solid var(--border); }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 0.9rem; margin: 0.9rem 0; }
+    .mini-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 0.65rem; padding: 0.95rem 1rem; }
+    .mini-card h4 { margin: 0 0 0.4rem; font-family: var(--font-head); font-size: 0.96rem; color: var(--accent); }
+    .mini-card p:last-child, .mini-card ul:last-child { margin-bottom: 0; }
+    .table-wrap { overflow-x: auto; margin: 0.9rem 0 1rem; border: 1px solid var(--border); border-radius: 0.6rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; min-width: 520px; }
+    th, td { padding: 0.6rem 0.8rem; text-align: left; border-bottom: 1px solid var(--border); }
+    th { background: var(--surface-2); font-family: var(--font-mono); font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); }
+    tr:last-child td { border-bottom: none; }
+    .callout { border-radius: 0.65rem; padding: 0.95rem 1.1rem; margin: 1rem 0; border: 1px solid var(--border); }
+    .callout-title { font-family: var(--font-mono); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; margin-bottom: 0.4rem; display: block; }
+    .callout--key { background: var(--amber-soft); border-color: var(--amber); }
+    .callout--key .callout-title { color: var(--amber); }
+    .callout--link { background: var(--accent-soft); border-color: var(--accent); }
+    .callout--link .callout-title { color: var(--accent); }
+    .link-chips { display: flex; flex-wrap: wrap; gap: 0.55rem; margin-top: 0.5rem; }
+    .chip-link { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.4rem 0.75rem; border-radius: 0.45rem; background: var(--surface); border: 1px solid var(--border-strong); color: var(--text); text-decoration: none; font-size: 0.84rem; font-weight: 500; }
+    .chip-link:hover { border-color: var(--accent); color: var(--accent); }
+    .svg-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 0.65rem; padding: 0.9rem; margin: 1rem 0; overflow-x: auto; }
+    .svg-box svg { width: 100%; height: auto; display: block; min-width: 560px; }
+    .svg-caption { font-size: 0.8rem; color: var(--text-muted); margin-top: 0.5rem; font-family: var(--font-mono); }
+    .bottom-nav { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap; margin-top: 2rem; padding-top: 1.25rem; border-top: 1px solid var(--border); }
+    .nav-btn { text-decoration: none; color: var(--text); background: var(--surface); border: 1px solid var(--border); padding: 0.6rem 0.95rem; border-radius: 0.55rem; font-size: 0.88rem; font-weight: 500; }
+    .nav-btn:hover { border-color: var(--accent); color: var(--accent); }
+    @media (max-width: 960px) { .layout { grid-template-columns: 1fr; } .toc { position: static; max-height: none; } }
+    @media print { .topbar, .toc, .bottom-nav, .theme-btn { display: none !important; } .layout { display: block; padding: 0; } section.topic-sec { break-inside: avoid; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="back-link" href="../../index.html">← Volver al Portal</a>
+      <div class="topbar-meta">
+        <span class="badge-block">Bloque I · Aviónica · Tema 6</span>
+        <button class="theme-btn" id="theme-toggle" type="button" onclick="toggleTheme()">☀️ Modo claro</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="toc" aria-label="Índice del tema">
+      <h2 class="toc-title">Contenido del Tema 6</h2>
+      <ul class="toc-list">
+        <li><a class="toc-link" href="#sec-1">1. Historia, clasificación y FADEC 3</a></li>
+        <li><a class="toc-link" href="#sec-2">2. FADEC Airbus y lazo N1</a></li>
+        <li><a class="toc-link" href="#sec-3">3. Eurofighter EJ200: DECU y EMU</a></li>
+        <li><a class="toc-link" href="#sec-4">4. Fail-Safe y lógica inversa</a></li>
+        <li><a class="toc-link" href="#sec-5">5. Control digital con DSP</a></li>
+        <li><a class="toc-link" href="#sec-6">6. APU PW980A (ECB A380)</a></li>
+        <li><a class="toc-link" href="#sec-resumen">Resumen clave de examen</a></li>
+      </ul>
+    </aside>
+
+    <main>
+      <div class="hero">
+        <span class="eyebrow">Bloque I · Aviónica (Dra. Mª Ángeles Martín Prats)</span>
+        <h1>Tema 6: Instrumentos de Control del Grupo Motor y Sistemas (FADEC, EJ200, DSP y APU ECB)</h1>
+        <p class="hero-desc">
+          Regulación digital de motores aeronáuticos desde los primeros limitadores hasta el FADEC 3 (DO-254/FPGA), lazo de empuje N1 en Airbus, DECU/EMU del Eurofighter EJ200, lógica complementaria contra fallos de modo común, control por DSP TMS320F2812 y detección de fallos EGT en la ECB del APU PW980A (Airbus A380).
+        </p>
+        <div class="meta-pills">
+          <span class="pill">Fuente: Tema 6 _ASN_motor.pdf (36 diaps.)</span>
+          <span class="pill">4º GIA · ETSI Sevilla</span>
+          <span class="pill">Casos: A318/A380/A400M, EJ200, PW980A</span>
+        </div>
+      </div>
+
+      <div class="callout callout--link">
+        <span class="callout-title">Módulos interactivos y ejercicios relacionados</span>
+        <div class="link-chips">
+          <a class="chip-link" href="../fta/problemas_arbol_de_fallos_examen.html">🌳 Árbol de Fallos: APU ECB y Redundancia →</a>
+          <a class="chip-link" href="./analisis_esquema_fcs_fbw.html">🛫 Red de buses DECU/EMU en Eurofighter →</a>
+        </div>
+      </div>
+
+      <section class="topic-sec" id="sec-1">
+        <h2><span class="sec-num">01</span> Evolución histórica, clasificación y FADEC 3</h2>
+        <ul>
+          <li><strong>Hitos:</strong> <strong>1948</strong> primer intento de regulador electrónico → <strong>1951</strong> limitador de EGT en el <em>Armstrong Siddeley Double Mamba</em> → <strong>1976</strong> primer <strong>FADEC dúplex</strong> en vuelo (50 h en el <strong>Concorde</strong>) → principios <strong>80</strong> FADEC monocanal → <strong>1984</strong> primer <strong>FADEC dúplex comercial</strong> (Boeing 757, motores PW2037).</li>
+          <li><strong>Tres grandes conjuntos:</strong> (1) <strong>Regulador digital</strong> (<code>DECU</code>, <code>ECU</code>, <code>DEC</code>, <code>DEEC</code> o <code>FADEC</code>); (2) <strong>Interfase del regulador (<code>EIU</code>)</strong> entre avión y motor; (3) <strong>Unidades periféricas</strong> (sensores, inversor de empuje, refrigeración).</li>
+          <li><strong>Clasificación:</strong> <em>Supervisión</em> (ajusta un control hidromecánico base) vs. <em>Mando total (Full Authority / FADEC)</em> monocanal o bicanal/dúplex; y arquitecturas <em>centralizadas</em> frente a <em>descentralizadas</em> (sensores/actuadores inteligentes).</li>
+          <li><strong>5 Funciones esenciales:</strong> control de temperatura en turbina, presión salida compresor HP ($P_{S3}$), EGT de turbina HP, flujo de combustible en aceleración/desaceleración (evitar <em>surge</em> y apagado de llama) y geometría variable (<code>VSV/VIGV</code>). <strong>4 Secundarias:</strong> ralentí constante, arranque automático, empuje constante en ascenso y envío de datos a ECAM/EICAS.</li>
+          <li><strong>FADEC 3 (Airbus A400M y A380):</strong> toda la lógica digital implementada en <strong>FPGA</strong> bajo certificación hardware <strong>DO-254</strong>, encapsulado <strong>BGA</strong>, procesadores <strong>RISC</strong> y montaje superficial <strong>SMT a doble cara</strong> con conectores de alta densidad.</li>
+        </ul>
+      </section>
+
+      <section class="topic-sec" id="sec-2">
+        <h2><span class="sec-num">02</span> Arquitectura FADEC Airbus y Lazo de Control de Empuje N1</h2>
+        <p>
+          En la arquitectura comercial (ej. <strong>Airbus A318/A320</strong>), el FADEC (ECU) se alimenta desde el avión (<code>28 VDC</code> + <code>115 VAC 400 Hz</code>) y cuenta con un <strong>alternador dedicado</strong> acoplado al motor para autonomía energética total en vuelo.
+        </p>
+        <ul>
+          <li><strong>Entradas e interfaces:</strong> <code>ADIRS</code>, ángulo de palanca de gases (<code>TLA</code>), <code>Identification Plug</code> (empuje/variante), sensores del motor (<code>P0, T12, PS12, N1, N2, T25, PS3, T3, TCASE, T49.5/EGT</code>, más monitorización <code>TOIL, Fuel Flow</code>) y, vía <code>EIU</code>, paneles de cabina (<code>ENG MASTER</code>, <code>ENG START</code>), <code>LGCIU</code>, <code>SFCC</code> y <code>ZONE CONT</code>.</li>
+          <li><strong>Actuación vía HMU y periféricos:</strong> válvulas <code>HPSOV</code>, <code>FMV</code>, <code>VBV</code>, <code>VSV</code>, <code>TBV</code>, control activo de holgura <code>LPTACC/HPTACC</code>, ignición, <code>FRV</code>, inversor de empuje y pantallas <strong>ECAM</strong> (<code>E/WD</code> y <code>SD</code>).</li>
+        </ul>
+
+        <div class="svg-box">
+          <svg viewBox="0 0 760 155" role="img" aria-label="Lazo cerrado de control N1 en FADEC">
+            <rect x="15" y="18" width="120" height="44" rx="5" fill="var(--surface)" stroke="var(--amber)" stroke-width="1.5"/>
+            <text x="75" y="38" text-anchor="middle" fill="var(--amber)" font-family="JetBrains Mono" font-size="11" font-weight="700">TLA (Palanca)</text>
+            <text x="75" y="54" text-anchor="middle" fill="var(--text-muted)" font-size="10">→ N1 TLA &amp; N1 LIMIT</text>
+
+            <rect x="15" y="88" width="120" height="44" rx="5" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.5"/>
+            <text x="75" y="108" text-anchor="middle" fill="var(--accent)" font-family="JetBrains Mono" font-size="11" font-weight="700">FMGS → EIU</text>
+            <text x="75" y="124" text-anchor="middle" fill="var(--text-muted)" font-size="10">N1 TARGET (A/THR)</text>
+
+            <rect x="175" y="42" width="155" height="68" rx="6" fill="var(--surface)" stroke="var(--purple)" stroke-width="1.5"/>
+            <text x="252" y="66" text-anchor="middle" fill="var(--purple)" font-family="JetBrains Mono" font-size="11" font-weight="700">N1 LIMITATION</text>
+            <text x="252" y="85" text-anchor="middle" fill="var(--text)" font-size="10">min(TARGET, TLA, LIMIT)</text>
+            <text x="252" y="100" text-anchor="middle" fill="var(--text-muted)" font-size="10">→ N1 COMMAND</text>
+
+            <rect x="365" y="42" width="125" height="68" rx="6" fill="var(--surface)" stroke="var(--green)" stroke-width="1.5"/>
+            <text x="427" y="66" text-anchor="middle" fill="var(--green)" font-family="JetBrains Mono" font-size="11" font-weight="700">A/THR ON/OFF</text>
+            <text x="427" y="86" text-anchor="middle" fill="var(--text)" font-size="10">Selector Ref. N1</text>
+            <text x="427" y="100" text-anchor="middle" fill="var(--text-muted)" font-size="10">− ACTUAL N1</text>
+
+            <rect x="525" y="42" width="125" height="68" rx="6" fill="var(--amber-soft)" stroke="var(--amber)" stroke-width="1.5"/>
+            <text x="587" y="68" text-anchor="middle" fill="var(--amber)" font-family="JetBrains Mono" font-size="11" font-weight="700">FUEL FLOW</text>
+            <text x="587" y="86" text-anchor="middle" fill="var(--text)" font-size="10">HMU / FMV</text>
+            <text x="587" y="100" text-anchor="middle" fill="var(--text-muted)" font-size="10">→ Motor (N1)</text>
+
+            <rect x="668" y="42" width="80" height="68" rx="6" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.5"/>
+            <text x="708" y="72" text-anchor="middle" fill="var(--accent)" font-family="JetBrains Mono" font-size="11" font-weight="700">ECAM</text>
+            <text x="708" y="90" text-anchor="middle" fill="var(--text-muted)" font-size="10">E/WD</text>
+
+            <path d="M135 40 L175 60" stroke="var(--text-muted)" stroke-width="1.8"/>
+            <path d="M135 110 L175 90" stroke="var(--text-muted)" stroke-width="1.8"/>
+            <path d="M330 76 L365 76" stroke="var(--text-muted)" stroke-width="1.8"/>
+            <path d="M490 76 L525 76" stroke="var(--text-muted)" stroke-width="1.8"/>
+            <path d="M650 76 L668 76" stroke="var(--accent)" stroke-width="1.5"/>
+          </svg>
+          <div class="svg-caption">Fig. 6.1 · Lazo cerrado de gestión de potencia N1 en FADEC Airbus (selección manual N1 TLA vs. automática N1 COMMAND).</div>
+        </div>
+      </section>
+
+      <section class="topic-sec" id="sec-3">
+        <h2><span class="sec-num">03</span> Eurofighter Typhoon — Motor EJ200, DECU y EMU</h2>
+        <ul>
+          <li><strong>DECU (<em>Digital Electronic Control Unit</em>):</strong> montada directamente sobre la carcasa del EJ200 y <strong>refrigerada por combustible</strong> (circula desde el colector antes de entrar a la bomba principal). Sus 5 funciones: control y monitorización del motor, aislamiento de fallos a nivel <code>LRI</code>, envío de estado al <code>IMRS</code>, datos de aire ($P_s, T_t$) al avión y operación embarcada refrigerada por combustible.</li>
+          <li><strong>Tres circuitos gobernados por la DECU:</strong> (1) <em>Postcombustión</em> (AB Fuel Control → inyectores Primary/Core/Bypass); (2) <em>Cámara principal</em> (<code>FCOC</code> refrigerador aceite-combustible → inyectores); (3) <em>Actuación por combustible HP</em> para los <code>VIGV</code> y los 4 actuadores de la <strong>tobera convergente-divergente (CON-DI)</strong>.</li>
+          <li><strong>EMU (<em>Engine Monitoring Unit</em>):</strong> coordina ambas DECU (L/H y R/H), ejecuta diagnósticos <code>BIT/CEBIT</code> y enlaza con la <strong>IPU</strong> hacia <code>BSD</code>, <code>CSMU</code>, <code>PMDS</code> y <code>MDP</code>, descargables en tierra mediante el <strong>GSS</strong> (<em>Ground Support System</em>).</li>
+        </ul>
+      </section>
+
+      <section class="topic-sec" id="sec-4">
+        <h2><span class="sec-num">04</span> Arquitectura Fail-Safe, Lógica Complementaria y Mantenimiento</h2>
+        <p>
+          Para evitar que un <strong>fallo de modo común</strong> afecte por igual a canales redundantes idénticos, se combina redundancia de 2/3 canales con <strong>lógica inversa o complementaria</strong>:
+        </p>
+        <div class="callout callout--key">
+          <span class="callout-title">Principio de la lógica complementaria (Dualidad de De Morgan + XOR)</span>
+          <p style="margin-bottom: 0;">Las entradas directas $(e_1, e_2, e_3)$ excitan la función normal $f_1$ (etapa NAND → OR negada), mientras las entradas invertidas $(e_1', e_2', e_3')$ excitan su circuito dual $f_2$ (etapa NOR → AND negada). En operación sana se cumple $f_2 = \overline{f_1}$; una puerta <strong>XOR</strong> compara ambas salidas y levanta la señal de error ante cualquier discrepancia.</p>
+        </div>
+        <p>
+          <strong>Visualización y páginas de mantenimiento:</strong> el sistema multifuncional de motor muestra actuación, avisos (<em>warning/caution</em>), ajustes y registra excedencias en memoria no volátil junto a contadores de mantenimiento: arranques válidos/fallidos, vuelos, <strong>ATC</strong> (<em>Ciclos Totales Acumulados</em>), <strong>RTC</strong> (<em>Ciclos Restantes</em>) y <strong>ATEH</strong> (<em>Horas Totales Acumuladas del Motor</em>).
+        </p>
+      </section>
+
+      <section class="topic-sec" id="sec-5">
+        <h2><span class="sec-num">05</span> Ejemplo de control digital: Cuatrirrotor con DSP TMS320F2812</h2>
+        <p>
+          Plataforma de hélices de paso fijo y RPM variables (dos rotores opuestos giran en un sentido y el otro par en sentido contrario para cancelar el par de reacción). El controlador emplea un <strong>DSP Texas Instruments TMS320F2812</strong> (placa <code>eZdsp™ F2812</code>): <strong>150 MIPS</strong>, <strong>arquitectura Harvard</strong> (buses de datos e instrucciones separados), <code>250K Flash</code>, <strong>ADC de 12 bits</strong>, JTAG y programación en C/C++.
+        </p>
+        <p>
+          Para liberar al DSP de entradas rápidas, dos dispositivos lógicos programables <strong>GAL26CLV12</strong> concentran <code>6× PWM</code> de acelerómetros y <code>4× PWM</code> de sensores de RPM; se suman giróscopos (3× analog), magnetómetros, radio digital <strong>DECT</strong>, ultrasonidos, infrarrojos, <strong>EEPROM M95640-V</strong>, enlace <strong>RS232C</strong> y <code>4× PWM</code> hacia los motores.
+        </p>
+      </section>
+
+      <section class="topic-sec" id="sec-6">
+        <h2><span class="sec-num">06</span> Detección de fallos del APU PW980A (Airbus A380 — ECB)</h2>
+        <p>
+          La <strong>ECB</strong> (<em>Electronic Control Box</em>) del APU <strong>Pratt &amp; Whitney PW980A</strong> en el Airbus A380 diagnostica <strong>281 códigos de fallo</strong> asociados a LRUs (priorizando mantenimiento por probabilidad, tiempo y coste). El termopar de EGT <strong>T6</strong> se conecta físicamente a través de la sonda de entrada <strong>T1</strong> hacia la ECB para compensación de unión fría: <code>IN_T6 = (IN_T6-T1) + TAMB(CJC)</code>.
+        </p>
+        <p>Condición de operación activa: <code>(STATE = RUN) OR (STATE = START AND N2_SPD &gt; 25 %)</code>.</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Código</th><th>Nombre del fallo</th><th>Condición de disparo (confirmada por contador CTR)</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>126</strong></td><td><code>T6_T1_SHORT_CIRCUIT</code></td><td><code>IN_T6 &lt; 121 °C</code> <strong>AND</strong> condición operativa activa (resistencia anormalmente baja).</td></tr>
+              <tr><td><strong>128</strong></td><td><code>T6_T1_OPEN_CIRCUIT</code></td><td><code>IN_T6 &gt; 1000 °C</code> (circuito abierto en termopar, cableado o ECB).</td></tr>
+              <tr><td><strong>129</strong></td><td><code>T6_T1_ROC_FAULT</code></td><td>Salto entre muestras $|IN\_T6(k) - IN\_T6(k-1)| &gt; \mathbf{72\text{ °C}}$ (usando retardo $Z^{-1}$ y `ABS`), inhibido si ya está activo 126 o 128.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          <strong>Gestión segura de salida T6:</strong> mientras un error no esté confirmado por <code>CTR</code>, se congela el último valor válido mediante realimentación $Z^{-1}$; si se confirma <code>126 OR 128 OR 129</code>, se activa <code>T6-T1 FAILED</code> y la salida conmuta a un valor seguro por defecto de <strong>100 °C</strong>.
+        </p>
+
+        <div class="svg-box">
+          <svg viewBox="0 0 760 190" role="img" aria-label="Lógica interna ECB para fallos EGT T6 del APU PW980A">
+            <rect x="14" y="20" width="130" height="150" rx="6" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.5"/>
+            <text x="79" y="48" text-anchor="middle" fill="var(--accent)" font-family="JetBrains Mono" font-size="11" font-weight="700">ENTRADA T6</text>
+            <text x="79" y="72" text-anchor="middle" fill="var(--text)" font-size="11">IN_T6-T1 +</text>
+            <text x="79" y="90" text-anchor="middle" fill="var(--text)" font-size="11">TAMB (CJC)</text>
+            <text x="79" y="122" text-anchor="middle" fill="var(--text-muted)" font-size="10">RUN o</text>
+            <text x="79" y="138" text-anchor="middle" fill="var(--text-muted)" font-size="10">START &amp; N2&gt;25%</text>
+
+            <rect x="180" y="18" width="190" height="40" rx="5" fill="var(--amber-soft)" stroke="var(--amber)" stroke-width="1.2"/>
+            <text x="275" y="42" text-anchor="middle" fill="var(--text)" font-family="JetBrains Mono" font-size="11">IN_T6 &lt; 121 °C + CTR → 126</text>
+
+            <rect x="180" y="74" width="190" height="40" rx="5" fill="var(--amber-soft)" stroke="var(--amber)" stroke-width="1.2"/>
+            <text x="275" y="98" text-anchor="middle" fill="var(--text)" font-family="JetBrains Mono" font-size="11">IN_T6 &gt; 1000 °C + CTR → 128</text>
+
+            <rect x="180" y="130" width="190" height="42" rx="5" fill="var(--purple-soft)" stroke="var(--purple)" stroke-width="1.2"/>
+            <text x="275" y="148" text-anchor="middle" fill="var(--text)" font-family="JetBrains Mono" font-size="10">|ΔT6(Z⁻¹)| &gt; 72 °C + CTR</text>
+            <text x="275" y="164" text-anchor="middle" fill="var(--purple)" font-family="JetBrains Mono" font-size="10">(inhibido por 126/128) → 129</text>
+
+            <rect x="415" y="55" width="135" height="80" rx="6" fill="var(--red-soft)" stroke="var(--red)" stroke-width="1.5"/>
+            <text x="482" y="84" text-anchor="middle" fill="var(--red)" font-family="JetBrains Mono" font-size="12" font-weight="700">OR (126|128|129)</text>
+            <text x="482" y="106" text-anchor="middle" fill="var(--text)" font-size="11">T6-T1 FAILED</text>
+
+            <rect x="590" y="55" width="155" height="80" rx="6" fill="var(--surface)" stroke="var(--green)" stroke-width="1.5"/>
+            <text x="667" y="82" text-anchor="middle" fill="var(--green)" font-family="JetBrains Mono" font-size="11" font-weight="700">CONMUTADOR T6</text>
+            <text x="667" y="102" text-anchor="middle" fill="var(--text)" font-size="11">Sano: T6 (o Z⁻¹)</text>
+            <text x="667" y="120" text-anchor="middle" fill="var(--amber)" font-size="11">Fallo: 100 °C fijo</text>
+
+            <path d="M144 95 L180 38" stroke="var(--text-muted)" stroke-width="1.5"/>
+            <path d="M144 95 L180 94" stroke="var(--text-muted)" stroke-width="1.5"/>
+            <path d="M144 95 L180 151" stroke="var(--text-muted)" stroke-width="1.5"/>
+            <path d="M370 38 L415 80" stroke="var(--amber)" stroke-width="1.5"/>
+            <path d="M370 94 L415 95" stroke="var(--amber)" stroke-width="1.5"/>
+            <path d="M370 151 L415 110" stroke="var(--purple)" stroke-width="1.5"/>
+            <path d="M550 95 L590 95" stroke="var(--red)" stroke-width="2"/>
+          </svg>
+          <div class="svg-caption">Fig. 6.2 · Esquema lógico interno de la ECB del APU PW980A para aislamiento de fallos T6 (126, 128, 129) y salida segura a 100 °C.</div>
+        </div>
+      </section>
+
+      <section class="topic-sec" id="sec-resumen">
+        <h2><span class="sec-num">✓</span> Resumen rápido y puntos clave de examen</h2>
+        <ul>
+          <li><strong>FADEC 3</strong> (A400M/A380): lógica digital en <strong>FPGA certificada DO-254</strong>, procesadores RISC, BGA y SMT a doble cara.</li>
+          <li><strong>Lógica inversa/complementaria:</strong> circuito normal $f_1$ + dual De Morgan $f_2$ comparados por <strong>XOR</strong> para detectar fallos de modo común.</li>
+          <li><strong>APU PW980A (A380):</strong> códigos EGT <strong>126</strong> (corto <code>&lt;121 °C</code>), <strong>128</strong> (abierto <code>&gt;1000 °C</code>) y <strong>129</strong> (ROC <code>&gt;72 °C</code>); salida segura de respaldo <strong>100 °C</strong>.</li>
+        </ul>
+      </section>
+
+      <nav class="bottom-nav" aria-label="Navegación entre temas">
+        <a class="nav-btn" href="./tema_5_equipos_aviso_grabacion.html">← Tema 5: Cajas Negras (FDR/CVR)</a>
+        <a class="nav-btn" href="./tema_7_buses_avionica.html">Tema 7: Buses de Aviónica →</a>
+      </nav>
+    </main>
+  </div>
+
+  <script>
+    function applyTheme(t){document.documentElement.setAttribute('data-theme',t);const b=document.getElementById('theme-toggle');if(b)b.textContent=t==='light'?'🌙 Modo oscuro':'☀️ Modo claro';try{localStorage.setItem('avionica_theme',t);}catch(_){}}
+    function toggleTheme(){applyTheme(document.documentElement.getAttribute('data-theme')==='light'?'dark':'light');}
+    (function(){try{const s=localStorage.getItem('avionica_theme');if(s==='light'||s==='dark')applyTheme(s);}catch(_){}})();
+    function initScrollSpy(){const ls=Array.from(document.querySelectorAll('.toc-link')),ss=ls.map(a=>document.querySelector(a.getAttribute('href'))).filter(Boolean);if(!ss.length)return;const o=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting)ls.forEach(l=>l.classList.toggle('is-active',l.getAttribute('href')==='#'+e.target.id));});},{rootMargin:'-20% 0px -65% 0px'});ss.forEach(s=>o.observe(s));}
+    function renderMathSafe(){if(typeof renderMathInElement==='function')renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});}
+    document.addEventListener('DOMContentLoaded',()=>{initScrollSpy();renderMathSafe();});
+    window.addEventListener('load',renderMathSafe);
+  </script>
+</body>
+</html>
