@@ -1,0 +1,2591 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="figure">
+  <title>Orientación, acoplamiento y casos límite en antenas de emisión y recepción</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✈️</text></svg>">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400..900;1,400..900&family=Newsreader:ital,opsz,wght@0,6..72,200..800;1,6..72,200..800&family=Roboto+Mono:wght@100..700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/contrib/auto-render.min.js"></script>
+
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces (Figure style) */
+      --background: #ffffff;
+      --surface-container-low: #f7f7f7;
+      --surface-container: #f2f2f2;
+      --surface-container-high: #ececec;
+
+      /* Ink */
+      --on-surface: #121212;
+      --on-surface-variant: #5f5f5f;
+
+      /* Rules */
+      --outline: #8a8a8a;
+      --outline-variant: #e3e3e3;
+
+      /* Accents */
+      --primary: #121212;
+      --on-primary: #ffffff;
+      --primary-container: #e8e8e8;
+      --on-primary-container: #121212;
+      --secondary: #1f5fa8;
+      --tertiary: #b43c0b;
+      --error: #b42318;
+      --on-error: #ffffff;
+
+      /* Semantic */
+      --positive: #1b8a6b;
+      --warning: #b45309;
+      --focus: var(--secondary);
+
+      /* Data series */
+      --data-1: #e8590c;
+      --data-2: #2f6db5;
+      --data-3: #1b8a6b;
+      --data-4: #8e5bb5;
+      --data-context: #c4c4c4;
+
+      /* Fonts */
+      --font-headline: 'Schibsted Grotesk', sans-serif;
+      --font-body: 'Newsreader', serif;
+      --font-label: 'Roboto Mono', monospace;
+
+      /* Shape */
+      --rounded: 0.25rem;
+      --rounded-lg: 0;
+      --rounded-full: 0.25rem;
+
+      /* Style effects */
+      --ink-rule: 1px solid var(--on-surface);
+      --hairline: 1px solid var(--outline-variant);
+      --grid-dash: 2 3;
+      --story-stroke: 3px;
+      --compare-stroke: 2px;
+      --context-stroke: 1.4px;
+      --bar-height: 6px;
+      --highlight-1: linear-gradient(transparent 60%, color-mix(in srgb, var(--data-1) 15%, var(--background)) 60%);
+      --highlight-2: linear-gradient(transparent 60%, color-mix(in srgb, var(--data-2) 15%, var(--background)) 60%);
+
+      /* Type scale (Narrative) */
+      --display-size: clamp(2.25rem, 1.3rem + 3.4vw, 3.75rem);
+      --headline-size: clamp(1.5rem, 1.15rem + 1.4vw, 2.15rem);
+      --subhead-size: clamp(1.15rem, 1.05rem + 0.45vw, 1.375rem);
+      --body-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --label-size: clamp(0.75rem, 0.72rem + 0.12vw, 0.8125rem);
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 5.5rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.62;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-xl);
+      padding: var(--space-xl) var(--space-lg) var(--space-3xl);
+      max-width: 1120px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Reading measure */
+    .prose-col {
+      max-width: 66ch;
+    }
+
+    /* Masthead & Headings */
+    .kicker {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--tertiary);
+      margin: 0 0 var(--space-sm);
+    }
+
+    .display-title {
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: var(--display-size);
+      line-height: 1.06;
+      letter-spacing: -0.028em;
+      color: var(--on-surface);
+      margin: 0 0 var(--space-md);
+      max-width: 24ch;
+    }
+
+    .deck {
+      font-family: var(--font-body);
+      font-style: italic;
+      font-weight: 400;
+      font-size: clamp(1.125rem, 1.05rem + 0.35vw, 1.32rem);
+      line-height: 1.5;
+      color: var(--on-surface-variant);
+      margin: 0 0 var(--space-lg);
+      max-width: 62ch;
+    }
+
+    /* Section header */
+    .section-block {
+      border-top: var(--hairline);
+      padding-top: var(--space-xl);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+
+    .section-kicker {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface-variant);
+      margin: 0 0 var(--space-xs);
+    }
+
+    h2 {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--headline-size);
+      line-height: 1.12;
+      letter-spacing: -0.025em;
+      margin: 0 0 var(--space-sm);
+      max-width: 34ch;
+    }
+
+    h3 {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--subhead-size);
+      line-height: 1.25;
+      letter-spacing: -0.015em;
+      margin: var(--space-md) 0 var(--space-xs);
+    }
+
+    p {
+      margin: 0 0 var(--space-md);
+    }
+
+    ul.clean-list {
+      margin: 0 0 var(--space-md);
+      padding-left: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    /* Quick TOC jump strip */
+    .toc-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      padding: var(--space-sm) 0;
+      border-top: var(--ink-rule);
+      border-bottom: var(--hairline);
+    }
+
+    .toc-chip {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      background: var(--surface-container);
+      border: 1px solid transparent;
+      border-radius: var(--rounded-full);
+      padding: var(--space-xs) var(--space-sm);
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .toc-chip:hover {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+      border-color: var(--outline);
+    }
+
+    /* Color-keyed inline highlights (only where matching plotted series) */
+    .hl-1 {
+      background: var(--highlight-1);
+      color: var(--tertiary);
+      font-weight: 500;
+      padding: 0 2px;
+    }
+    .hl-2 {
+      background: var(--highlight-2);
+      color: var(--secondary);
+      font-weight: 500;
+      padding: 0 2px;
+    }
+
+    /* Ink-ruled stat strip */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-lg);
+      margin-top: var(--space-sm);
+    }
+
+    .stat {
+      border-top: var(--ink-rule);
+      padding-top: var(--space-sm);
+      border-radius: var(--rounded-lg);
+    }
+
+    .stat-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+      margin-bottom: var(--space-xs);
+    }
+
+    .stat-value {
+      font-family: var(--font-label);
+      font-weight: 500;
+      font-size: clamp(1.35rem, 1.15rem + 0.7vw, 1.75rem);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+      color: var(--on-surface);
+      line-height: 1.2;
+    }
+
+    .stat-delta {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--tertiary);
+      margin-top: var(--space-xs);
+    }
+    .stat-delta.compare {
+      color: var(--secondary);
+    }
+    .stat-delta.neutral {
+      color: var(--on-surface-variant);
+    }
+
+    .stat-bar {
+      height: var(--bar-height);
+      background: var(--surface-container-high);
+      margin-top: var(--space-sm);
+      overflow: hidden;
+    }
+    .stat-bar > span {
+      display: block;
+      height: 100%;
+      background: var(--data-1);
+      transition: width var(--dur-short) var(--ease-out);
+    }
+    .stat-bar.compare > span {
+      background: var(--data-2);
+    }
+
+    /* Equation display block */
+    .math-callout {
+      border-left: 2px solid var(--on-surface);
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-container-low);
+      margin: var(--space-md) 0;
+      max-width: 66ch;
+    }
+    .math-callout-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+      margin-bottom: var(--space-xs);
+    }
+
+    .katex-display {
+      overflow-x: auto;
+      overflow-y: hidden;
+      max-width: 100%;
+      padding: var(--space-xs) 0;
+      margin: var(--space-xs) 0;
+    }
+
+    /* Interactive Figure Module */
+    .figure-module {
+      border-top: var(--ink-rule);
+      border-bottom: var(--hairline);
+      padding: var(--space-lg) 0;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .chart-header {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .chart-title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--subhead-size);
+      line-height: 1.2;
+      margin: 0;
+    }
+    .chart-sub {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    /* Asymmetric split: interactive visual + aside control panel */
+    .lab-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .lab-grid.reverse {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+    }
+
+    .visual-stage {
+      background: var(--background);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+      min-height: 320px;
+    }
+
+    .controls-panel {
+      background: var(--surface-container-low);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    /* Buttons & Presets */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: end;
+    }
+
+    .btn {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: 0.875rem;
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      border: 1px solid var(--outline);
+      background: var(--background);
+      color: var(--on-surface);
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .btn:hover {
+      border-color: var(--on-surface);
+      background: var(--surface-container);
+    }
+    .btn.active, .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .btn.active:hover, .btn-primary:hover {
+      background: color-mix(in srgb, var(--primary) 85%, var(--on-surface-variant));
+    }
+
+    .preset-btn {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      border: 1px solid var(--outline-variant);
+      background: var(--background);
+      color: var(--on-surface);
+      cursor: pointer;
+      text-align: left;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .preset-btn:hover {
+      border-color: var(--outline);
+      background: var(--surface-container);
+    }
+    .preset-btn.active {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    /* Form Controls */
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .control-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+    }
+
+    .control-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--on-surface);
+    }
+
+    .control-val {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      color: var(--tertiary);
+    }
+
+    .slider-number-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 82px;
+      gap: var(--space-sm);
+      align-items: end;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      height: 44px;
+      margin: 0;
+      accent-color: var(--data-1);
+      cursor: pointer;
+    }
+
+    input[type="number"], select {
+      font-family: var(--font-label);
+      font-size: 0.875rem;
+      font-variant-numeric: tabular-nums;
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      background: var(--background);
+      color: var(--on-surface);
+      border: 1px solid var(--outline);
+      border-radius: var(--rounded);
+      width: 100%;
+    }
+    select {
+      padding-right: var(--space-lg);
+    }
+
+    /* Dynamic diagnosis box */
+    .diagnosis-box {
+      border-top: var(--ink-rule);
+      padding-top: var(--space-sm);
+      font-size: 0.96rem;
+      line-height: 1.55;
+      color: var(--on-surface);
+    }
+    .diagnosis-tag {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--secondary);
+      margin-bottom: var(--space-xs);
+      display: block;
+    }
+
+    /* Stacked power bar */
+    .stacked-bar-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .stacked-bar {
+      height: 12px;
+      width: 100%;
+      background: var(--surface-container-high);
+      display: flex;
+      overflow: hidden;
+    }
+    .seg-useful {
+      background: var(--data-1);
+      height: 100%;
+      transition: width var(--dur-short) var(--ease-out);
+    }
+    .seg-ohmic {
+      background: var(--data-2);
+      height: 100%;
+      transition: width var(--dur-short) var(--ease-out);
+    }
+    .seg-reflect {
+      background: var(--data-context);
+      height: 100%;
+      transition: width var(--dur-short) var(--ease-out);
+    }
+    .stacked-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+    .swatch {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      margin-right: var(--space-xs);
+      vertical-align: middle;
+    }
+
+    /* SVG Chart classes (Figure style) */
+    .svg-frame {
+      width: 100%;
+      height: auto;
+      display: block;
+      overflow: visible;
+    }
+    .gridline {
+      stroke: var(--outline-variant);
+      stroke-width: 1;
+      stroke-dasharray: var(--grid-dash);
+      fill: none;
+    }
+    .baseline {
+      stroke: var(--on-surface);
+      stroke-width: 1.2;
+      fill: none;
+    }
+    .series-context {
+      stroke: var(--data-context);
+      stroke-width: var(--context-stroke);
+      fill: none;
+    }
+    .series-compare {
+      stroke: var(--data-2);
+      stroke-width: var(--compare-stroke);
+      fill: none;
+    }
+    .series-story {
+      stroke: var(--data-1);
+      stroke-width: var(--story-stroke);
+      fill: none;
+      stroke-linejoin: round;
+    }
+    .series-story-fill {
+      fill: color-mix(in srgb, var(--data-1) 12%, transparent);
+      stroke: var(--data-1);
+      stroke-width: var(--story-stroke);
+      stroke-linejoin: round;
+    }
+    .series-compare-fill {
+      fill: color-mix(in srgb, var(--data-2) 10%, transparent);
+      stroke: var(--data-2);
+      stroke-width: var(--compare-stroke);
+      stroke-dasharray: 5 3;
+    }
+    .svg-label {
+      font-family: var(--font-label);
+      font-size: 11px;
+      fill: var(--on-surface-variant);
+    }
+    .svg-label-ink {
+      font-family: var(--font-label);
+      font-size: 11px;
+      font-weight: 500;
+      fill: var(--on-surface);
+    }
+    .svg-label-story {
+      font-family: var(--font-label);
+      font-size: 11px;
+      font-weight: 500;
+      fill: var(--tertiary);
+    }
+    .svg-label-compare {
+      font-family: var(--font-label);
+      font-size: 11px;
+      font-weight: 500;
+      fill: var(--secondary);
+    }
+
+    /* Tables */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9375rem;
+    }
+    table.data-table th {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-weight: 500;
+      color: var(--on-surface);
+      text-align: left;
+      padding: var(--space-sm) var(--space-md) var(--space-sm) 0;
+      border-bottom: var(--ink-rule);
+    }
+    table.data-table td {
+      padding: var(--space-sm) var(--space-md) var(--space-sm) 0;
+      border-bottom: var(--hairline);
+      vertical-align: top;
+    }
+    table.data-table td.mono-cell {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    /* Diagnostic Quiz */
+    .quiz-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+    .quiz-card {
+      border-top: var(--ink-rule);
+      padding-top: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .quiz-q {
+      font-family: var(--font-body);
+      font-weight: 500;
+      margin: 0;
+    }
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .quiz-opt {
+      font-family: var(--font-body);
+      font-size: 0.95rem;
+      text-align: left;
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .quiz-opt:hover {
+      border-color: var(--outline);
+      background: var(--surface-container);
+    }
+    .quiz-opt.correct {
+      border-color: var(--positive);
+      background: color-mix(in srgb, var(--positive) 12%, var(--background));
+    }
+    .quiz-opt.wrong {
+      border-color: var(--error);
+      background: color-mix(in srgb, var(--error) 10%, var(--background));
+    }
+    .quiz-feedback {
+      font-size: 0.92rem;
+      line-height: 1.5;
+      color: var(--on-surface-variant);
+      min-height: 1.5em;
+    }
+    .quiz-feedback.ok { color: var(--positive); }
+    .quiz-feedback.ko { color: var(--error); }
+
+    .source {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      margin-top: var(--space-xs);
+    }
+
+    footer.doc-footer {
+      border-top: var(--ink-rule);
+      padding-top: var(--space-md);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+
+    @media (max-width: 820px) {
+      .lab-grid, .lab-grid.reverse {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md);
+        gap: var(--space-lg);
+      }
+      .slider-number-row {
+        grid-template-columns: minmax(0, 1fr) 72px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-grid">
+    <header>
+      <p class="kicker">Sistemas de Navegación Aeronáutica · Tema 1 · Antenas y Propagación</p>
+      <h1 class="display-title">Orientaciones de emisión, recepción y casos límite en antenas</h1>
+      <p class="deck">
+        Una antena es un transductor reversible entre señal eléctrica y onda electromagnética. La potencia que alcanza el receptor depende de cómo se acople su impedancia, hacia dónde apunte su diagrama, cómo coincida su polarización, cómo interfieran sus elementos y qué refleje el suelo bajo ella.
+      </p>
+
+      <nav class="toc-strip" aria-label="Secciones del tema">
+        <a class="toc-chip" href="#sec-modelo">01 · Modelo eléctrico TX/RX</a>
+        <a class="toc-chip" href="#sec-diagramas">02 · Orientación y cardioide</a>
+        <a class="toc-chip" href="#sec-friis">03 · Friis y polarización</a>
+        <a class="toc-chip" href="#sec-array">04 · Array fase/contrafase</a>
+        <a class="toc-chip" href="#sec-tierra">05 · Plano de tierra</a>
+        <a class="toc-chip" href="#sec-sintesis">06 · Síntesis y test</a>
+      </nav>
+
+      <div class="stats-row" aria-label="Valores de referencia del tema">
+        <div class="stat">
+          <div class="stat-label">Dipolo en $\lambda/2$ (espacio libre)</div>
+          <div class="stat-value">$73 + j42.5\,\Omega$</div>
+          <div class="stat-delta">Directividad $D_o = 1.643$ ($2.16\text{ dB}$)</div>
+          <div class="stat-bar"><span style="width: 73%;"></span></div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Monopolo $\lambda/4$ sobre plano ($\sigma = \infty$)</div>
+          <div class="stat-value">$36.6\,\Omega$</div>
+          <div class="stat-delta compare">Mitad de potencia radiada ($1/2 \cdot |I_o|^2 R_r$)</div>
+          <div class="stat-bar compare"><span style="width: 50%;"></span></div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Acoplamiento en polarización cruzada</div>
+          <div class="stat-value">$\psi = 90^\circ \Rightarrow 0$</div>
+          <div class="stat-delta neutral">Enlace roto entre dipolo vertical y horizontal</div>
+          <div class="stat-bar"><span style="width: 4%;"></span></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- SECCIÓN 1: MODELO ELÉCTRICO EN EMISIÓN Y RECEPCIÓN                     -->
+    <!-- ===================================================================== -->
+    <section id="sec-modelo" class="section-block">
+      <div class="prose-col">
+        <p class="section-kicker">01 · Circuito equivalente y adaptación de impedancias</p>
+        <h2>La antena como transductor reversible entre generador, campo y carga</h2>
+        <p>
+          Toda antena alimentada por una fuente eléctrica variable en el tiempo se modela en <strong>modo de emisión</strong> mediante una impedancia compleja $Z_A = R_C + R_r + jX_A$ conectada a un generador $V_S$ (o $V_g$) con impedancia interna $Z_F = R_F + jX_F$. Aquí, $R_r$ es la <strong>resistencia de radiación</strong> que representa la potencia escapada al espacio libre, $R_C$ (también denotada $R_o$) modela las pérdidas térmicas por efecto Joule en conductores y dieléctricos, y $X_A$ recoge el almacenamiento reactivo de energía cercana.
+        </p>
+        <p>
+          En <strong>modo de recepción</strong> ocurre el proceso inverso: el campo electromagnético incidente induce una tensión equivalente $V_A$ en serie con la misma impedancia interna $Z_A$, entregando corriente $I_o$ a la impedancia de entrada del receptor $Z_L = R_L + jX_L$. Tanto en emisión como en recepción, la máxima transferencia de potencia exige la <strong>adaptación conjugada de impedancias</strong>:
+        </p>
+
+        <div class="math-callout">
+          <div class="math-callout-label">Condición de adaptación óptima y potencia máxima</div>
+          $$Z_F = Z_A^* \quad (\text{en TX}), \qquad Z_L = Z_A^* \quad (\text{en RX}) \quad \Longleftrightarrow \quad R_g = R_r + R_C, \;\; X_g = -X_A$$
+          $$P_{\text{rad, máx}} = \frac{|V_g|^2}{8}\,\frac{R_r}{(R_r + R_C)^2}, \qquad P_{L\text{, máx}} = \frac{|V_A|^2}{8(R_r + R_C)}$$
+        </div>
+
+        <p>
+          En un dipolo clásico de longitud $L = \lambda/2$ con pérdidas óhmicas despreciables ($R_C \approx 0$), la impedancia vale $Z_A = 73 + j42.5\,\Omega$. Su parte real se aproxima al estándar coaxial de $75\,\Omega$, lo que simplifica la conexión física; sin embargo, para evitar desadaptación reactiva conviene compensar la parte inductiva con un condensador en serie de reactancia $-42.5\,\Omega$ a la frecuencia de trabajo $f = c/\lambda = 2c/L$.
+        </p>
+      </div>
+
+      <div class="figure-module">
+        <div class="chart-header">
+          <h3 class="chart-title">Simulador de circuito equivalente y balance de potencia en bornes</h3>
+          <p class="chart-sub">Conmuta entre emisión y recepción para observar el flujo de corriente, la eficiencia de radiación y la pérdida por desadaptación $|\Gamma|^2$.</p>
+        </div>
+
+        <div class="lab-grid">
+          <div class="visual-stage">
+            <div class="btn-row" role="group" aria-label="Modo de operación de la antena">
+              <button type="button" class="btn active" id="btn-mode-tx" onclick="setCircuitMode('tx')">Modo Emisión (TX)</button>
+              <button type="button" class="btn" id="btn-mode-rx" onclick="setCircuitMode('rx')">Modo Recepción (RX)</button>
+            </div>
+
+            <svg id="svg-circuit" class="svg-frame" viewBox="0 0 600 250" aria-label="Esquema eléctrico equivalente de la antena">
+              <!-- Drawn dynamically by JS -->
+            </svg>
+
+            <div class="stacked-bar-wrap">
+              <div class="stacked-bar" aria-label="Reparto de la potencia disponible">
+                <div class="seg-useful" id="bar-useful" style="width: 100%;"></div>
+                <div class="seg-ohmic" id="bar-ohmic" style="width: 0%;"></div>
+                <div class="seg-reflect" id="bar-reflect" style="width: 0%;"></div>
+              </div>
+              <div class="stacked-legend">
+                <span><span class="swatch" style="background: var(--data-1);"></span><span id="leg-useful">Potencia radiada útil</span></span>
+                <span><span class="swatch" style="background: var(--data-2);"></span><span id="leg-ohmic">Pérdida Joule en antena</span></span>
+                <span><span class="swatch" style="background: var(--data-context);"></span><span>Pérdida por desadaptación ($|\Gamma|^2$)</span></span>
+              </div>
+            </div>
+
+            <div class="stats-row">
+              <div class="stat">
+                <div class="stat-label" id="lbl-eff-main">Eficiencia total respecto al óptimo</div>
+                <div class="stat-value" id="val-eff-total">92.4 %</div>
+                <div class="stat-delta" id="val-loss-db">$-0.34\text{ dB}$</div>
+              </div>
+              <div class="stat">
+                <div class="stat-label">Coeficiente de reflexión $|\Gamma|^2$</div>
+                <div class="stat-value" id="val-gamma2">0.076</div>
+                <div class="stat-delta compare" id="val-eta-rad">$\eta_{\text{rad}} = 100\%$</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="controls-panel">
+            <div class="control-group">
+              <span class="control-label">Casos de referencia</span>
+              <div class="btn-row">
+                <button type="button" class="preset-btn active" id="preset-c-opt" onclick="applyCircuitPreset('opt')">Dipolo $\lambda/2$ adaptado ($73 - j42.5\,\Omega$)</button>
+                <button type="button" class="preset-btn" id="preset-c-coax" onclick="applyCircuitPreset('coax')">Coaxial $75\,\Omega$ sin compensar $X_A$</button>
+                <button type="button" class="preset-btn" id="preset-c-short" onclick="applyCircuitPreset('short')">Antena corta ($R_r \ll R_C$)</button>
+                <button type="button" class="preset-btn" id="preset-c-mismatch" onclick="applyCircuitPreset('mismatch')">Desadaptación severa ($300\,\Omega$)</button>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <div class="control-label-row">
+                <label class="control-label" for="sl-rr">Resistencia radiación $R_r$ ($\Omega$)</label>
+                <span class="control-val" id="out-rr">73 $\Omega$</span>
+              </div>
+              <div class="slider-number-row">
+                <input type="range" id="sl-rr" min="2" max="200" step="1" value="73" oninput="syncCircuitRrSlider(this.value)">
+                <input type="number" id="num-rr" min="2" max="200" step="1" value="73" oninput="syncCircuitRrNum(this.value)">
+              </div>
+            </div>
+
+            <div class="control-group">
+              <div class="control-label-row">
+                <label class="control-label" for="sl-rc">Pérdidas óhmicas $R_C$ ($\Omega$)</label>
+                <span class="control-val" id="out-rc">0 $\Omega$</span>
+              </div>
+              <div class="slider-number-row">
+                <input type="range" id="sl-rc" min="0" max="50" step="1" value="0" oninput="syncCircuitRcSlider(this.value)">
+                <input type="number" id="num-rc" min="0" max="50" step="1" value="0" oninput="syncCircuitRcNum(this.value)">
+              </div>
+            </div>
+
+            <div class="control-group">
+              <div class="control-label-row">
+                <label class="control-label" for="sl-xa">Reactancia antena $X_A$ ($\Omega$)</label>
+                <span class="control-val" id="out-xa">+42.5 $\Omega$</span>
+              </div>
+              <div class="slider-number-row">
+                <input type="range" id="sl-xa" min="-150" max="150" step="0.5" value="42.5" oninput="syncCircuitXaSlider(this.value)">
+                <input type="number" id="num-xa" min="-150" max="150" step="0.5" value="42.5" oninput="syncCircuitXaNum(this.value)">
+              </div>
+            </div>
+
+            <div class="control-group">
+              <div class="control-label-row">
+                <label class="control-label" for="sl-rg" id="lbl-rg-ctrl">Resistencia fuente $R_F$ ($\Omega$)</label>
+                <span class="control-val" id="out-rg">73 $\Omega$</span>
+              </div>
+              <div class="slider-number-row">
+                <input type="range" id="sl-rg" min="5" max="300" step="1" value="73" oninput="syncCircuitRgSlider(this.value)">
+                <input type="number" id="num-rg" min="5" max="300" step="1" value="73" oninput="syncCircuitRgNum(this.value)">
+              </div>
+            </div>
+
+            <div class="control-group">
+              <div class="control-label-row">
+                <label class="control-label" for="sl-xg" id="lbl-xg-ctrl">Reactancia fuente $X_F$ ($\Omega$)</label>
+                <span class="control-val" id="out-xg">-42.5 $\Omega$</span>
+              </div>
+              <div class="slider-number-row">
+                <input type="range" id="sl-xg" min="-150" max="150" step="0.5" value="-42.5" oninput="syncCircuitXgSlider(this.value)">
+                <input type="number" id="num-xg" min="-150" max="150" step="0.5" value="-42.5" oninput="syncCircuitXgNum(this.value)">
+              </div>
+            </div>
+
+            <div class="diagnosis-box">
+              <span class="diagnosis-tag">Diagnóstico en bornes</span>
+              <div id="txrx-diagnosis"></div>
+            </div>
+          </div>
+        </div>
+        <p class="source">Fuente: Modelo eléctrico equivalente en TX/RX (Tema 1: Antenas, F. Colodro Ruiz, Dpto. Ingeniería Electrónica, US).</p>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECCIÓN 2: ORIENTACIÓN ESPACIAL, DIAGRAMAS Y CARDIOIDE                -->
+    <!-- ===================================================================== -->
+    <section id="sec-diagramas" class="section-block">
+      <div class="prose-col">
+        <p class="section-kicker">02 · Ganancia, directividad, reciprocidad y radiogoniometría</p>
+        <h2>Orientación espacial de los lóbulos: del dipolo en ocho al diagrama cardioide</h2>
+        <p>
+          Frente al <strong>radiador isotrópico</strong> ideal que reparte su potencia uniformemente por todo el espacio con intensidad $U_{\text{isotr}} = P_T / (4\pi)$, una antena real concentra la radiación en direcciones preferentes. La <strong>ganancia direccional</strong> mide ese contraste: $G(\theta,\phi) = 4\pi U(\theta,\phi)/P_T$, y su valor máximo define la <strong>directividad</strong> $D_o = \max\{G(\theta,\phi)\}$.
+        </p>
+        <p>
+          En recepción se emplea la <strong>apertura efectiva</strong> $A_{\text{eff}}(\theta,\phi) = P_R / S_R$, cociente entre la potencia entregada a la carga y la densidad de potencia incidente. Por el <strong>principio de reciprocidad electromagnética</strong>, una antena irradia y recibe exactamente con la misma distribución direccional: $A_{\text{eff}}(\theta,\phi) = \frac{\lambda^2}{4\pi} G(\theta,\phi)$.
+        </p>
+        <p>
+          La orientación física de la antena fija dónde caen sus máximos y sus nulos:
+        </p>
+        <ul class="clean-list">
+          <li><strong>Dipolo en $\lambda/2$:</strong> si se monta vertical, es omnidireccional en acimut ($\phi$) y presenta en elevación ($\beta = 90^\circ - \theta$) un máximo perpendicular al hilo ($D_o = 1.643$, equivalente a $2.16\text{ dB}$) con nulos en los extremos del eje ($\beta = \pm 90^\circ$).</li>
+          <li><strong>Cuadro radiogoniométrico:</strong> su diagrama en el plano horizontal sigue $|\cos(\phi)|$ en campo ($|\cos(\phi)|^2$ en ganancia). Presenta dos nulos nítidos que permiten hallar la recta de llegada, pero dos lóbulos idénticos generan una ambigüedad de $180^\circ$ en el sentido.</li>
+          <li><strong>Diagrama cardioide (sistema ADF):</strong> al combinar un cuadro magnético con una antena omnidireccional (monopolo o dipolo) introduciendo un desfase de $90^\circ$ para compensar la constante $j$ del campo del dipolo, se obtiene el patrón $|1 + p\cos(\phi)|$ (con $p = E_c / E_d$). Cuando $p = 1$, aparece un único nulo y un único máximo, eliminando la ambigüedad.</li>
+        </ul>
+      </div>
+
+      <div class="figure-module">
+        <div class="chart-header">
+          <h3 class="chart-title">Explorador polar de diagramas de orientación y resolución de ambigüedad</h3>
+          <p class="chart-sub">Compara la <span class="hl-1">antena seleccionada</span> frente al <span class="hl-2">nivel de referencia</span> y gira el ángulo de llegada de la señal incidente.</p>
+        </div>
+
+        <div class="lab-grid reverse">
+          <div class="controls-panel">
+            <div class="control-group">
+              <span class="control-label">Tipo de diagrama espacial</span>
+              <div class="btn-row">
+                <button type="button" class="preset-btn active" id="btn-pat-dipole" onclick="setPolarMode('dipole')">Dipolo $\lambda/2$ (elevación $\beta$)</button>
+                <button type="button" class="preset-btn" id="btn-pat-loop" onclick="setPolarMode('loop')">Cuadro en ocho $|\cos\phi|$</button>
+                <button type="button" class="preset-btn" id="btn-pat-cardioid" onclick="setPolarMode('cardioid')">Cardioide $[1 + p\cos\phi]$</button>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <span class="control-label">Magnitud representada</span>
+              <div class="btn-row">
+                <button type="button" class="btn active" id="btn-mag-power" onclick="setPolarMag('power')">Ganancia / Potencia ($|E|^2$)</button>
+                <button type="button" class="btn" id="btn-mag-field" onclick="setPolarMag('field')">Diagrama de campo ($|E|$)</button>
+              </div>
+            </div>
+
+            <div class="control-group" id="grp-cardioid-p">
+              <div class="control-label-row">
+                <label class="control-label" for="sl-p">Razón cuadro/omni $p = E_c / E_d$</label>
+                <span class="control-val" id="out-p">1.00</span>
+              </div>
+              <div class="slider-number-row">
+                <input type="range" id="sl-p" min="0" max="1.5" step="0.05" value="1.0" oninput="syncPolarPSlider(this.value)">
+                <input type="number" id="num-p" min="0" max="1.5" step="0.05" value="1.0" oninput="syncPolarPNum(this.value)">
+              </div>
+            </div>
+
+            <div class="control-group">
+              <div class="control-label-row">
+                <label class="control-label" for="sl-rot">Orientación de la antena ($\phi_0$)</label>
+                <span class="control-val" id="out-rot">$0^\circ$</span>
+              </div>
+              <div class="slider-number-row">
+                <input type="range" id="sl-rot" min="-180" max="180" step="5" value="0" oninput="syncPolarRotSlider(this.value)">
+                <input type="number" id="num-rot" min="-180" max="180" step="5" value="0" oninput="syncPolarRotNum(this.value)">
+              </div>
+            </div>
+
+            <div class="control-group">
+              <div class="control-label-row">
+                <label class="control-label" for="sl-inc">Dirección señal incidente ($\phi_{\text{inc}}$)</label>
+                <span class="control-val" id="out-inc">$30^\circ$</span>
+              </div>
+              <div class="slider-number-row">
+                <input type="range" id="sl-inc" min="-180" max="180" step="5" value="30" oninput="syncPolarIncSlider(this.value)">
+                <input type="number" id="num-inc" min="-180" max="180" step="5" value="30" oninput="syncPolarIncNum(this.value)">
+              </div>
+            </div>
+
+            <div class="diagnosis-box">
+              <span class="diagnosis-tag">Lectura direccional</span>
+              <div id="polar-readout"></div>
+            </div>
+          </div>
+
+          <div class="visual-stage">
+            <svg id="svg-polar" class="svg-frame" viewBox="0 0 480 420" aria-label="Diagrama polar interactivo de radiación">
+              <!-- Drawn dynamically by JS -->
+            </svg>
+          </div>
+        </div>
+        <p class="source">Fuente: Diagrama de elevación del dipolo en $\lambda/2$ (Fig. 6) y cuadro radiogoniométrico con diagrama cardioide (Sección 6, Tema 1 AVI).</p>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECCIÓN 3: ECUACIÓN DE FRIIS, POLARIZACIÓN Y CASOS DE PÉRDIDA         -->
+    <!-- ===================================================================== -->
+    <section id="sec-friis" class="section-block">
+      <div class="prose-col">
+        <p class="section-kicker">03 · Balance de potencia, polarización y casos de enlace</p>
+        <h2>Ecuación de Friis: los cuatro escenarios que degradan la potencia recibida</h2>
+        <p>
+          En condiciones óptimas —antenas alineadas en sus direcciones de máxima ganancia, polarizaciones idénticas, impedancias adaptadas y propagación exclusiva en espacio libre—, la <strong>ecuación de transmisión de Friis</strong> relaciona la potencia entregada al receptor $P_R$ con la potencia transmitida $P_T$:
+        </p>
+
+        <div class="math-callout">
+          <div class="math-callout-label">Ecuación de Friis ideal y relación señal a ruido</div>
+          $$\frac{P_R}{P_T} = D_T \left(\frac{\lambda}{4\pi r}\right)^2 D_R, \qquad S\!N\!R = \frac{P_R}{k(T_A + T_{RX})B}$$
+        </div>
+
+        <p>
+          En la práctica aeronáutica intervienen desviaciones respecto al caso ideal que reducen $P_R$ de forma acumulativa:
+        </p>
+        <ul class="clean-list">
+          <li><strong>Caso 1 · Desalineación angular de las antenas:</strong> si la recta que une transmisor y receptor no coincide con los máximos de radiación, deben sustituirse las directividades máximas $D_T$ y $D_R$ por las ganancias reales $G_T(\theta_T, \phi_T)$ y $G_R(\theta_R, \phi_R)$.</li>
+          <li><strong>Caso 2 · Desajuste de polarización:</strong> el campo lejano está polarizado (lineal vertical en un dipolo vertical, horizontal en sistemas como VOR, o circular/elíptica). Si entre un campo vertical y un dipolo receptor existe un ángulo de inclinación $\beta$ respecto al eje $z$, la potencia cae por el factor $G_R(\beta)/D_R \approx \cos^2\beta$. Si una antena es vertical y la otra horizontal ($\beta = 90^\circ$), el receptor no capta nada y el enlace queda «roto».</li>
+          <li><strong>Caso 3 · Polarización circular frente a lineal:</strong> si una antena transmite con polarización circular y la receptora es lineal (o viceversa), se pierde exactamente la mitad de la potencia ($-3.01\text{ dB}$) con independencia de la rotación en el plano.</li>
+          <li><strong>Caso 4 · Desadaptación de impedancias y pérdidas en líneas:</strong> cada enlace mal adaptado multiplica el balance por $(1 - |\Gamma|^2)$, atenuando tanto el alcance máximo como el margen de $S\!N\!R$.</li>
+        </ul>
+      </div>
+
+      <div class="figure-module">
+        <div class="chart-header">
+          <h3 class="chart-title">Laboratorio de enlace de Friis: orientación, polarización y alcance límite</h3>
+          <p class="chart-sub">Carga los problemas reales del tema o introduce desalineación angular ($\Delta\theta_T, \Delta\theta_R$), giro de polarización ($\psi$) y reflexión ($|\Gamma|$).</p>
+        </div>
+
+        <div class="btn-row" role="group" aria-label="Escenarios predefinidos de Friis">
+          <button type="button" class="preset-btn active" id="preset-f-ideal" onclick="applyFriisPreset('ideal')">Caso apuntes 1: Enlace óptimo ($10\text{ kW}$, $\lambda = 0.3\text{ m}$)</button>
+          <button type="button" class="preset-btn" id="preset-f-alcance" onclick="applyFriisPreset('alcance')">Caso apuntes 2: Sensibilidad $-80\text{ dBm}$ ($5\text{ W}$, $243.7\text{ km}$)</button>
+          <button type="button" class="preset-btn" id="preset-f-misalign" onclick="applyFriisPreset('misalign')">Desalineación angular ($35^\circ$ TX / $45^\circ$ RX)</button>
+          <button type="button" class="preset-btn" id="preset-f-crosspol" onclick="applyFriisPreset('crosspol')">Polarización cruzada ($\psi = 90^\circ$, enlace roto)</button>
+        </div>
+
+        <div class="lab-grid">
+          <div class="visual-stage">
+            <svg id="svg-friis-scene" class="svg-frame" viewBox="0 0 600 185" aria-label="Geometría de orientación y polarización entre antena emisora y receptora">
+              <!-- Drawn dynamically -->
+            </svg>
+
+            <svg id="svg-friis-waterfall" class="svg-frame" viewBox="0 0 600 220" aria-label="Desglose en decibelios del balance de enlace de Friis">
+              <!-- Drawn dynamically -->
+            </svg>
+
+            <div class="stats-row">
+              <div class="stat">
+                <div class="stat-label">Potencia recibida $P_R$</div>
+                <div class="stat-value" id="val-friis-pr">$-42.44\text{ dBm}$</div>
+                <div class="stat-delta" id="val-friis-pw">$57.0\text{ nW}$</div>
+              </div>
+              <div class="stat">
+                <div class="stat-label">Relación señal a ruido ($S\!N\!R$)</div>
+                <div class="stat-value" id="val-friis-snr">$59.7\text{ dB}$</div>
+                <div class="stat-delta compare" id="val-friis-noise">Ruido: $-102.17\text{ dBm}$ ($440\text{ K}, 10\text{ MHz}$)</div>
+              </div>
+              <div class="stat">
+                <div class="stat-label">Alcance máx. ($P_{R\text{, mín}} = -80\text{ dBm}$)</div>
+                <div class="stat-value" id="val-friis-range">$755\text{ km}$</div>
+                <div class="stat-delta neutral" id="val-friis-nm">$407.7\text{ NM}$</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="controls-panel">
+            <div class="control-group">
+              <div class="control-label-row">
+                <label class="control-label" for="sl-f-pt">Potencia TX $P_T$ ($\text{W}$)</label>
+                <span class="control-val" id="out-f-pt">$10000\text{ W}$</span>
+              </div>
+              <div class="slider-number-row">
+                <input type="range" id="sl-f-pt" min="1" max="10000" step="1" value="10000" oninput="syncFriisPtSlider(this.value)">
+                <input type="number" id="num-f-pt" min="1" max="10000" step="1" value="10000" oninput="syncFriisPtNum(this.value)">
+              </div>
+            </div>
+
+            <div class="control-group">
+              <div class="control-label-row">
+                <label class="control-label" for="sl-f-dist">Distancia $r$ ($\text{km}$)</label>
+                <span class="control-val" id="out-f-dist">$10.0\text{ km}$</span>
+              </div>
+              <div class="slider-number-row">
+                <input type="range" id="sl-f-dist" min="1" max="400" step="0.5" value="10" oninput="syncFriisDistSlider(this.value)">
+                <input type="number" id="num-f-dist" min="1" max="400" step="0.5" value="10" oninput="syncFriisDistNum(this.value)">
+              </div>
+            </div>
+
+            <div class="control-group">
+              <div class="control-label-row">
+                <label class="control-label" for="sl-f-lam">Longitud de onda $\lambda$ ($\text{m}$)</label>
+                <span class="control-val" id="out-f-lam">$0.30\text{ m}$</span>
+              </div>
+              <div class="slider-number-row">
+                <input type="range" id="sl-f-lam" min="0.05" max="5.0" step="0.05" value="0.3" oninput="syncFriisLamSlider(this.value)">
+                <input type="number" id="num-f-lam" min="0.05" max="5.0" step="0.05" value="0.3" oninput="syncFriisLamNum(this.value)">
+              </div>
+            </div>
+
+            <div class="control-group">
+              <div class="control-label-row">
+                <label class="control-label" for="sl-f-dt">Desalineación angular TX ($\Delta\theta_T$)</label>
+                <span class="control-val" id="out-f-dt">$0^\circ$</span>
+              </div>
+              <div class="slider-number-row">
+                <input type="range" id="sl-f-dt" min="0" max="88" step="1" value="0" oninput="syncFriisDtSlider(this.value)">
+                <input type="number" id="num-f-dt" min="0" max="88" step="1" value="0" oninput="syncFriisDtNum(this.value)">
+              </div>
+            </div>
+
+            <div class="control-group">
+              <div class="control-label-row">
+                <label class="control-label" for="sl-f-dr">Desalineación angular RX ($\Delta\theta_R$)</label>
+                <span class="control-val" id="out-f-dr">$0^\circ$</span>
+              </div>
+              <div class="slider-number-row">
+                <input type="range" id="sl-f-dr" min="0" max="88" step="1" value="0" oninput="syncFriisDrSlider(this.value)">
+                <input type="number" id="num-f-dr" min="0" max="88" step="1" value="0" oninput="syncFriisDrNum(this.value)">
+              </div>
+            </div>
+
+            <div class="control-group">
+              <div class="control-label-row">
+                <label class="control-label" for="sl-f-pol">Desajuste de polarización ($\psi$)</label>
+                <span class="control-val" id="out-f-pol">$0^\circ$</span>
+              </div>
+              <div class="slider-number-row">
+                <input type="range" id="sl-f-pol" min="0" max="90" step="1" value="0" oninput="syncFriisPolSlider(this.value)">
+                <input type="number" id="num-f-pol" min="0" max="90" step="1" value="0" oninput="syncFriisPolNum(this.value)">
+              </div>
+            </div>
+
+            <div class="control-group">
+              <label class="control-label" for="sel-f-poltype">Modo de polarización TX / RX</label>
+              <select id="sel-f-poltype" onchange="updateFriis()">
+                <option value="linear">Lineal TX — Lineal RX ($\cos^2\psi$)</option>
+                <option value="circ-lin">Circular TX — Lineal RX ($-3.01\text{ dB}$ fijo)</option>
+              </select>
+            </div>
+
+            <div class="control-group">
+              <div class="control-label-row">
+                <label class="control-label" for="sl-f-gamma">Desadaptación impedancias ($|\Gamma|$)</label>
+                <span class="control-val" id="out-f-gamma">0.00</span>
+              </div>
+              <div class="slider-number-row">
+                <input type="range" id="sl-f-gamma" min="0" max="0.9" step="0.05" value="0" oninput="syncFriisGamSlider(this.value)">
+                <input type="number" id="num-f-gamma" min="0" max="0.9" step="0.05" value="0" oninput="syncFriisGamNum(this.value)">
+              </div>
+            </div>
+
+            <div class="diagnosis-box">
+              <span class="diagnosis-tag">Interpretación física del enlace</span>
+              <div id="friis-diagnosis"></div>
+            </div>
+          </div>
+        </div>
+        <p class="source">Fuente: Ecuación de Friis, ruido térmico y problemas resueltos (Sección 5, Tema 1 AVI; $k = 1.38 \times 10^{-23}\text{ J/K}$, $1\text{ NM} = 1.852\text{ km}$).</p>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECCIÓN 4: ARRAY DE DIPOLOS EN FASE, CONTRAFASES Y DESFASE PROGRESIVO -->
+    <!-- ===================================================================== -->
+    <section id="sec-array" class="section-block">
+      <div class="prose-col">
+        <p class="section-kicker">04 · Agrupaciones de antenas (Arrays)</p>
+        <h2>Arrays de dipolos: alimentación en fase, contrafase y dirección preferente</h2>
+        <p>
+          Al disponer $N$ antenas idénticas separadas una distancia $d$ y alimentarlas con corrientes de amplitud y fase controladas ($I_1 = K_1 e^{j\alpha_1}I_o$, $I_2 = K_2 e^{j\alpha_2}I_o$, o con un desfase progresivo $\beta_n$), el campo total resulta del producto entre el diagrama de la antena base y el <strong>factor de array</strong> $F_A(\theta,\phi)$:
+        </p>
+
+        <div class="math-callout">
+          <div class="math-callout-label">Factor de array lineal uniforme de $N$ elementos</div>
+          $$F_A(\phi) = \frac{1}{N}\left|\sum_{n=0}^{N-1} e^{j n (k d \cos\phi + \beta)}\right|, \qquad k = \frac{2\pi}{\lambda}$$
+        </div>
+
+        <p>
+          Variando la separación $d/\lambda$ y el desfase entre corrientes $\beta$ se controla hacia dónde apunta la potencia sin mover mecánicamente la estructura:
+        </p>
+        <ul class="clean-list">
+          <li><strong>En fase ($\beta = 0^\circ$):</strong> los campos se suman constructivamente en la dirección perpendicular al eje del array ($\phi = 90^\circ$ y $270^\circ$, radiación <em>broadside</em>). Con $d = \lambda/2$ aparecen nulos exactos a lo largo del eje ($0^\circ$ y $180^\circ$).</li>
+          <li><strong>En contrafase ($\beta = 180^\circ$):</strong> las ondas se anulan en la perpendicular ($\phi = 90^\circ$ y $270^\circ$) y, para $d = \lambda/2$, se refuerzan en ambos extremos del eje ($0^\circ$ y $180^\circ$, radiación <em>end-fire</em> bidireccional).</li>
+          <li><strong>Desfase progresivo $\beta_n = \pm n k d$ (con $d = \lambda/4$):</strong> cuando $\beta = +kd$ ($+90^\circ$), la suma constructiva ocurre exclusivamente hacia $\phi = 180^\circ$ y se anula hacia $0^\circ$; si $\beta = -kd$ ($-90^\circ$), ocurre lo contrario y casi toda la potencia viaja hacia $\phi = 0^\circ$.</li>
+        </ul>
+      </div>
+
+      <div class="figure-module">
+        <div class="chart-header">
+          <h3 class="chart-title">Simulador de array lineal: lóbulos en fase, contrafase y haz unidireccional</h3>
+          <p class="chart-sub">Observa el <span class="hl-1">diagrama total resultante</span> y el <span class="hl-2">patrón del elemento individual</span> en el plano horizontal $\phi$.</p>
+        </div>
+
+        <div class="btn-row" role="group" aria-label="Casos clásicos de arrays">
+          <button type="button" class="preset-btn active" id="preset-a-broad" onclick="applyArrayPreset('broad')">En fase ($\beta = 0^\circ$, $d = \lambda/2$)</button>
+          <button type="button" class="preset-btn" id="preset-a-contra" onclick="applyArrayPreset('contra')">Contrafase ($\beta = 180^\circ$, $d = \lambda/2$)</button>
+          <button type="button" class="preset-btn" id="preset-a-plus" onclick="applyArrayPreset('plus')">Unidireccional $\beta_n = +nkd$ ($d = \lambda/4$)</button>
+          <button type="button" class="preset-btn" id="preset-a-minus" onclick="applyArrayPreset('minus')">Unidireccional $\beta_n = -nkd$ ($d = \lambda/4$)</button>
+        </div>
+
+        <div class="lab-grid reverse">
+          <div class="controls-panel">
+            <div class="control-group">
+              <div class="control-label-row">
+                <label class="control-label" for="sl-a-n">Número de elementos ($N$)</label>
+                <span class="control-val" id="out-a-n">$2$</span>
+              </div>
+              <div class="slider-number-row">
+                <input type="range" id="sl-a-n" min="2" max="6" step="1" value="2" oninput="syncArrayNSlider(this.value)">
+                <input type="number" id="num-a-n" min="2" max="6" step="1" value="2" oninput="syncArrayNNum(this.value)">
+              </div>
+            </div>
+
+            <div class="control-group">
+              <div class="control-label-row">
+                <label class="control-label" for="sl-a-d">Separación entre elementos ($d/\lambda$)</label>
+                <span class="control-val" id="out-a-d">$0.50\,\lambda$</span>
+              </div>
+              <div class="slider-number-row">
+                <input type="range" id="sl-a-d" min="0.1" max="1.5" step="0.05" value="0.5" oninput="syncArrayDSlider(this.value)">
+                <input type="number" id="num-a-d" min="0.1" max="1.5" step="0.05" value="0.5" oninput="syncArrayDNum(this.value)">
+              </div>
+            </div>
+
+            <div class="control-group">
+              <div class="control-label-row">
+                <label class="control-label" for="sl-a-beta">Desfase progresivo ($\beta$)</label>
+                <span class="control-val" id="out-a-beta">$0^\circ$</span>
+              </div>
+              <div class="slider-number-row">
+                <input type="range" id="sl-a-beta" min="-180" max="180" step="5" value="0" oninput="syncArrayBetaSlider(this.value)">
+                <input type="number" id="num-a-beta" min="-180" max="180" step="5" value="0" oninput="syncArrayBetaNum(this.value)">
+              </div>
+            </div>
+
+            <div class="control-group">
+              <label class="control-label" for="sel-a-elem">Orientación del dipolo base</label>
+              <select id="sel-a-elem" onchange="updateArray()">
+                <option value="omni">Dipolos verticales (omnidireccionales en $\phi$)</option>
+                <option value="dipole">Dipolos horizontales sobre eje X ($\sin\phi$)</option>
+              </select>
+            </div>
+
+            <div class="diagnosis-box">
+              <span class="diagnosis-tag">Comportamiento interferencial</span>
+              <div id="array-diagnosis"></div>
+            </div>
+          </div>
+
+          <div class="visual-stage">
+            <svg id="svg-array" class="svg-frame" viewBox="0 0 500 410" aria-label="Diagrama polar de radiación del array de antenas">
+              <!-- Drawn dynamically -->
+            </svg>
+          </div>
+        </div>
+        <p class="source">Fuente: Factor de array y conformación de haz con $\beta_n = \pm nkd$ (Diapositiva 42, Tema 1 AVI).</p>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECCIÓN 5: ANTENA SOBRE UN PLANO CONDUCTOR DE TIERRA                  -->
+    <!-- ===================================================================== -->
+    <section id="sec-tierra" class="section-block">
+      <div class="prose-col">
+        <p class="section-kicker">05 · Teoría de la carga imagen y monopolo de $\lambda/4$</p>
+        <h2>Orientación vertical frente a horizontal sobre un plano conductor de tierra ($\sigma = \infty$)</h2>
+        <p>
+          Cuando una antena se sitúa a una altura $h$ sobre un plano conductor perfecto ($\sigma = \infty$), la condición de contorno que exige campo eléctrico tangencial nulo sobre el plano se resuelve sustituyendo el suelo por una <strong>antena imagen</strong> especular situada a profundidad $-h$. El sentido de la corriente imagen depende radicalmente de la orientación del radiador:
+        </p>
+        <ul class="clean-list">
+          <li><strong>Orientación vertical ($I_V$):</strong> la corriente imagen vertical tiene el <strong>mismo sentido</strong> que la antena real. Ambos campos se suman en fase a ras de suelo (elevación $0^\circ$), reforzando la radiación horizontal en el hemisferio superior.</li>
+          <li><strong>Orientación horizontal ($I_H$):</strong> la corriente imagen horizontal tiene el <strong>sentido opuesto</strong> a la antena real. A ras de suelo, la onda directa y la reflejada llegan desfasadas $180^\circ$ y se anulan siempre; además, si $h \ll \lambda$, el lóbulo principal apunta hacia el cenit y la radiación rasante desaparece.</li>
+        </ul>
+
+        <div class="math-callout">
+          <div class="math-callout-label">El monopolo de $\lambda/4$ sobre plano conductor</div>
+          $$P_{\text{rad}} = \frac{1}{2}|I_o|^2 R_r \quad \text{(solo hemisferio superior)} \quad \Longrightarrow \quad R_{r\text{, monopolo }\lambda/4} = \frac{73\,\Omega}{2} \approx 36.6\,\Omega$$
+        </div>
+
+        <p>
+          Un <strong>monopolo de $\lambda/4$</strong> apoyado sobre un plano conductor genera en el hemisferio superior exactamente el mismo campo electromagnético que un dipolo de $\lambda/2$ en espacio libre, pero al no radiar hacia el hemisferio inferior disipa la mitad de potencia y reduce su resistencia de radiación a $36.6\,\Omega$. Por ello, en propagación por <strong>onda de superficie</strong> (sistemas NDB, Loran u Omega) se emplean monopolos verticales con polarización vertical: la polarización horizontal sufriría absorción directa en el suelo, mientras que la vertical alcanza aproximadamente $1\text{ NM} = 1.8532\text{ km}$ por cada vatio hasta $25\text{ W}$.
+        </p>
+      </div>
+
+      <div class="figure-module">
+        <div class="chart-header">
+          <h3 class="chart-title">Simulador de antena imagen sobre plano conductor perfecto ($\sigma = \infty$)</h3>
+          <p class="chart-sub">Alterna entre corriente vertical ($+I_V$) y horizontal ($-I_H$) y ajusta la altura $h/\lambda$ para ver el <span class="hl-1">diagrama sobre tierra</span> frente al <span class="hl-2">elemento aislado</span>.</p>
+        </div>
+
+        <div class="lab-grid">
+          <div class="visual-stage">
+            <svg id="svg-ground" class="svg-frame" viewBox="0 0 600 340" aria-label="Esquema de antena real, antena imagen y lóbulo en el hemisferio superior">
+              <!-- Drawn dynamically -->
+            </svg>
+          </div>
+
+          <div class="controls-panel">
+            <div class="control-group">
+              <span class="control-label">Orientación sobre el plano</span>
+              <div class="btn-row">
+                <button type="button" class="btn active" id="btn-g-vert" onclick="setGroundOrient('vertical')">Vertical ($+I_V$ imagen)</button>
+                <button type="button" class="btn" id="btn-g-horiz" onclick="setGroundOrient('horizontal')">Horizontal ($-I_H$ imagen)</button>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <span class="control-label">Alturas típicas</span>
+              <div class="btn-row">
+                <button type="button" class="preset-btn active" id="preset-g-mono" onclick="applyGroundPreset('mono')">Monopolo $\lambda/4$ ($h = 0$)</button>
+                <button type="button" class="preset-btn" id="preset-g-q" onclick="applyGroundPreset('quarter')">Altura $h = 0.25\,\lambda$</button>
+                <button type="button" class="preset-btn" id="preset-g-half" onclick="applyGroundPreset('half')">Altura $h = 0.50\,\lambda$</button>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <div class="control-label-row">
+                <label class="control-label" for="sl-g-h">Altura sobre el plano ($h/\lambda$)</label>
+                <span class="control-val" id="out-g-h">$0.00\,\lambda$</span>
+              </div>
+              <div class="slider-number-row">
+                <input type="range" id="sl-g-h" min="0" max="1.25" step="0.05" value="0" oninput="syncGroundHSlider(this.value)">
+                <input type="number" id="num-g-h" min="0" max="1.25" step="0.05" value="0" oninput="syncGroundHNum(this.value)">
+              </div>
+            </div>
+
+            <div class="diagnosis-box">
+              <span class="diagnosis-tag">Efecto de la imagen en $\sigma = \infty$</span>
+              <div id="ground-diagnosis"></div>
+            </div>
+          </div>
+        </div>
+        <p class="source">Fuente: Teoría de la carga imagen, monopolo $\lambda/4$ y onda de superficie (Diapositivas 43, 44 y 47, Tema 1 AVI).</p>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECCIÓN 6: SÍNTESIS COMPARATIVA Y AUTOEVALUACIÓN                      -->
+    <!-- ===================================================================== -->
+    <section id="sec-sintesis" class="section-block">
+      <div class="prose-col">
+        <p class="section-kicker">06 · Tabla resumen y verificación de conceptos</p>
+        <h2>Síntesis de configuraciones y casos en navegación aérea</h2>
+        <p>
+          La siguiente matriz resume cómo se relacionan la geometría física, la impedancia, la polarización y la orientación de cada configuración tratada en el tema.
+        </p>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Configuración</th>
+              <th>Impedancia / Adaptación</th>
+              <th>Orientación de máximos y nulos</th>
+              <th>Uso aeronáutico / Nota clave</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Dipolo en $\lambda/2$ (espacio libre)</strong></td>
+              <td class="mono-cell">$73 + j42.5\,\Omega$</td>
+              <td>Omnidireccional en el plano perpendicular; nulo en el eje del hilo ($D_o = 1.643$)</td>
+              <td>Referencia en $75\,\Omega$ coaxial compensando $X_A$ con $-42.5\,\Omega$</td>
+            </tr>
+            <tr>
+              <td><strong>Monopolo en $\lambda/4$ sobre tierra</strong></td>
+              <td class="mono-cell">$36.6\,\Omega$</td>
+              <td>Imagen $+I_V$ refuerza el horizonte; solo hemisferio superior</td>
+              <td>Onda de superficie (NDB, Loran, Omega); requiere polarización vertical</td>
+            </tr>
+            <tr>
+              <td><strong>Dipolo horizontal a altura $h$</strong></td>
+              <td class="mono-cell">Variable con $h/\lambda$</td>
+              <td>Imagen $-I_H$ anula el horizonte ($\alpha = 0^\circ$); lóbulos elevados</td>
+              <td>Polarización horizontal (p. ej. sistema VOR con dipolos horizontales)</td>
+            </tr>
+            <tr>
+              <td><strong>Cuadro + Omni (Cardioide)</strong></td>
+              <td class="mono-cell">Desfase $90^\circ$</td>
+              <td>$[1 + p\cos\phi]$: un único nulo y un máximo cuando $p = 1$</td>
+              <td>Radiogoniometría ADF: elimina la ambigüedad de $180^\circ$ del cuadro</td>
+            </tr>
+            <tr>
+              <td><strong>Array 2 elementos ($\beta_n = \pm nkd$)</strong></td>
+              <td class="mono-cell">$d = \lambda/4, \beta = \pm 90^\circ$</td>
+              <td>En fase: perpendicular; contrafase: eje; $\pm nkd$: unidireccional</td>
+              <td>Concentra la potencia radiada en una dirección preferente</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="prose-col">
+        <h3>Comprueba tu intuición sobre orientación y acoplamiento</h3>
+      </div>
+
+      <div class="quiz-grid">
+        <div class="quiz-card">
+          <p class="quiz-q">1. Un dipolo receptor vertical capta una emisión polarizada verticalmente, pero el avión alabea inclinándolo un ángulo $\beta = 90^\circ$ respecto al eje $z$. ¿Qué ocurre con el enlace?</p>
+          <div class="quiz-options">
+            <button type="button" class="quiz-opt" onclick="checkQuiz(1, 'a', this)">Pierde $3\text{ dB}$ pero mantiene el $50\%$ de potencia.</button>
+            <button type="button" class="quiz-opt" onclick="checkQuiz(1, 'b', this)">La potencia recibida cae a cero y el enlace queda roto.</button>
+            <button type="button" class="quiz-opt" onclick="checkQuiz(1, 'c', this)">Solo cambia la frecuencia Doppler percibida.</button>
+          </div>
+          <div class="quiz-feedback" id="quiz-fb-1"></div>
+        </div>
+
+        <div class="quiz-card">
+          <p class="quiz-q">2. Para lograr máxima transferencia de potencia desde un dipolo en $\lambda/2$ ($Z_A = 73 + j42.5\,\Omega$) hacia un cable de $73\,\Omega$, ¿qué elemento reactivo hace falta?</p>
+          <div class="quiz-options">
+            <button type="button" class="quiz-opt" onclick="checkQuiz(2, 'a', this)">Un condensador con reactancia $-42.5\,\Omega$ (para que $Z_L = Z_A^*$).</button>
+            <button type="button" class="quiz-opt" onclick="checkQuiz(2, 'b', this)">Una bobina de $+42.5\,\Omega$ que duplique la inductancia.</button>
+            <button type="button" class="quiz-opt" onclick="checkQuiz(2, 'c', this)">Una resistencia serie adicional de $42.5\,\Omega$.</button>
+          </div>
+          <div class="quiz-feedback" id="quiz-fb-2"></div>
+        </div>
+
+        <div class="quiz-card">
+          <p class="quiz-q">3. ¿Por qué un monopolo vertical de $\lambda/4$ sobre un plano conductor perfecto presenta $R_r = 36.6\,\Omega$ en lugar de $73\,\Omega$?</p>
+          <div class="quiz-options">
+            <button type="button" class="quiz-opt" onclick="checkQuiz(3, 'a', this)">Porque el conductor introduce el doble de pérdidas por efecto Joule.</button>
+            <button type="button" class="quiz-opt" onclick="checkQuiz(3, 'b', this)">Porque solo radia al hemisferio superior, emitiendo la mitad de potencia para la misma $I_o$.</button>
+            <button type="button" class="quiz-opt" onclick="checkQuiz(3, 'c', this)">Porque su corriente imagen tiene sentido opuesto y cancela el campo.</button>
+          </div>
+          <div class="quiz-feedback" id="quiz-fb-3"></div>
+        </div>
+
+        <div class="quiz-card">
+          <p class="quiz-q">4. En un array lineal de elementos separados $d = \lambda/4$ sobre el eje $x$, ¿qué consigue el desfase $\beta_n = +nkd$ respecto a $\beta_n = 0$?</p>
+          <div class="quiz-options">
+            <button type="button" class="quiz-opt" onclick="checkQuiz(4, 'a', this)">Concentra casi toda la potencia en un único sentido preferente ($180^\circ$).</button>
+            <button type="button" class="quiz-opt" onclick="checkQuiz(4, 'b', this)">Anula la radiación en todas las direcciones del plano horizontal.</button>
+            <button type="button" class="quiz-opt" onclick="checkQuiz(4, 'c', this)">Transforma el diagrama en un círculo isotrópico perfecto.</button>
+          </div>
+          <div class="quiz-feedback" id="quiz-fb-4"></div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="doc-footer">
+      Fuentes del material: Tema 1 — Antenas, Radiación y Propagación (Francisco Colodro Ruiz, Dpto. Ingeniería Electrónica, 4.º GIA, Universidad de Sevilla) y Tema 3 — Sistemas de Ayuda a la Navegación (VOR, ADF-NDB).
+    </footer>
+  </main>
+
+  <script>
+    const KATEX_OPTS = {
+      delimiters: [
+        { left: '$$', right: '$$', display: true },
+        { left: '$', right: '$', display: false }
+      ],
+      throwOnError: false
+    };
+
+    function renderMath(el) {
+      if (!el) return;
+      if (typeof renderMathInElement === 'function') {
+        renderMathInElement(el, KATEX_OPTS);
+      }
+    }
+
+    function setElHtmlAndMath(id, htmlStr) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.innerHTML = htmlStr;
+      renderMath(el);
+    }
+
+    /* ================================================================ */
+    /* MÓDULO 1: MODELO ELÉCTRICO TX / RX                               */
+    /* ================================================================ */
+    const circuitState = {
+      mode: 'tx',
+      rr: 73,
+      rc: 0,
+      xa: 42.5,
+      rg: 73,
+      xg: -42.5
+    };
+
+    function setCircuitMode(mode) {
+      circuitState.mode = mode;
+      const bTx = document.getElementById('btn-mode-tx');
+      const bRx = document.getElementById('btn-mode-rx');
+      if (bTx) bTx.classList.toggle('active', mode === 'tx');
+      if (bRx) bRx.classList.toggle('active', mode === 'rx');
+
+      const lblRg = document.getElementById('lbl-rg-ctrl');
+      const lblXg = document.getElementById('lbl-xg-ctrl');
+      const legUseful = document.getElementById('leg-useful');
+      const legOhmic = document.getElementById('leg-ohmic');
+      if (lblRg) {
+        lblRg.innerHTML = mode === 'tx' ? `Resistencia fuente $R_F$ ($\\Omega$)` : `Resistencia carga $R_L$ ($\\Omega$)`;
+        renderMath(lblRg);
+      }
+      if (lblXg) {
+        lblXg.innerHTML = mode === 'tx' ? `Reactancia fuente $X_F$ ($\\Omega$)` : `Reactancia carga $X_L$ ($\\Omega$)`;
+        renderMath(lblXg);
+      }
+      if (legUseful) legUseful.textContent = mode === 'tx' ? 'Potencia radiada útil' : 'Potencia entregada a carga RX';
+      if (legOhmic) legOhmic.textContent = mode === 'tx' ? 'Pérdida Joule en antena' : 'Pérdida interna en antena';
+
+      updateCircuit();
+    }
+
+    function applyCircuitPreset(key) {
+      const ids = ['preset-c-opt', 'preset-c-coax', 'preset-c-short', 'preset-c-mismatch'];
+      ids.forEach(function (id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove('active');
+      });
+      const map = {
+        opt: { rr: 73, rc: 0, xa: 42.5, rg: 73, xg: -42.5, btn: 'preset-c-opt' },
+        coax: { rr: 73, rc: 0, xa: 42.5, rg: 75, xg: 0, btn: 'preset-c-coax' },
+        short: { rr: 4, rc: 16, xa: -110, rg: 50, xg: 0, btn: 'preset-c-short' },
+        mismatch: { rr: 73, rc: 2, xa: 42.5, rg: 300, xg: 80, btn: 'preset-c-mismatch' }
+      };
+      const p = map[key];
+      if (!p) return;
+      const activeBtn = document.getElementById(p.btn);
+      if (activeBtn) activeBtn.classList.add('active');
+
+      circuitState.rr = p.rr;
+      circuitState.rc = p.rc;
+      circuitState.xa = p.xa;
+      circuitState.rg = p.rg;
+      circuitState.xg = p.xg;
+
+      setPair('sl-rr', 'num-rr', p.rr);
+      setPair('sl-rc', 'num-rc', p.rc);
+      setPair('sl-xa', 'num-xa', p.xa);
+      setPair('sl-rg', 'num-rg', p.rg);
+      setPair('sl-xg', 'num-xg', p.xg);
+      updateCircuit();
+    }
+
+    function setPair(slId, numId, val) {
+      const sl = document.getElementById(slId);
+      const nu = document.getElementById(numId);
+      if (sl) sl.value = val;
+      if (nu) nu.value = val;
+    }
+
+    function syncCircuitRrSlider(val) {
+      const nu = document.getElementById('num-rr');
+      if (nu) nu.value = val;
+      circuitState.rr = parseFloat(val) || 2;
+      updateCircuit();
+    }
+    function syncCircuitRrNum(val) {
+      const v = Math.max(2, Math.min(200, parseFloat(val) || 2));
+      const sl = document.getElementById('sl-rr');
+      if (sl) sl.value = v;
+      circuitState.rr = v;
+      updateCircuit();
+    }
+    function syncCircuitRcSlider(val) {
+      const nu = document.getElementById('num-rc');
+      if (nu) nu.value = val;
+      circuitState.rc = parseFloat(val) || 0;
+      updateCircuit();
+    }
+    function syncCircuitRcNum(val) {
+      const v = Math.max(0, Math.min(50, parseFloat(val) || 0));
+      const sl = document.getElementById('sl-rc');
+      if (sl) sl.value = v;
+      circuitState.rc = v;
+      updateCircuit();
+    }
+    function syncCircuitXaSlider(val) {
+      const nu = document.getElementById('num-xa');
+      if (nu) nu.value = val;
+      circuitState.xa = parseFloat(val) || 0;
+      updateCircuit();
+    }
+    function syncCircuitXaNum(val) {
+      const v = Math.max(-150, Math.min(150, parseFloat(val) || 0));
+      const sl = document.getElementById('sl-xa');
+      if (sl) sl.value = v;
+      circuitState.xa = v;
+      updateCircuit();
+    }
+    function syncCircuitRgSlider(val) {
+      const nu = document.getElementById('num-rg');
+      if (nu) nu.value = val;
+      circuitState.rg = parseFloat(val) || 5;
+      updateCircuit();
+    }
+    function syncCircuitRgNum(val) {
+      const v = Math.max(5, Math.min(300, parseFloat(val) || 5));
+      const sl = document.getElementById('sl-rg');
+      if (sl) sl.value = v;
+      circuitState.rg = v;
+      updateCircuit();
+    }
+    function syncCircuitXgSlider(val) {
+      const nu = document.getElementById('num-xg');
+      if (nu) nu.value = val;
+      circuitState.xg = parseFloat(val) || 0;
+      updateCircuit();
+    }
+    function syncCircuitXgNum(val) {
+      const v = Math.max(-150, Math.min(150, parseFloat(val) || 0));
+      const sl = document.getElementById('sl-xg');
+      if (sl) sl.value = v;
+      circuitState.xg = v;
+      updateCircuit();
+    }
+
+    function fmtSign(v) {
+      return v >= 0 ? `+${v}` : `${v}`;
+    }
+
+    function updateCircuit() {
+      const { mode, rr, rc, xa, rg, xg } = circuitState;
+      const ra = rr + rc;
+      const denom = (ra + rg) * (ra + rg) + (xa + xg) * (xa + xg);
+      const numG = (ra - rg) * (ra - rg) + (xa + xg) * (xa + xg);
+      const gamma2 = Math.min(1, Math.max(0, numG / denom));
+      const coupEff = 1 - gamma2;
+      const etaRad = rr / ra;
+
+      // In TX: useful radiated share of available power = coupEff * etaRad; ohmic share = coupEff * (1 - etaRad)
+      // In RX: useful load share of available antenna power = coupEff; internal antenna loss compared to ideal
+      let usefulPct = 0;
+      let ohmicPct = 0;
+      let reflectPct = gamma2 * 100;
+      if (mode === 'tx') {
+        usefulPct = coupEff * etaRad * 100;
+        ohmicPct = coupEff * (1 - etaRad) * 100;
+      } else {
+        usefulPct = coupEff * etaRad * 100;
+        ohmicPct = coupEff * (1 - etaRad) * 100;
+      }
+
+      setElHtmlAndMath('out-rr', `$${rr}\\,\\Omega$`);
+      setElHtmlAndMath('out-rc', `$${rc}\\,\\Omega$`);
+      setElHtmlAndMath('out-xa', `$${fmtSign(xa)}\\,\\Omega$`);
+      setElHtmlAndMath('out-rg', `$${rg}\\,\\Omega$`);
+      setElHtmlAndMath('out-xg', `$${fmtSign(xg)}\\,\\Omega$`);
+
+      const totalFrac = Math.max(1e-6, usefulPct / 100);
+      const lossDb = 10 * Math.log10(totalFrac);
+
+      setElHtmlAndMath('val-eff-total', `$${usefulPct.toFixed(1)}\\,\\%$`);
+      setElHtmlAndMath('val-loss-db', `$${lossDb.toFixed(2)}\\text{ dB}$ respecto al ideal`);
+      setElHtmlAndMath('val-gamma2', `$${gamma2.toFixed(3)}$`);
+      setElHtmlAndMath('val-eta-rad', `$\\eta_{\\text{rad}} = ${(etaRad * 100).toFixed(1)}\\,\\%$`);
+
+      const bU = document.getElementById('bar-useful');
+      const bO = document.getElementById('bar-ohmic');
+      const bR = document.getElementById('bar-reflect');
+      if (bU) bU.style.width = `${usefulPct.toFixed(1)}%`;
+      if (bO) bO.style.width = `${ohmicPct.toFixed(1)}%`;
+      if (bR) bR.style.width = `${Math.max(0, 100 - usefulPct - ohmicPct).toFixed(1)}%`;
+
+      drawCircuitSvg(mode, rr, rc, xa, rg, xg, coupEff);
+
+      const isMatchedR = Math.abs(ra - rg) < 1.5;
+      const isMatchedX = Math.abs(xa + xg) < 1.5;
+      let diag = ``;
+      if (isMatchedR && isMatchedX) {
+        diag = `<strong>Adaptación conjugada perfecta:</strong> se cumple $Z_{\\text{${mode === 'tx' ? 'F' : 'L'}}} = Z_A^*$ ($${ra} ${fmtSign(xg)}j\\,\\Omega$). La reactancia de la antena queda anulada y el acoplamiento es del $100\\,\\%$.`;
+      } else {
+        const compX = -xa;
+        const compType = compX < 0 ? `condensador serie` : `bobina serie`;
+        diag = `Existe desadaptación ($|\\Gamma|^2 = ${gamma2.toFixed(3)}$): la componente reactiva residual es $X_A + X_{\\text{${mode === 'tx' ? 'F' : 'L'}}} = ${(xa + xg).toFixed(1)}\\,\\Omega$. Para anular la reactancia de la antena ($X_A = ${fmtSign(xa)}\\,\\Omega$) y lograr $Z_{\\text{${mode === 'tx' ? 'F' : 'L'}}} = Z_A^*$, se requiere compensar con un ${compType} de $${fmtSign(compX)}\\,\\Omega$ y ajustar la resistencia a $${ra}\\,\\Omega$.`;
+      }
+      if (rc > 0) {
+        diag += ` Además, las pérdidas óhmicas ($R_C = ${rc}\\,\\Omega$) reducen la eficiencia intrínseca de radiación a $\\eta_{\\text{rad}} = ${(etaRad * 100).toFixed(1)}\\,\\%$.`;
+      }
+      setElHtmlAndMath('txrx-diagnosis', diag);
+    }
+
+    function drawCircuitSvg(mode, rr, rc, xa, rg, xg, coupEff) {
+      const svg = document.getElementById('svg-circuit');
+      if (!svg) return;
+      const isTx = mode === 'tx';
+      const strokeW = (1.5 + 2.5 * coupEff).toFixed(2);
+      const zLabelLeft = isTx ? `Z<tspan dy="3" font-size="75%">F</tspan><tspan dy="-3"> = ${rg} ${fmtSign(xg)}j Ω</tspan>` : `Z<tspan dy="3" font-size="75%">A</tspan><tspan dy="-3"> = ${rr + rc} ${fmtSign(xa)}j Ω</tspan>`;
+      const zLabelRight = isTx ? `Z<tspan dy="3" font-size="75%">A</tspan><tspan dy="-3"> = ${rr + rc} ${fmtSign(xa)}j Ω</tspan>` : `Z<tspan dy="3" font-size="75%">L</tspan><tspan dy="-3"> = ${rg} ${fmtSign(xg)}j Ω</tspan>`;
+
+      svg.innerHTML = `
+        <rect x="30" y="25" width="230" height="195" fill="none" stroke="var(--outline-variant)" stroke-dasharray="4 3" />
+        <rect x="340" y="25" width="230" height="195" fill="none" stroke="var(--outline-variant)" stroke-dasharray="4 3" />
+        <text x="42" y="45" class="svg-label">${isTx ? 'GENERADOR (FUENTE TX)' : 'ANTENA RECEPTORA (EQUIVALENTE)'}</text>
+        <text x="352" y="45" class="svg-label">${isTx ? 'ANTENA EMISORA' : 'RECEPTOR (CARGA RX)'}</text>
+
+        <!-- Loop wires -->
+        <polyline points="90,115 90,72 510,72 510,195 90,195 90,155" fill="none" stroke="var(--on-surface)" stroke-width="1.8" />
+
+        <!-- Voltage source circle -->
+        <circle cx="90" cy="135" r="22" fill="var(--background)" stroke="var(--on-surface)" stroke-width="1.8" />
+        <path d="M 79 135 Q 84.5 126 90 135 T 101 135" fill="none" stroke="var(--on-surface)" stroke-width="1.5" />
+        <text x="45" y="139" class="svg-label-ink">${isTx ? 'V' : 'V'}<tspan dy="3" font-size="75%">${isTx ? 'S' : 'A'}</tspan></text>
+
+        <!-- Left impedance block -->
+        <rect x="145" y="57" width="95" height="30" fill="var(--surface-container-low)" stroke="var(--on-surface)" stroke-width="1.5" />
+        <text x="192" y="76" text-anchor="middle" class="svg-label-ink">${isTx ? 'R' : 'R'}<tspan dy="3" font-size="75%">${isTx ? 'F' : 'r+C'}</tspan><tspan dy="-3"> + jX</tspan><tspan dy="3" font-size="75%">${isTx ? 'F' : 'A'}</tspan></text>
+        <text x="192" y="106" text-anchor="middle" class="svg-label">${zLabelLeft}</text>
+
+        <!-- Right side components -->
+        ${isTx ? `
+          <rect x="470" y="90" width="80" height="24" fill="var(--background)" stroke="var(--data-2)" stroke-width="1.6" />
+          <text x="510" y="106" text-anchor="middle" class="svg-label-compare">R<tspan dy="3" font-size="75%">C</tspan><tspan dy="-3"> = ${rc} Ω</tspan></text>
+          <rect x="470" y="124" width="80" height="24" fill="var(--background)" stroke="var(--data-1)" stroke-width="2" />
+          <text x="510" y="140" text-anchor="middle" class="svg-label-story">R<tspan dy="3" font-size="75%">r</tspan><tspan dy="-3"> = ${rr} Ω</tspan></text>
+          <rect x="470" y="158" width="80" height="24" fill="var(--background)" stroke="var(--on-surface)" stroke-width="1.5" />
+          <text x="510" y="174" text-anchor="middle" class="svg-label-ink">jX<tspan dy="3" font-size="75%">A</tspan><tspan dy="-3"> = ${fmtSign(xa)}j</tspan></text>
+        ` : `
+          <rect x="465" y="108" width="90" height="52" fill="var(--background)" stroke="var(--data-1)" stroke-width="2" />
+          <text x="510" y="131" text-anchor="middle" class="svg-label-story">Z<tspan dy="3" font-size="75%">L</tspan><tspan dy="-3"> = R</tspan><tspan dy="3" font-size="75%">L</tspan><tspan dy="-3">+jX</tspan><tspan dy="3" font-size="75%">L</tspan></text>
+          <text x="510" y="150" text-anchor="middle" class="svg-label">${rg} ${fmtSign(xg)}j Ω</text>
+        `}
+
+        <!-- Terminal dots A and B -->
+        <circle cx="300" cy="72" r="4" fill="var(--on-surface)" />
+        <circle cx="300" cy="195" r="4" fill="var(--on-surface)" />
+        <text x="300" y="60" text-anchor="middle" class="svg-label">Bornes</text>
+
+        <!-- Current arrow -->
+        <line x1="265" y1="72" x2="335" y2="72" stroke="var(--data-1)" stroke-width="${strokeW}" />
+        <polygon points="335,72 325,66 325,78" fill="var(--data-1)" />
+        <text x="300" y="92" text-anchor="middle" class="svg-label-story">I<tspan dy="3" font-size="75%">o</tspan></text>
+
+        <!-- Radiation waves graphic -->
+        <path d="M 565 112 Q 582 135 565 158" fill="none" stroke="var(--data-1)" stroke-width="1.8" opacity="${(0.2 + 0.8 * coupEff).toFixed(2)}" />
+        <path d="M 575 100 Q 598 135 575 170" fill="none" stroke="var(--data-1)" stroke-width="1.5" opacity="${(0.2 + 0.8 * coupEff).toFixed(2)}" />
+        <text x="455" y="212" text-anchor="middle" class="svg-label">${zLabelRight}</text>
+      `;
+    }
+
+    /* ================================================================ */
+    /* MÓDULO 2: DIAGRAMAS DE RADIACIÓN Y CARDIOIDE                     */
+    /* ================================================================ */
+    const polarState = {
+      mode: 'dipole',
+      mag: 'power',
+      p: 1.0,
+      rot: 0,
+      inc: 30
+    };
+
+    function setPolarMode(mode) {
+      polarState.mode = mode;
+      ['btn-pat-dipole', 'btn-pat-loop', 'btn-pat-cardioid'].forEach(function (id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove('active');
+      });
+      const map = { dipole: 'btn-pat-dipole', loop: 'btn-pat-loop', cardioid: 'btn-pat-cardioid' };
+      const active = document.getElementById(map[mode]);
+      if (active) active.classList.add('active');
+
+      const grpP = document.getElementById('grp-cardioid-p');
+      if (grpP) grpP.style.display = mode === 'cardioid' ? 'flex' : 'none';
+      updatePolar();
+    }
+
+    function setPolarMag(mag) {
+      polarState.mag = mag;
+      const bP = document.getElementById('btn-mag-power');
+      const bF = document.getElementById('btn-mag-field');
+      if (bP) bP.classList.toggle('active', mag === 'power');
+      if (bF) bF.classList.toggle('active', mag === 'field');
+      updatePolar();
+    }
+
+    function syncPolarPSlider(val) {
+      const nu = document.getElementById('num-p');
+      if (nu) nu.value = val;
+      polarState.p = parseFloat(val) || 0;
+      updatePolar();
+    }
+    function syncPolarPNum(val) {
+      const v = Math.max(0, Math.min(1.5, parseFloat(val) || 0));
+      const sl = document.getElementById('sl-p');
+      if (sl) sl.value = v;
+      polarState.p = v;
+      updatePolar();
+    }
+    function syncPolarRotSlider(val) {
+      const nu = document.getElementById('num-rot');
+      if (nu) nu.value = val;
+      polarState.rot = parseFloat(val) || 0;
+      updatePolar();
+    }
+    function syncPolarRotNum(val) {
+      const v = Math.max(-180, Math.min(180, parseFloat(val) || 0));
+      const sl = document.getElementById('sl-rot');
+      if (sl) sl.value = v;
+      polarState.rot = v;
+      updatePolar();
+    }
+    function syncPolarIncSlider(val) {
+      const nu = document.getElementById('num-inc');
+      if (nu) nu.value = val;
+      polarState.inc = parseFloat(val) || 0;
+      updatePolar();
+    }
+    function syncPolarIncNum(val) {
+      const v = Math.max(-180, Math.min(180, parseFloat(val) || 0));
+      const sl = document.getElementById('sl-inc');
+      if (sl) sl.value = v;
+      polarState.inc = v;
+      updatePolar();
+    }
+
+    function evalPolarPattern(angleDeg) {
+      const { mode, mag, p, rot } = polarState;
+      const rad = ((angleDeg - rot) * Math.PI) / 180;
+      let field = 0;
+      if (mode === 'dipole') {
+        const c = Math.cos(rad);
+        if (Math.abs(c) < 1e-6) {
+          field = 0;
+        } else {
+          field = Math.abs(Math.cos((Math.PI / 2) * Math.sin(rad)) / c);
+        }
+      } else if (mode === 'loop') {
+        field = Math.abs(Math.cos(rad));
+      } else {
+        field = Math.abs(1 + p * Math.cos(rad)) / (1 + p);
+      }
+      return mag === 'power' ? field * field : field;
+    }
+
+    function updatePolar() {
+      const { mode, mag, p, rot, inc } = polarState;
+      setElHtmlAndMath('out-p', `$${p.toFixed(2)}$`);
+      setElHtmlAndMath('out-rot', `$${rot}^\\circ$`);
+      setElHtmlAndMath('out-inc', `$${inc}^\\circ$`);
+
+      const svg = document.getElementById('svg-polar');
+      if (!svg) return;
+
+      const cx = 240;
+      const cy = 210;
+      const R = 155;
+
+      // Grid rings & axes
+      let gridHtml = '';
+      [0.25, 0.5, 0.75, 1.0].forEach(function (f) {
+        const r = R * f;
+        gridHtml += `<circle cx="${cx}" cy="${cy}" r="${r.toFixed(1)}" class="${f === 1.0 ? 'series-compare' : 'gridline'}" ${f === 1.0 ? 'stroke-dasharray="4 3"' : ''} />`;
+      });
+
+      const angleLabels = [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330];
+      angleLabels.forEach(function (deg) {
+        const rad = (deg * Math.PI) / 180;
+        const x2 = cx + R * Math.cos(rad);
+        const y2 = cy - R * Math.sin(rad);
+        const lx = cx + (R + 18) * Math.cos(rad);
+        const ly = cy - (R + 18) * Math.sin(rad) + 4;
+        gridHtml += `<line x1="${cx}" y1="${cy}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" class="gridline" />`;
+        gridHtml += `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" class="svg-label">${deg}°</text>`;
+      });
+
+      // Story curve
+      const pts = [];
+      for (let a = 0; a <= 360; a += 2) {
+        const val = evalPolarPattern(a);
+        const rad = (a * Math.PI) / 180;
+        const rr = R * val;
+        const px = cx + rr * Math.cos(rad);
+        const py = cy - rr * Math.sin(rad);
+        pts.push(`${px.toFixed(1)},${py.toFixed(1)}`);
+      }
+
+      // Incident wave ray
+      const incVal = evalPolarPattern(inc);
+      const incRad = (inc * Math.PI) / 180;
+      const ix = cx + R * 1.05 * Math.cos(incRad);
+      const iy = cy - R * 1.05 * Math.sin(incRad);
+      const mx = cx + R * incVal * Math.cos(incRad);
+      const my = cy - R * incVal * Math.sin(incRad);
+
+      // Antenna orientation indicator inside center
+      const rotRad = (rot * Math.PI) / 180;
+      const ax1 = cx - 22 * Math.sin(rotRad);
+      const ay1 = cy - 22 * Math.cos(rotRad);
+      const ax2 = cx + 22 * Math.sin(rotRad);
+      const ay2 = cy + 22 * Math.cos(rotRad);
+
+      svg.innerHTML = `
+        ${gridHtml}
+        <circle cx="${cx}" cy="${cy}" r="${(R * (mode === 'dipole' && mag === 'power' ? 1 / 1.643 : 1)).toFixed(1)}" class="series-context" />
+        <polygon points="${pts.join(' ')}" class="series-story-fill" />
+        <line x1="${cx}" y1="${cy}" x2="${ix.toFixed(1)}" y2="${iy.toFixed(1)}" stroke="var(--data-2)" stroke-width="1.8" stroke-dasharray="5 3" />
+        <circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="5" fill="var(--data-1)" stroke="var(--background)" stroke-width="1.5" />
+        <line x1="${ax1.toFixed(1)}" y1="${ay1.toFixed(1)}" x2="${ax2.toFixed(1)}" y2="${ay2.toFixed(1)}" stroke="var(--on-surface)" stroke-width="3" />
+        <text x="14" y="22" class="svg-label-story">Patrón normalizado (${mag === 'power' ? 'Ganancia |E|<tspan dy="-4" font-size="80%">2</tspan><tspan dy="4">)</tspan>' : 'Campo |E|)'}</text>
+        <text x="14" y="38" class="svg-label-compare">Rayo incidente φ<tspan dy="3" font-size="75%">inc</tspan><tspan dy="-3"> = ${inc}°</tspan></text>
+      `;
+
+      const dbRel = incVal > 1e-4 ? (mag === 'power' ? 10 * Math.log10(incVal) : 20 * Math.log10(incVal)).toFixed(2) : '-\\infty';
+      let extra = '';
+      if (mode === 'dipole') {
+        const gAbs = (1.643 * (mag === 'power' ? incVal : incVal * incVal)).toFixed(3);
+        extra = `En el dipolo en $\\lambda/2$, la directividad máxima es $D_o = 1.643$ ($2.16\\text{ dB}$) perpendicular al hilo; en la dirección $\\phi_{\\text{inc}} = ${inc}^\\circ$, la ganancia vale $G = ${gAbs}$ ($${dbRel}\\text{ dB}$ respecto al máximo).`;
+      } else if (mode === 'loop') {
+        const opp = inc >= 0 ? inc - 180 : inc + 180;
+        extra = `El cuadro magnético recibe un nivel relativo de $${incVal.toFixed(3)}$ ($${dbRel}\\text{ dB}$). Como el diagrama es simétrico ($|\\cos\\phi|$), la dirección opuesta ($${opp}^\\circ$) produciría exactamente la misma lectura: existe <strong>ambigüedad de $180^\\circ$</strong>.`;
+      } else {
+        if (Math.abs(p - 1) < 0.06) {
+          extra = `Con $p = 1.00$, la combinación omni + cuadro con desfase de $90^\\circ$ genera un <strong>cardioide puro</strong> con un único nulo en $${rot >= 0 ? rot - 180 : rot + 180}^\\circ$. La ambigüedad de sentido queda resuelta; nivel en $\\phi_{\\text{inc}}$: $${incVal.toFixed(3)}$ ($${dbRel}\\text{ dB}$).`;
+        } else if (p < 1) {
+          extra = `Con $p = ${p.toFixed(2)} < 1$, el patrón no llega a anularse completamente ($1 - p = ${(1 - p).toFixed(2)}$ en la parte trasera); nivel en $\\phi_{\\text{inc}}$: $${incVal.toFixed(3)}$.`;
+        } else {
+          extra = `Con $p = ${p.toFixed(2)} > 1$, aparece un lóbulo trasero secundario y dos nulos cercanos a la parte posterior, degradando la unicidad del cardioide.`;
+        }
+      }
+      setElHtmlAndMath('polar-readout', extra);
+    }
+
+    /* ================================================================ */
+    /* MÓDULO 3: ECUACIÓN DE FRIIS Y POLARIZACIÓN                       */
+    /* ================================================================ */
+    const friisState = {
+      pt: 10000,
+      distKm: 10,
+      lam: 0.3,
+      dtDbi: 10,
+      drDbi: 10,
+      dThetaT: 0,
+      dThetaR: 0,
+      polDeg: 0,
+      polType: 'linear',
+      gamma: 0
+    };
+
+    function applyFriisPreset(key) {
+      ['preset-f-ideal', 'preset-f-alcance', 'preset-f-misalign', 'preset-f-crosspol'].forEach(function (id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove('active');
+      });
+      const map = {
+        ideal: { pt: 10000, distKm: 10, lam: 0.3, dtDbi: 10, drDbi: 10, dThetaT: 0, dThetaR: 0, polDeg: 0, polType: 'linear', gamma: 0, btn: 'preset-f-ideal' },
+        alcance: { pt: 5, distKm: 243.7, lam: 2.5, dtDbi: 10 * Math.log10(2), drDbi: 10 * Math.log10(1.5), dThetaT: 0, dThetaR: 0, polDeg: 0, polType: 'linear', gamma: 0, btn: 'preset-f-alcance' },
+        misalign: { pt: 10000, distKm: 10, lam: 0.3, dtDbi: 10, drDbi: 10, dThetaT: 35, dThetaR: 45, polDeg: 15, polType: 'linear', gamma: 0.2, btn: 'preset-f-misalign' },
+        crosspol: { pt: 10000, distKm: 10, lam: 0.3, dtDbi: 10, drDbi: 10, dThetaT: 0, dThetaR: 0, polDeg: 90, polType: 'linear', gamma: 0, btn: 'preset-f-crosspol' }
+      };
+      const p = map[key];
+      if (!p) return;
+      const b = document.getElementById(p.btn);
+      if (b) b.classList.add('active');
+
+      Object.assign(friisState, p);
+      setPair('sl-f-pt', 'num-f-pt', p.pt);
+      setPair('sl-f-dist', 'num-f-dist', p.distKm);
+      setPair('sl-f-lam', 'num-f-lam', p.lam);
+      setPair('sl-f-dt', 'num-f-dt', p.dThetaT);
+      setPair('sl-f-dr', 'num-f-dr', p.dThetaR);
+      setPair('sl-f-pol', 'num-f-pol', p.polDeg);
+      setPair('sl-f-gamma', 'num-f-gamma', p.gamma);
+      const sel = document.getElementById('sel-f-poltype');
+      if (sel) sel.value = p.polType;
+
+      updateFriis();
+    }
+
+    function syncFriisPtSlider(v) { const n = document.getElementById('num-f-pt'); if (n) n.value = v; friisState.pt = parseFloat(v) || 1; updateFriis(); }
+    function syncFriisPtNum(v) { const c = Math.max(1, Math.min(10000, parseFloat(v) || 1)); const s = document.getElementById('sl-f-pt'); if (s) s.value = c; friisState.pt = c; updateFriis(); }
+    function syncFriisDistSlider(v) { const n = document.getElementById('num-f-dist'); if (n) n.value = v; friisState.distKm = parseFloat(v) || 1; updateFriis(); }
+    function syncFriisDistNum(v) { const c = Math.max(1, Math.min(400, parseFloat(v) || 1)); const s = document.getElementById('sl-f-dist'); if (s) s.value = c; friisState.distKm = c; updateFriis(); }
+    function syncFriisLamSlider(v) { const n = document.getElementById('num-f-lam'); if (n) n.value = v; friisState.lam = parseFloat(v) || 0.05; updateFriis(); }
+    function syncFriisLamNum(v) { const c = Math.max(0.05, Math.min(5, parseFloat(v) || 0.05)); const s = document.getElementById('sl-f-lam'); if (s) s.value = c; friisState.lam = c; updateFriis(); }
+    function syncFriisDtSlider(v) { const n = document.getElementById('num-f-dt'); if (n) n.value = v; friisState.dThetaT = parseFloat(v) || 0; updateFriis(); }
+    function syncFriisDtNum(v) { const c = Math.max(0, Math.min(88, parseFloat(v) || 0)); const s = document.getElementById('sl-f-dt'); if (s) s.value = c; friisState.dThetaT = c; updateFriis(); }
+    function syncFriisDrSlider(v) { const n = document.getElementById('num-f-dr'); if (n) n.value = v; friisState.dThetaR = parseFloat(v) || 0; updateFriis(); }
+    function syncFriisDrNum(v) { const c = Math.max(0, Math.min(88, parseFloat(v) || 0)); const s = document.getElementById('sl-f-dr'); if (s) s.value = c; friisState.dThetaR = c; updateFriis(); }
+    function syncFriisPolSlider(v) { const n = document.getElementById('num-f-pol'); if (n) n.value = v; friisState.polDeg = parseFloat(v) || 0; updateFriis(); }
+    function syncFriisPolNum(v) { const c = Math.max(0, Math.min(90, parseFloat(v) || 0)); const s = document.getElementById('sl-f-pol'); if (s) s.value = c; friisState.polDeg = c; updateFriis(); }
+    function syncFriisGamSlider(v) { const n = document.getElementById('num-f-gamma'); if (n) n.value = v; friisState.gamma = parseFloat(v) || 0; updateFriis(); }
+    function syncFriisGamNum(v) { const c = Math.max(0, Math.min(0.9, parseFloat(v) || 0)); const s = document.getElementById('sl-f-gamma'); if (s) s.value = c; friisState.gamma = c; updateFriis(); }
+
+    function updateFriis() {
+      const sel = document.getElementById('sel-f-poltype');
+      if (sel) friisState.polType = sel.value;
+
+      const { pt, distKm, lam, dtDbi, drDbi, dThetaT, dThetaR, polDeg, polType, gamma } = friisState;
+      setElHtmlAndMath('out-f-pt', `$${pt}\\text{ W}$`);
+      setElHtmlAndMath('out-f-dist', `$${distKm.toFixed(1)}\\text{ km}$`);
+      setElHtmlAndMath('out-f-lam', `$${lam.toFixed(2)}\\text{ m}$`);
+      setElHtmlAndMath('out-f-dt', `$${dThetaT}^\\circ$`);
+      setElHtmlAndMath('out-f-dr', `$${dThetaR}^\\circ$`);
+      setElHtmlAndMath('out-f-pol', `$${polDeg}^\\circ$`);
+      setElHtmlAndMath('out-f-gamma', `$${gamma.toFixed(2)}$`);
+
+      const rM = distKm * 1000;
+      const ptDbm = 10 * Math.log10(pt * 1000);
+      const dtLin = Math.pow(10, dtDbi / 10);
+      const drLin = Math.pow(10, drDbi / 10);
+
+      // Angular misalignment factor: cos^4(theta) for directional beam approximation
+      const beamFactorT = Math.pow(Math.cos((dThetaT * Math.PI) / 180), 4);
+      const beamFactorR = Math.pow(Math.cos((dThetaR * Math.PI) / 180), 4);
+      const misalignLin = beamFactorT * beamFactorR;
+      const misalignDb = 10 * Math.log10(Math.max(1e-12, misalignLin));
+
+      // Polarization loss
+      let polLin = 1;
+      if (polType === 'circ-lin') {
+        polLin = 0.5;
+      } else {
+        const c = Math.cos((polDeg * Math.PI) / 180);
+        polLin = c * c;
+      }
+      const isBrokenPol = polType === 'linear' && polDeg >= 89.5;
+      const polDb = isBrokenPol ? -120 : 10 * Math.log10(Math.max(1e-12, polLin));
+
+      // Impedance mismatch
+      const impLin = 1 - gamma * gamma;
+      const impDb = 10 * Math.log10(Math.max(1e-6, impLin));
+
+      // Free space path loss
+      const fsplLin = Math.pow(lam / (4 * Math.PI * rM), 2);
+      const fsplDb = 10 * Math.log10(fsplLin);
+
+      const prW = isBrokenPol ? 0 : pt * dtLin * drLin * fsplLin * misalignLin * polLin * impLin;
+      const prDbm = isBrokenPol ? -Infinity : ptDbm + dtDbi + drDbi + fsplDb + misalignDb + polDb + impDb;
+
+      // Thermal noise from source example: TA+TRX = 440 K, B = 10 MHz => -102.17 dBm
+      const noiseW = 1.38e-23 * 440 * 10e6;
+      const noiseDbm = 10 * Math.log10(noiseW * 1000);
+      const snrDb = isBrokenPol ? -Infinity : prDbm - noiseDbm;
+
+      // Max range for sensitivity -80 dBm (1e-11 W)
+      const pSensW = 1e-11;
+      const rMaxM = isBrokenPol ? 0 : (lam / (4 * Math.PI)) * Math.sqrt((pt * dtLin * drLin * misalignLin * polLin * impLin) / pSensW);
+      const rMaxKm = rMaxM / 1000;
+      const rMaxNm = rMaxKm / 1.852;
+
+      if (isBrokenPol) {
+        setElHtmlAndMath('val-friis-pr', `$0\\text{ W}$ ($-\\infty\\text{ dBm}$)`);
+        setElHtmlAndMath('val-friis-pw', `Enlace roto`);
+        setElHtmlAndMath('val-friis-snr', `$-\\infty\\text{ dB}$`);
+        setElHtmlAndMath('val-friis-range', `$0\\text{ km}$`);
+        setElHtmlAndMath('val-friis-nm', `$0\\text{ NM}$`);
+      } else {
+        setElHtmlAndMath('val-friis-pr', `$${prDbm.toFixed(2)}\\text{ dBm}$`);
+        let pwTxt = '';
+        if (prW >= 1e-3) pwTxt = `$${(prW * 1000).toFixed(2)}\\text{ mW}$`;
+        else if (prW >= 1e-6) pwTxt = `$${(prW * 1e6).toFixed(2)}\\,\\mu\\text{W}$`;
+        else if (prW >= 1e-9) pwTxt = `$${(prW * 1e9).toFixed(2)}\\text{ nW}$`;
+        else pwTxt = `$${(prW * 1e12).toFixed(2)}\\text{ pW}$`;
+        setElHtmlAndMath('val-friis-pw', pwTxt);
+        setElHtmlAndMath('val-friis-snr', `$${snrDb.toFixed(1)}\\text{ dB}$`);
+        setElHtmlAndMath('val-friis-range', `$${rMaxKm.toFixed(1)}\\text{ km}$`);
+        setElHtmlAndMath('val-friis-nm', `$${rMaxNm.toFixed(1)}\\text{ NM}$`);
+      }
+
+      drawFriisScene(dThetaT, dThetaR, polDeg, polType, isBrokenPol, Math.min(1, misalignLin * polLin * impLin));
+      drawFriisWaterfall(ptDbm, dtDbi + drDbi, fsplDb, misalignDb, polDb, impDb, prDbm, isBrokenPol);
+
+      let diag = '';
+      if (isBrokenPol) {
+        diag = `<strong>Polarización ortogonal ($\\psi = 90^\\circ$):</strong> el campo eléctrico emitido es perpendicular al eje del dipolo receptor ($\\cos^2(90^\\circ) = 0$). Aunque la potencia emitida sea de $${pt}\\text{ W}$, el receptor no capta señal y el enlace queda roto.`;
+      } else {
+        diag = `Pérdidas por espacio libre: $${fsplDb.toFixed(2)}\\text{ dB}$ a $r = ${distKm.toFixed(1)}\\text{ km}$. `;
+        if (misalignDb < -0.2) diag += `La desalineación angular resta $${Math.abs(misalignDb).toFixed(2)}\\text{ dB}$ ($D_T, D_R \\to G_T, G_R$). `;
+        if (polDb < -0.1) diag += `El desajuste de polarización resta $${Math.abs(polDb).toFixed(2)}\\text{ dB}$. `;
+        if (impDb < -0.1) diag += `La desadaptación de impedancias ($|\\Gamma| = ${gamma.toFixed(2)}$) resta $${Math.abs(impDb).toFixed(2)}\\text{ dB}$. `;
+        if (misalignDb >= -0.2 && polDb >= -0.1 && impDb >= -0.1) {
+          diag += `Antenas alineadas en ganancia máxima, polarización acoplada y adaptación ideal: se alcanza el balance óptimo de Friis.`;
+        }
+      }
+      setElHtmlAndMath('friis-diagnosis', diag);
+    }
+
+    function drawFriisScene(dT, dR, polDeg, polType, isBroken, linkQuality) {
+      const svg = document.getElementById('svg-friis-scene');
+      if (!svg) return;
+      const op = isBroken ? 0.12 : (0.25 + 0.75 * Math.pow(linkQuality, 0.35)).toFixed(2);
+      const tRot = -dT;
+      const rRot = dR;
+      const polTilt = polType === 'circ-lin' ? 45 : polDeg;
+
+      svg.innerHTML = `
+        <line x1="85" y1="95" x2="515" y2="95" stroke="var(--outline-variant)" stroke-dasharray="4 3" />
+        <text x="300" y="172" text-anchor="middle" class="svg-label">Línea de visión directa (r = ${friisState.distKm.toFixed(1)} km, λ = ${friisState.lam.toFixed(2)} m)</text>
+
+        <!-- TX Antenna & Beam -->
+        <g transform="translate(85, 95) rotate(${tRot})">
+          <path d="M 0 0 L 120 -35 A 125 125 0 0 1 120 35 Z" fill="color-mix(in srgb, var(--data-1) 14%, transparent)" stroke="var(--data-1)" stroke-width="1.4" />
+          <line x1="0" y1="-34" x2="0" y2="34" stroke="var(--on-surface)" stroke-width="3" />
+          <circle cx="0" cy="0" r="4" fill="var(--data-1)" />
+        </g>
+        <text x="85" y="25" text-anchor="middle" class="svg-label-ink">TX (Δθ<tspan dy="3" font-size="75%">T</tspan><tspan dy="-3"> = ${dT}°)</tspan></text>
+
+        <!-- Wave & Polarization plane in middle -->
+        <line x1="125" y1="95" x2="475" y2="95" stroke="var(--data-1)" stroke-width="${isBroken ? 1 : 2.5}" opacity="${op}" ${isBroken ? 'stroke-dasharray="3 4"' : ''} />
+        <g transform="translate(300, 95)">
+          <ellipse cx="0" cy="0" rx="18" ry="34" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="1" />
+          <line x1="0" y1="-26" x2="0" y2="26" stroke="var(--data-1)" stroke-width="2" />
+          <line x1="0" y1="-26" x2="0" y2="26" stroke="var(--data-2)" stroke-width="2" transform="rotate(${polTilt})" stroke-dasharray="3 2" />
+          <text x="0" y="-44" text-anchor="middle" class="svg-label-compare">Polarización ψ = ${polType === 'circ-lin' ? 'Circular/Lineal' : polDeg + '°'}</text>
+        </g>
+
+        <!-- RX Antenna & Beam -->
+        <g transform="translate(515, 95) rotate(${rRot})">
+          <path d="M 0 0 L -120 -35 A 125 125 0 0 0 -120 35 Z" fill="color-mix(in srgb, var(--data-2) 12%, transparent)" stroke="var(--data-2)" stroke-width="1.4" />
+          <line x1="0" y1="-34" x2="0" y2="34" stroke="var(--on-surface)" stroke-width="3" />
+          <circle cx="0" cy="0" r="4" fill="var(--data-2)" />
+        </g>
+        <text x="515" y="25" text-anchor="middle" class="svg-label-ink">RX (Δθ<tspan dy="3" font-size="75%">R</tspan><tspan dy="-3"> = ${dR}°)</tspan></text>
+      `;
+    }
+
+    function drawFriisWaterfall(ptDbm, gainsDb, fsplDb, misDb, polDb, impDb, prDbm, isBroken) {
+      const svg = document.getElementById('svg-friis-waterfall');
+      if (!svg) return;
+
+      const items = [
+        { key: 'pt', label: 'Potencia TX (dBm)', val: ptDbm, color: 'var(--data-1)' },
+        { key: 'gains', label: 'Directividades D<tspan dy="3" font-size="75%">T</tspan><tspan dy="-3"> + D</tspan><tspan dy="3" font-size="75%">R</tspan><tspan dy="-3"> (dB)</tspan>', val: gainsDb, color: 'var(--data-2)' },
+        { key: 'fspl', label: 'Espacio libre (dB)', val: fsplDb, color: 'var(--data-context)' },
+        { key: 'mis', label: 'Desalineación angular (dB)', val: misDb, color: 'var(--tertiary)' },
+        { key: 'pol', label: 'Desajuste polarización (dB)', val: isBroken ? -100 : polDb, color: 'var(--tertiary)' },
+        { key: 'imp', label: 'Desadaptación |Γ|<tspan dy="-4" font-size="80%">2</tspan><tspan dy="4"> (dB)</tspan>', val: impDb, color: 'var(--secondary)' }
+      ];
+
+      const xZero = 360;
+      const scale = 1.65;
+      let rows = '';
+      items.forEach(function (it, idx) {
+        const y = 26 + idx * 28;
+        const w = Math.min(180, Math.abs(it.val) * scale);
+        const x = it.val >= 0 ? xZero : xZero - w;
+        const txt = (it.key === 'pol' && isBroken) ? '-∞ dB (roto)' : `${it.val >= 0 ? '+' : ''}${it.val.toFixed(1)} dB`;
+        rows += `
+          <text x="195" y="${y + 12}" text-anchor="end" class="svg-label-ink">${it.label}</text>
+          <rect x="${x.toFixed(1)}" y="${y}" width="${Math.max(2, w).toFixed(1)}" height="14" fill="${it.color}" />
+          <text x="${(it.val >= 0 ? x + w + 6 : x - 6).toFixed(1)}" y="${y + 11}" text-anchor="${it.val >= 0 ? 'start' : 'end'}" class="svg-label">${txt}</text>
+        `;
+      });
+
+      const prLineY = 204;
+      svg.innerHTML = `
+        <line x1="${xZero}" y1="16" x2="${xZero}" y2="195" class="baseline" />
+        ${rows}
+        <line x1="20" y1="${prLineY - 12}" x2="580" y2="${prLineY - 12}" class="gridline" />
+        <text x="195" y="${prLineY + 6}" text-anchor="end" class="svg-label-story">Resultado P<tspan dy="3" font-size="75%">R</tspan></text>
+        <text x="${xZero + 6}" y="${prLineY + 6}" class="svg-label-story">${isBroken ? '-∞ dBm (Sin recepción)' : prDbm.toFixed(2) + ' dBm'}</text>
+      `;
+    }
+
+    /* ================================================================ */
+    /* MÓDULO 4: ARRAY DE DIPOLOS                                       */
+    /* ================================================================ */
+    const arrayState = {
+      n: 2,
+      dLam: 0.5,
+      betaDeg: 0,
+      elem: 'omni'
+    };
+
+    function applyArrayPreset(key) {
+      ['preset-a-broad', 'preset-a-contra', 'preset-a-plus', 'preset-a-minus'].forEach(function (id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove('active');
+      });
+      const map = {
+        broad: { n: 2, dLam: 0.5, betaDeg: 0, btn: 'preset-a-broad' },
+        contra: { n: 2, dLam: 0.5, betaDeg: 180, btn: 'preset-a-contra' },
+        plus: { n: 2, dLam: 0.25, betaDeg: 90, btn: 'preset-a-plus' },
+        minus: { n: 2, dLam: 0.25, betaDeg: -90, btn: 'preset-a-minus' }
+      };
+      const p = map[key];
+      if (!p) return;
+      const b = document.getElementById(p.btn);
+      if (b) b.classList.add('active');
+      arrayState.n = p.n;
+      arrayState.dLam = p.dLam;
+      arrayState.betaDeg = p.betaDeg;
+      setPair('sl-a-n', 'num-a-n', p.n);
+      setPair('sl-a-d', 'num-a-d', p.dLam);
+      setPair('sl-a-beta', 'num-a-beta', p.betaDeg);
+      updateArray();
+    }
+
+    function syncArrayNSlider(v) { const n = document.getElementById('num-a-n'); if (n) n.value = v; arrayState.n = parseInt(v, 10) || 2; updateArray(); }
+    function syncArrayNNum(v) { const c = Math.max(2, Math.min(6, parseInt(v, 10) || 2)); const s = document.getElementById('sl-a-n'); if (s) s.value = c; arrayState.n = c; updateArray(); }
+    function syncArrayDSlider(v) { const n = document.getElementById('num-a-d'); if (n) n.value = v; arrayState.dLam = parseFloat(v) || 0.1; updateArray(); }
+    function syncArrayDNum(v) { const c = Math.max(0.1, Math.min(1.5, parseFloat(v) || 0.1)); const s = document.getElementById('sl-a-d'); if (s) s.value = c; arrayState.dLam = c; updateArray(); }
+    function syncArrayBetaSlider(v) { const n = document.getElementById('num-a-beta'); if (n) n.value = v; arrayState.betaDeg = parseFloat(v) || 0; updateArray(); }
+    function syncArrayBetaNum(v) { const c = Math.max(-180, Math.min(180, parseFloat(v) || 0)); const s = document.getElementById('sl-a-beta'); if (s) s.value = c; arrayState.betaDeg = c; updateArray(); }
+
+    function updateArray() {
+      const sel = document.getElementById('sel-a-elem');
+      if (sel) arrayState.elem = sel.value;
+
+      const { n, dLam, betaDeg, elem } = arrayState;
+      setElHtmlAndMath('out-a-n', `$${n}$`);
+      setElHtmlAndMath('out-a-d', `$${dLam.toFixed(2)}\\,\\lambda$`);
+      setElHtmlAndMath('out-a-beta', `$${betaDeg}^\\circ$`);
+
+      const kd = 2 * Math.PI * dLam;
+      const betaRad = (betaDeg * Math.PI) / 180;
+
+      const cx = 250;
+      const cy = 205;
+      const R = 152;
+
+      let grid = '';
+      [0.25, 0.5, 0.75, 1.0].forEach(function (f) {
+        grid += `<circle cx="${cx}" cy="${cy}" r="${(R * f).toFixed(1)}" class="gridline" />`;
+      });
+      [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330].forEach(function (deg) {
+        const rad = (deg * Math.PI) / 180;
+        const x2 = cx + R * Math.cos(rad);
+        const y2 = cy - R * Math.sin(rad);
+        const lx = cx + (R + 18) * Math.cos(rad);
+        const ly = cy - (R + 18) * Math.sin(rad) + 4;
+        grid += `<line x1="${cx}" y1="${cy}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" class="gridline" />`;
+        grid += `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" class="svg-label">${deg}°</text>`;
+      });
+
+      const ptsTotal = [];
+      const ptsElem = [];
+      let maxAngle = 0;
+      let maxVal = -1;
+
+      for (let deg = 0; deg <= 360; deg += 2) {
+        const phi = (deg * Math.PI) / 180;
+        let re = 0;
+        let im = 0;
+        const psi = kd * Math.cos(phi) + betaRad;
+        for (let k = 0; k < n; k++) {
+          re += Math.cos(k * psi);
+          im += Math.sin(k * psi);
+        }
+        const fa = Math.sqrt(re * re + im * im) / n;
+        const elPat = elem === 'omni' ? 1 : Math.abs(Math.sin(phi));
+        const total = fa * elPat;
+
+        if (total > maxVal && deg < 360) {
+          maxVal = total;
+          maxAngle = deg;
+        }
+
+        const rT = R * total;
+        const rE = R * elPat;
+        ptsTotal.push(`${(cx + rT * Math.cos(phi)).toFixed(1)},${(cy - rT * Math.sin(phi)).toFixed(1)}`);
+        ptsElem.push(`${(cx + rE * Math.cos(phi)).toFixed(1)},${(cy - rE * Math.sin(phi)).toFixed(1)}`);
+      }
+
+      // Draw element positions along horizontal axis at bottom
+      const svg = document.getElementById('svg-array');
+      if (!svg) return;
+      let dots = '';
+      const span = 80;
+      for (let i = 0; i < n; i++) {
+        const dx = n === 1 ? 0 : (i - (n - 1) / 2) * (span / (n - 1));
+        dots += `<circle cx="${(cx + dx).toFixed(1)}" cy="${cy}" r="3.5" fill="var(--on-surface)" />`;
+      }
+
+      svg.innerHTML = `
+        ${grid}
+        <polygon points="${ptsElem.join(' ')}" class="series-compare-fill" />
+        <polygon points="${ptsTotal.join(' ')}" class="series-story-fill" />
+        <line x1="${cx - 50}" y1="${cy}" x2="${cx + 50}" y2="${cy}" stroke="var(--on-surface)" stroke-width="1" stroke-dasharray="2 2" />
+        ${dots}
+        <text x="14" y="22" class="svg-label-story">Diagrama total |E(φ)| (N = ${n}, d = ${dLam.toFixed(2)}λ, β = ${betaDeg}°)</text>
+        <text x="14" y="38" class="svg-label-compare">Patrón antena base (${elem === 'omni' ? 'omnidireccional' : '|sin φ|'})</text>
+      `;
+
+      let diag = '';
+      if (Math.abs(betaDeg) < 2) {
+        diag = `<strong>Alimentación en fase ($\\beta = 0^\\circ$):</strong> los $${n}$ elementos se suman constructivamente en la dirección perpendicular al eje ($90^\\circ$ y $270^\\circ$, <em>broadside</em>).`;
+      } else if (Math.abs(Math.abs(betaDeg) - 180) < 2) {
+        diag = `<strong>Alimentación en contrafase ($\\beta = \\pm 180^\\circ$):</strong> interferencia destructiva en $90^\\circ$ y $270^\\circ$. Para $d = 0.50\\,\\lambda$, la potencia se dirige a lo largo del eje ($0^\\circ$ y $180^\\circ$).`;
+      } else if (Math.abs(dLam - 0.25) < 0.03 && Math.abs(betaDeg - 90) < 5) {
+        diag = `<strong>Caso $\\beta_n = +nkd$ ($d = \\lambda/4, \\beta = +90^\\circ$):</strong> la onda hacia $0^\\circ$ se cancela ($kd + \\beta = 180^\\circ$) y toda la potencia se concentra hacia $\\phi = 180^\\circ$.`;
+      } else if (Math.abs(dLam - 0.25) < 0.03 && Math.abs(betaDeg + 90) < 5) {
+        diag = `<strong>Caso $\\beta_n = -nkd$ ($d = \\lambda/4, \\beta = -90^\\circ$):</strong> la onda hacia $180^\\circ$ se cancela ($-kd + \\beta = -180^\\circ$) y toda la potencia se concentra hacia $\\phi = 0^\\circ$.`;
+      } else {
+        diag = `Dirección de máxima radiación resultante cerca de $\\phi \\approx ${maxAngle}^\\circ$ (amplitud normalizada $${maxVal.toFixed(2)}$). Aumentar $N$ estrecha el lóbulo principal y multiplica la directividad.`;
+      }
+      setElHtmlAndMath('array-diagnosis', diag);
+    }
+
+    /* ================================================================ */
+    /* MÓDULO 5: ANTENA SOBRE PLANO CONDUCTOR DE TIERRA                 */
+    /* ================================================================ */
+    const groundState = {
+      orient: 'vertical',
+      hLam: 0.0
+    };
+
+    function setGroundOrient(orient) {
+      groundState.orient = orient;
+      const bV = document.getElementById('btn-g-vert');
+      const bH = document.getElementById('btn-g-horiz');
+      if (bV) bV.classList.toggle('active', orient === 'vertical');
+      if (bH) bH.classList.toggle('active', orient === 'horizontal');
+      updateGround();
+    }
+
+    function applyGroundPreset(key) {
+      ['preset-g-mono', 'preset-g-q', 'preset-g-half'].forEach(function (id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove('active');
+      });
+      const map = {
+        mono: { h: 0.0, orient: 'vertical', btn: 'preset-g-mono' },
+        quarter: { h: 0.25, btn: 'preset-g-q' },
+        half: { h: 0.5, btn: 'preset-g-half' }
+      };
+      const p = map[key];
+      if (!p) return;
+      const b = document.getElementById(p.btn);
+      if (b) b.classList.add('active');
+      groundState.hLam = p.h;
+      setPair('sl-g-h', 'num-g-h', p.h);
+      if (p.orient) {
+        setGroundOrient(p.orient);
+      } else {
+        updateGround();
+      }
+    }
+
+    function syncGroundHSlider(v) { const n = document.getElementById('num-g-h'); if (n) n.value = v; groundState.hLam = parseFloat(v) || 0; updateGround(); }
+    function syncGroundHNum(v) { const c = Math.max(0, Math.min(1.25, parseFloat(v) || 0)); const s = document.getElementById('sl-g-h'); if (s) s.value = c; groundState.hLam = c; updateGround(); }
+
+    function updateGround() {
+      const { orient, hLam } = groundState;
+      setElHtmlAndMath('out-g-h', `$${hLam.toFixed(2)}\\,\\lambda$`);
+
+      const svg = document.getElementById('svg-ground');
+      if (!svg) return;
+
+      // Left panel (x: 20..220): physical antenna & image schematic
+      // Right panel (x: 240..580): upper-hemisphere radiation lobes
+      const gx1 = 20;
+      const gx2 = 220;
+      const gy = 185;
+      const px = 120;
+      const hPx = Math.max(12, hLam * 85);
+
+      let leftSchematic = `
+        <text x="20" y="24" class="svg-label-ink">Teoría de la imagen (σ = ∞)</text>
+        <line x1="${gx1}" y1="${gy}" x2="${gx2}" y2="${gy}" stroke="var(--on-surface)" stroke-width="2.5" />
+        <text x="${gx2}" y="${gy - 6}" text-anchor="end" class="svg-label">Plano conductor (σ = ∞)</text>
+      `;
+
+      // Hatching under ground plane
+      for (let hx = gx1 + 6; hx < gx2; hx += 14) {
+        leftSchematic += `<line x1="${hx}" y1="${gy}" x2="${hx - 8}" y2="${gy + 10}" stroke="var(--outline)" stroke-width="1" />`;
+      }
+
+      if (orient === 'vertical') {
+        const yRealBot = hLam === 0 ? gy : gy - hPx;
+        const yRealTop = yRealBot - 36;
+        const yImgTop = hLam === 0 ? gy : gy + hPx;
+        const yImgBot = yImgTop + 36;
+        leftSchematic += `
+          <!-- Real vertical antenna (+Iv up) -->
+          <line x1="${px}" y1="${yRealBot}" x2="${px}" y2="${yRealTop}" stroke="var(--data-1)" stroke-width="3.5" />
+          <polygon points="${px},${yRealTop - 4} ${px - 5},${yRealTop + 6} ${px + 5},${yRealTop + 6}" fill="var(--data-1)" />
+          <text x="${px + 12}" y="${(yRealTop + yRealBot) / 2 + 4}" class="svg-label-story">+I<tspan dy="3" font-size="75%">V</tspan><tspan dy="-3"> (real)</tspan></text>
+
+          <!-- Image vertical antenna (SAME direction: +Iv up) -->
+          <line x1="${px}" y1="${yImgBot}" x2="${px}" y2="${yImgTop}" stroke="var(--data-2)" stroke-width="3" stroke-dasharray="4 3" />
+          <polygon points="${px},${yImgTop - 4} ${px - 5},${yImgTop + 6} ${px + 5},${yImgTop + 6}" fill="var(--data-2)" />
+          <text x="${px + 12}" y="${(yImgTop + yImgBot) / 2 + 4}" class="svg-label-compare">+I<tspan dy="3" font-size="75%">V</tspan><tspan dy="-3"> (imagen)</tspan></text>
+          ${hLam > 0 ? `<text x="${px - 14}" y="${gy - hPx / 2}" text-anchor="end" class="svg-label">h = ${hLam.toFixed(2)}λ</text>` : `<text x="${px - 14}" y="${gy - 18}" text-anchor="end" class="svg-label">Monopolo λ/4</text>`}
+        `;
+      } else {
+        const effH = Math.max(16, hLam * 85);
+        const yReal = gy - effH;
+        const yImg = gy + effH;
+        leftSchematic += `
+          <!-- Real horizontal antenna (+Ih right) -->
+          <line x1="${px - 34}" y1="${yReal}" x2="${px + 34}" y2="${yReal}" stroke="var(--data-1)" stroke-width="3.5" />
+          <polygon points="${px + 38},${yReal} ${px + 28},${yReal - 5} ${px + 28},${yReal + 5}" fill="var(--data-1)" />
+          <text x="${px}" y="${yReal - 12}" text-anchor="middle" class="svg-label-story">+I<tspan dy="3" font-size="75%">H</tspan><tspan dy="-3"> (real →)</tspan></text>
+
+          <!-- Image horizontal antenna (OPPOSITE direction: -Ih left) -->
+          <line x1="${px - 34}" y1="${yImg}" x2="${px + 34}" y2="${yImg}" stroke="var(--data-2)" stroke-width="3" stroke-dasharray="4 3" />
+          <polygon points="${px - 38},${yImg} ${px - 28},${yImg - 5} ${px - 28},${yImg + 5}" fill="var(--data-2)" />
+          <text x="${px}" y="${yImg + 22}" text-anchor="middle" class="svg-label-compare">-I<tspan dy="3" font-size="75%">H</tspan><tspan dy="-3"> (imagen ←)</tspan></text>
+          <text x="${px - 42}" y="${gy - effH / 2 + 4}" text-anchor="end" class="svg-label">h = ${hLam.toFixed(2)}λ</text>
+        `;
+      }
+
+      // Right panel: upper hemisphere radiation pattern
+      const cx = 415;
+      const cy = 265;
+      const R = 155;
+      let rightPattern = `
+        <text x="260" y="24" class="svg-label-ink">Diagrama de elevación sobre el suelo</text>
+        <line x1="${cx - R - 20}" y1="${cy}" x2="${cx + R + 20}" y2="${cy}" class="baseline" />
+        <text x="${cx + R + 16}" y="${cy + 16}" text-anchor="end" class="svg-label">Horizonte 0°</text>
+        <text x="${cx - R - 16}" y="${cy + 16}" text-anchor="start" class="svg-label">Horizonte 180°</text>
+        <text x="${cx}" y="${cy - R - 12}" text-anchor="middle" class="svg-label">Cenit 90°</text>
+      `;
+
+      [0.33, 0.66, 1.0].forEach(function (f) {
+        const rr = R * f;
+        rightPattern += `<path d="M ${cx - rr} ${cy} A ${rr} ${rr} 0 0 1 ${cx + rr} ${cy}" class="gridline" />`;
+      });
+      [30, 60, 90, 120, 150].forEach(function (deg) {
+        const rad = (deg * Math.PI) / 180;
+        rightPattern += `<line x1="${cx}" y1="${cy}" x2="${(cx + R * Math.cos(rad)).toFixed(1)}" y2="${(cy - R * Math.sin(rad)).toFixed(1)}" class="gridline" />`;
+      });
+
+      const kh = 2 * Math.PI * hLam;
+      const ptsGround = [];
+      const ptsFree = [];
+      for (let deg = 0; deg <= 180; deg += 2) {
+        const al = (deg * Math.PI) / 180;
+        const elemF = orient === 'vertical' ? Math.cos(al) : 1;
+        const imgF = orient === 'vertical'
+          ? Math.abs(Math.cos(kh * Math.sin(al)))
+          : Math.abs(Math.sin(kh * Math.sin(al)));
+        const valG = elemF * imgF;
+        const valF = elemF;
+
+        ptsGround.push(`${(cx + R * valG * Math.cos(al)).toFixed(1)},${(cy - R * valG * Math.sin(al)).toFixed(1)}`);
+        ptsFree.push(`${(cx + R * valF * Math.cos(al)).toFixed(1)},${(cy - R * valF * Math.sin(al)).toFixed(1)}`);
+      }
+
+      rightPattern += `
+        <path d="M ${ptsFree.join(' L ')}" class="series-compare-fill" />
+        <path d="M ${ptsGround.join(' L ')} Z" class="series-story-fill" />
+        <text x="260" y="305" class="svg-label-story">Sobre plano conductor (real + imagen)</text>
+        <text x="260" y="322" class="svg-label-compare">Elemento aislado sin suelo</text>
+      `;
+
+      svg.innerHTML = leftSchematic + rightPattern;
+
+      let diag = '';
+      if (orient === 'vertical') {
+        if (hLam === 0) {
+          diag = `<strong>Monopolo de $\\lambda/4$ sobre tierra ($h = 0$):</strong> la corriente imagen $+I_V$ duplica el dipolo hacia abajo, manteniendo el mismo campo superior que un dipolo de $\\lambda/2$ pero con $R_r = 36.6\\,\\Omega$. El máximo apunta a ras del suelo: configuración base para onda de superficie (NDB).`;
+        } else {
+          diag = `<strong>Dipolo vertical a $h = ${hLam.toFixed(2)}\\,\\lambda$:</strong> la imagen $+I_V$ mantiene el mismo sentido, reforzando la radiación rasante en $\\alpha = 0^\\circ$. Al crecer $h/\\lambda$, la interferencia $|\\cos(kh\\sin\\alpha)|$ divide la elevación en múltiples lóbulos.`;
+        }
+      } else {
+        if (hLam <= 0.1) {
+          diag = `<strong>Dipolo horizontal muy cercano al suelo ($h = ${hLam.toFixed(2)}\\,\\lambda$):</strong> la corriente imagen $-I_H$ tiene sentido opuesto y casi cancela el campo en todas direcciones, reduciendo drásticamente la resistencia de radiación.`;
+        } else if (Math.abs(hLam - 0.25) < 0.04) {
+          diag = `<strong>Dipolo horizontal a $h = 0.25\\,\\lambda$:</strong> nulo obligatorio en el horizonte ($0^\\circ$ y $180^\\circ$) por cancelación con $-I_H$, y máximo único apuntando al cenit ($90^\\circ$).`;
+        } else {
+          diag = `<strong>Dipolo horizontal a $h = ${hLam.toFixed(2)}\\,\\lambda$:</strong> la imagen opuesta $-I_H$ impone un nulo permanente a ras de suelo ($\\alpha = 0^\\circ$) y genera lóbulos elevados mediante $|\\sin(kh\\sin\\alpha)|$.`;
+        }
+      }
+      setElHtmlAndMath('ground-diagnosis', diag);
+    }
+
+    /* ================================================================ */
+    /* MÓDULO 6: AUTOEVALUACIÓN INTERACTIVA                             */
+    /* ================================================================ */
+    function checkQuiz(qNum, choice, btnEl) {
+      const answers = {
+        1: {
+          correct: 'b',
+          ok: `Correcto: con $\\psi = 90^\\circ$, la polarización cruzada hace $\\cos^2(90^\\circ) = 0$; la antena receptora no capta señal y el enlace queda roto.`,
+          ko: `Incorrecto: cuando un dipolo receptor es ortogonal al campo incidente ($\\beta = 90^\\circ$), la tensión inducida se anula por completo.`
+        },
+        2: {
+          correct: 'a',
+          ok: `Correcto: la adaptación conjugada exige $Z_L = Z_A^* = 73 - j42.5\\,\\Omega$, compensando la reactancia inductiva $+42.5\\,\\Omega$ con una capacitiva de $-42.5\\,\\Omega$.`,
+          ko: `Incorrecto: para anular $+j42.5\\,\\Omega$ necesitamos $X_L = -X_A = -42.5\\,\\Omega$ (un condensador), no una bobina ni una resistencia.`
+        },
+        3: {
+          correct: 'b',
+          ok: `Correcto: al no haber campo en el hemisferio inferior, $P_{\\text{rad}}$ cae a la mitad para la misma corriente $I_o$, luego $R_r = 73/2 = 36.6\\,\\Omega$.`,
+          ko: `Incorrecto: la corriente imagen vertical tiene el mismo sentido que la original y no hay pérdidas Joule en $\\sigma = \\infty$; la razón es que solo se radia al semiespacio superior.`
+        },
+        4: {
+          correct: 'a',
+          ok: `Correcto: con $d = \\lambda/4$ y $\\beta = +90^\\circ$, las ondas se cancelan hacia $\\phi = 0^\\circ$ ($kd + \\beta = 180^\\circ$) y se refuerzan hacia $\\phi = 180^\\circ$.`,
+          ko: `Incorrecto: el desfase $\\beta_n = +nkd$ con $d = \\lambda/4$ rompe la simetría y envía casi toda la potencia en un único sentido preferente.`
+        }
+      };
+
+      const card = btnEl ? btnEl.closest('.quiz-card') : null;
+      if (card) {
+        const opts = card.querySelectorAll('.quiz-opt');
+        opts.forEach(function (o) { o.classList.remove('correct', 'wrong'); });
+      }
+      const data = answers[qNum];
+      if (!data) return;
+
+      const isOk = choice === data.correct;
+      if (btnEl) btnEl.classList.add(isOk ? 'correct' : 'wrong');
+
+      const fb = document.getElementById(`quiz-fb-${qNum}`);
+      if (fb) {
+        fb.classList.remove('ok', 'ko');
+        fb.classList.add(isOk ? 'ok' : 'ko');
+        fb.innerHTML = isOk ? data.ok : data.ko;
+        renderMath(fb);
+      }
+    }
+
+    /* ================================================================ */
+    /* INICIALIZACIÓN AL CARGAR EL DOM                                  */
+    /* ================================================================ */
+    document.addEventListener('DOMContentLoaded', function () {
+      renderMath(document.body);
+      updateCircuit();
+      updatePolar();
+      updateFriis();
+      updateArray();
+      updateGround();
+    });
+  </script>
+</body>
+</html>

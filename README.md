@@ -26,6 +26,7 @@ Todos los módulos son páginas HTML autocontenidas pensadas para visualizarse d
 - [Guía y Visualizador del Sistema de Aterrizaje Instrumental (ILS)](https://miguek67.github.io/avionica/web/radionavegacion/sistema_aterrizaje_instrumental_ils.html) — Simulador CDI, modulación 90/150 Hz (DDM), radiobalizas y senda GP.
 - [Comparativa VOR Convencional vs. VOR Doppler (D-VOR)](https://miguek67.github.io/avionica/web/radionavegacion/comparativa_vor_convencional_vs_doppler.html) — Cardioide a 30 rps frente a corona conmutada y espectro.
 - [Visualizador de Antenas, Teoría de Imágenes y Arrays](https://miguek67.github.io/avionica/web/radionavegacion/visualizador_antenas_imagenes_y_arrays.html) — Plano conductor, cardioide ADF y arrays de dipolos λ/2.
+- [Orientación, Acoplamiento y Casos Límite en Antenas TX/RX](https://miguek67.github.io/avionica/web/radionavegacion/orientacion_acoplamiento_antenas.html) — Circuito equivalente TX/RX, diagramas polares/cardioide, Friis, polarización, arrays y plano de tierra.
 
 ---
 
